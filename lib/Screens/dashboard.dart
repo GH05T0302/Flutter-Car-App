@@ -14,18 +14,74 @@ import 'package:ggt_assignment/providers/vehicleProvider.dart';
 import 'package:ggt_assignment/providers/maintenance_provider.dart';
 import 'package:intl/intl.dart';
 
-class Dashboard extends StatelessWidget {
+class Dashboard extends StatefulWidget {
+  @override
+  _DashboardState createState() => _DashboardState();
+}
+
+class _DashboardState extends State<Dashboard> {
+  int _selectedIndex = 0;
+  bool _isInit = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isInit) {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      if (authProvider.user != null) {
+        // Fetch data only once when the dashboard initializes
+        Provider.of<VehicleProvider>(context, listen: false).fetchVehicles();
+        Provider.of<MaintenanceProvider>(context, listen: false).fetchTasks();
+      }
+      _isInit = true;
+    }
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          DashboardContent(),
+          VehicleListScreen(showBackButton: false), // Handle back button dynamically
+          ReminderScreen(showBackButton: false),
+        ],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.directions_car),
+            label: 'My Cars',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.notifications),
+            label: 'Alerts',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.blue,
+        onTap: _onItemTapped,
+      ),
+    );
+  }
+}
+
+class DashboardContent extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     final vehicleProvider = Provider.of<VehicleProvider>(context);
     final maintenanceProvider = Provider.of<MaintenanceProvider>(context);
-
-    // Fetch vehicles and maintenance tasks for the current user
-    if (authProvider.user != null) {
-      vehicleProvider.fetchVehicles();
-      maintenanceProvider.fetchTasks();
-    }
 
     return Scaffold(
       appBar: AppBar(
@@ -57,7 +113,6 @@ class Dashboard extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: CustomBottomNavigationBar(),
     );
   }
 
@@ -271,48 +326,4 @@ class QuickAccessButton extends StatelessWidget {
   }
 }
 
-class CustomBottomNavigationBar extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return BottomNavigationBar(
-      items: const <BottomNavigationBarItem>[
-        BottomNavigationBarItem(
-          icon: Icon(Icons.home),
-          label: 'Home',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.directions_car),
-          label: 'My Cars',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.notifications),
-          label: 'Alerts',
-        ),
-      ],
-      currentIndex: 0, // This should ideally be managed by a stateful widget
-      selectedItemColor: Colors.blue,
-      onTap: (index) {
-        switch (index) {
-          case 0:
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => Dashboard()),
-            );
-            break;
-          case 1:
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => VehicleListScreen()),
-            );
-            break;
-          case 2:
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => ReminderScreen()),
-            );
-            break;
-        }
-      },
-    );
-  }
-}
+

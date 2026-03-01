@@ -5,17 +5,24 @@ import 'package:ggt_assignment/model/maintenance_task.dart';
 import 'package:intl/intl.dart';
 
 class ReminderScreen extends StatelessWidget {
+  final bool showBackButton;
+
+  const ReminderScreen({Key? key, this.showBackButton = true}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text('Service Reminders'),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
+        automaticallyImplyLeading: showBackButton,
+        leading: showBackButton
+            ? IconButton(
+                icon: Icon(Icons.arrow_back),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              )
+            : null,
       ),
       body: Consumer<ReminderProvider>(
         builder: (context, provider, child) {

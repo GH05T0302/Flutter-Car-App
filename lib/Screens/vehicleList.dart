@@ -6,6 +6,10 @@ import 'package:ggt_assignment/providers/vehicleProvider.dart';
 import '../Firebase_Auth/auth_provider.dart';
 
 class VehicleListScreen extends StatelessWidget {
+  final bool showBackButton;
+
+  const VehicleListScreen({Key? key, this.showBackButton = false}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
@@ -22,6 +26,13 @@ class VehicleListScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text('Vehicle List'),
+          automaticallyImplyLeading: showBackButton,
+          leading: showBackButton 
+              ? IconButton(
+                  icon: Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context),
+                )
+              : null,
           actions: [
             IconButton(
               icon: Icon(Icons.add),

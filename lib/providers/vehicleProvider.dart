@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/vehicle.dart';
 
 class VehicleProvider with ChangeNotifier {
-
   final String userEmail;
-
-  
-
+  StreamSubscription<QuerySnapshot>? _subscription;
 
   VehicleProvider(this.userEmail);
 
@@ -15,145 +13,109 @@ class VehicleProvider with ChangeNotifier {
   List<Vehicle> get vehicles => _vehicles;
 
   Future<void> fetchVehicles() async {
-  try {
-    final querySnapshot = await FirebaseFirestore.instance
-        .collection('vehicles')
-        .doc(userEmail)
-        .collection('userVehicles')
-        .get();
+    try {
+      _subscription?.cancel();
+      _subscription = FirebaseFirestore.instance
+          .collection('vehicles')
+          .doc(userEmail)
+          .collection('userVehicles')
+          .snapshots()
+          .listen((querySnapshot) {
+        
+        _vehicles = querySnapshot.docs.map((doc) {
+          final data = doc.data();
+          return Vehicle.fromMap(data, doc.id);
+        }).toList();
 
-    // Check if documents are retrieved
-    if (querySnapshot.docs.isEmpty) {
-      print('No vehicles found for this user.');
+        notifyListeners(); // Notify listeners of data changes
+      });
+    } catch (error) {
+      debugPrint('Error fetching vehicles: $error');
     }
-
-    // Map querySnapshot documents to Vehicle objects
-    _vehicles = querySnapshot.docs.map((doc) {
-      final data = doc.data();
-      return Vehicle.fromMap(data);
-    }).toList();
-
-    notifyListeners(); // Notify listeners of data changes
-  } catch (error) {
-    print('Error fetching vehicles: $error');
   }
-}
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
 
   Future<void> addVehicle(Vehicle vehicle) async {
-  try {
-    print('Adding vehicle: ${vehicle.toMap()}');
-    
-    await FirebaseFirestore.instance
-        .collection('vehicles')
-        .doc(userEmail)
-        .collection('userVehicles')
-        .add(vehicle.toMap());
-
-    // Add vehicle to the list and notify listeners
-    _vehicles.add(vehicle);
-    notifyListeners();
-    
-    print('Vehicle added successfully');
-  } catch (error) {
-    print('Error adding vehicle: $error');
+    try {
+      debugPrint('Adding vehicle: ${vehicle.toMap()}');
+      
+      await FirebaseFirestore.instance
+          .collection('vehicles')
+          .doc(userEmail)
+          .collection('userVehicles')
+          .add(vehicle.toMap());
+          
+      // With Stream, local manual add and notifyListeners() are no longer necessary.
+      debugPrint('Vehicle added successfully');
+    } catch (error) {
+      debugPrint('Error adding vehicle: $error');
+    }
   }
-}
 
 
   Future<void> updateVehicle(Vehicle oldVehicle, Vehicle newVehicle) async {
-  try {
-    print('Attempting to update vehicle with the following criteria:');
-    print('Old Make: ${oldVehicle.make}');
-    print('Old Model: ${oldVehicle.model}');
-    print('Old Year: ${oldVehicle.year}');
-    print('Old Mileage: ${oldVehicle.mileage}');
-
-    final querySnapshot = await FirebaseFirestore.instance
-        .collection('vehicles')
-        .doc(userEmail)
-        .collection('userVehicles')
-        .where('make', isEqualTo: oldVehicle.make.trim())
-        .where('mileage', isEqualTo: oldVehicle.mileage)
-        .where('model', isEqualTo: oldVehicle.model.trim())
-        .where('year', isEqualTo: oldVehicle.year)
-        .get();
-
-    print('Query snapshot: ${querySnapshot.docs.length} documents found');
-
-    if (querySnapshot.docs.isNotEmpty) {
-      final docId = querySnapshot.docs[0].id;
-      print('Found document ID: $docId');
+    try {
+      if (oldVehicle.id == null) {
+        debugPrint('Error: Attempted to update a vehicle without an ID');
+        return;
+      }
       
+      newVehicle.id = oldVehicle.id; // Ensure the new object retains the same ID
       final vehicleMap = newVehicle.toMap();
-      print('Updating document with data: $vehicleMap');
+      debugPrint('Updating document ${oldVehicle.id} with data: $vehicleMap');
 
       await FirebaseFirestore.instance
           .collection('vehicles')
           .doc(userEmail)
           .collection('userVehicles')
-          .doc(docId)
+          .doc(oldVehicle.id)
           .update(vehicleMap);
 
-      print('Vehicle updated successfully');
-
-      // Refresh vehicle list after update
-      await fetchVehicles();
-    } else {
-      print('No matching document found to update');
+      debugPrint('Vehicle updated successfully');
+    } catch (error) {
+      debugPrint('Error updating vehicle: $error');
     }
-  } catch (error) {
-    print('Error updating vehicle: $error');
   }
-}
-
-
-
-
 
   Future<void> removeVehicle(Vehicle vehicle) async {
+    try {
+      if (vehicle.id == null) {
+        debugPrint('Error: Attempted to remove a vehicle without an ID');
+        return;
+      }
+      
+      await FirebaseFirestore.instance
+          .collection('vehicles')
+          .doc(userEmail)
+          .collection('userVehicles')
+          .doc(vehicle.id)
+          .delete();
+          
+      debugPrint('Vehicle removed successfully');
+    } catch (error) {
+      debugPrint('Error removing vehicle: $error');
+    }
+  }
+
+  Future<void> debugFetchVehicles() async {
     try {
       final querySnapshot = await FirebaseFirestore.instance
           .collection('vehicles')
           .doc(userEmail)
           .collection('userVehicles')
-          .where('make', isEqualTo: vehicle.make)
-          .where('model', isEqualTo: vehicle.model)
-          .where('year', isEqualTo: vehicle.year)
-          .where('mileage', isEqualTo: vehicle.mileage)
           .get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        final docId = querySnapshot.docs[0].id;
-        await FirebaseFirestore.instance
-            .collection('vehicles')
-            .doc(userEmail)
-            .collection('userVehicles')
-            .doc(docId)
-            .delete();
-
-        // Remove vehicle from the list and notify listeners
-        _vehicles.remove(vehicle);
-        notifyListeners();
+      debugPrint('Total documents found: ${querySnapshot.docs.length}');
+      for (var doc in querySnapshot.docs) {
+        debugPrint('Document ID: ${doc.id}, Data: ${doc.data()}');
       }
     } catch (error) {
-      print('Error removing vehicle: $error');
+      debugPrint('Error fetching vehicles: $error');
     }
   }
-  Future<void> debugFetchVehicles() async {
-  try {
-    final querySnapshot = await FirebaseFirestore.instance
-        .collection('vehicles')
-        .doc(userEmail)
-        .collection('userVehicles')
-        .get();
-
-    print('Total documents found: ${querySnapshot.docs.length}');
-    for (var doc in querySnapshot.docs) {
-      print('Document ID: ${doc.id}, Data: ${doc.data()}');
-    }
-  } catch (error) {
-    print('Error fetching vehicles: $error');
-  }
-}
-
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/service_log.dart';
 
 class ServiceProvider with ChangeNotifier {
   final String userEmail;
+  StreamSubscription<QuerySnapshot>? _subscription;
 
   ServiceProvider(this.userEmail) {
     fetchServiceLogs();
@@ -14,25 +16,30 @@ class ServiceProvider with ChangeNotifier {
 
   Future<void> fetchServiceLogs() async {
     try {
-      final querySnapshot = await FirebaseFirestore.instance
+      _subscription?.cancel();
+      _subscription = FirebaseFirestore.instance
           .collection('serviceLogs')
           .doc(userEmail)
           .collection('logs')
-          .get();
+          .snapshots()
+          .listen((querySnapshot) {
+            
+        _serviceLogs = querySnapshot.docs.map((doc) {
+          final data = doc.data();
+          return ServiceLog.fromMap(data);
+        }).toList();
 
-      if (querySnapshot.docs.isEmpty) {
-        print('No service logs found for this user.');
-      }
-
-      _serviceLogs = querySnapshot.docs.map((doc) {
-        final data = doc.data();
-        return ServiceLog.fromMap(data);
-      }).toList();
-
-      notifyListeners();
+        notifyListeners();
+      });
     } catch (error) {
-      print('Error fetching service logs: $error');
+      debugPrint('Error fetching service logs: $error');
     }
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 
   Future<void> addServiceLog(ServiceLog serviceLog) async {
@@ -43,12 +50,9 @@ class ServiceProvider with ChangeNotifier {
           .collection('logs')
           .add(serviceLog.toMap());
 
-      _serviceLogs.add(serviceLog);
-      notifyListeners();
-
-      print('Service log added successfully');
+      debugPrint('Service log added successfully');
     } catch (error) {
-      print('Error adding service log: $error');
+      debugPrint('Error adding service log: $error');
     }
   }
 }

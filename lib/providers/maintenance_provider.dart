@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/maintenance_task.dart';
 import 'package:ggt_assignment/providers/service_provider.dart';
@@ -7,6 +8,7 @@ import 'package:ggt_assignment/model/service_log.dart';
 class MaintenanceProvider with ChangeNotifier {
   final String userEmail;
   final ServiceProvider serviceProvider;
+  StreamSubscription<QuerySnapshot>? _subscription;
 
   MaintenanceProvider(this.userEmail, this.serviceProvider) {
     fetchTasks();
@@ -17,25 +19,30 @@ class MaintenanceProvider with ChangeNotifier {
 
   Future<void> fetchTasks() async {
     try {
-      final querySnapshot = await FirebaseFirestore.instance
+      _subscription?.cancel();
+      _subscription = FirebaseFirestore.instance
           .collection('maintenance')
           .doc(userEmail)
           .collection('userTasks')
-          .get();
+          .snapshots()
+          .listen((querySnapshot) {
+            
+        _tasks = querySnapshot.docs.map((doc) {
+          final data = doc.data();
+          return MaintenanceTask.fromMap(data);
+        }).toList();
 
-      if (querySnapshot.docs.isEmpty) {
-        print('No tasks found for this user.');
-      }
-
-      _tasks = querySnapshot.docs.map((doc) {
-        final data = doc.data();
-        return MaintenanceTask.fromMap(data);
-      }).toList();
-
-      notifyListeners();
+        notifyListeners();
+      });
     } catch (error) {
-      print('Error fetching tasks: $error');
+      debugPrint('Error fetching tasks: $error');
     }
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 
   Future<void> addTask(MaintenanceTask task) async {
@@ -46,12 +53,9 @@ class MaintenanceProvider with ChangeNotifier {
           .collection('userTasks')
           .add(task.toMap());
 
-      _tasks.add(task);
-      notifyListeners();
-
-      print('Task added successfully');
+      debugPrint('Task added successfully');
     } catch (error) {
-      print('Error adding task: $error');
+      debugPrint('Error adding task: $error');
     }
   }
 
@@ -74,14 +78,12 @@ class MaintenanceProvider with ChangeNotifier {
             .doc(docId)
             .update(newTask.toMap());
 
-        await fetchTasks(); // Refresh task list after update
-
-        print('Task updated successfully');
+        debugPrint('Task updated successfully');
       } else {
-        print('No matching document found to update');
+        debugPrint('No matching document found to update');
       }
     } catch (error) {
-      print('Error updating task: $error');
+      debugPrint('Error updating task: $error');
     }
   }
 
@@ -116,15 +118,12 @@ class MaintenanceProvider with ChangeNotifier {
             .doc(docId)
             .delete();
 
-        _tasks.remove(task);
-        notifyListeners();
-
-        print('Task marked as completed and moved to service log');
+        debugPrint('Task marked as completed and moved to service log');
       } else {
-        print('No matching document found to update');
+        debugPrint('No matching document found to update');
       }
     } catch (error) {
-      print('Error completing task: $error');
+      debugPrint('Error completing task: $error');
     }
   }
 
@@ -146,13 +145,10 @@ class MaintenanceProvider with ChangeNotifier {
             .doc(docId)
             .delete();
 
-        _tasks.removeWhere((task) => task.taskID == taskID);
-        notifyListeners();
-
-        print('Task removed successfully');
+        debugPrint('Task removed successfully');
       }
     } catch (error) {
-      print('Error removing task: $error');
+      debugPrint('Error removing task: $error');
     }
   }
 }
