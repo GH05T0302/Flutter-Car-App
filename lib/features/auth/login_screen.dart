@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:ggt_assignment/core/supabase.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
 import 'package:ggt_assignment/features/auth/sign_up_screen.dart';
 import 'package:ggt_assignment/core/widgets/container_widget.dart';
@@ -23,11 +21,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    // Supabase restores the saved session itself; skip login if one exists.
-    if (db.auth.currentSession != null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-          (_) => Navigator.pushReplacementNamed(context, "/Dashboard"));
-    }
+
   }
 
   @override
@@ -127,12 +121,9 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   GestureDetector(
                     onTap: () {
-                      Navigator.pushAndRemoveUntil(
+                      Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignUpPage(),
-                        ),
-                        (route) => false,
+                        MaterialPageRoute(builder: (context) => const SignUpPage()),
                       );
                     },
                     child: Text(
@@ -159,19 +150,12 @@ class _LoginPageState extends State<LoginPage> {
     String email = _emailController.text;
     String password = _passwordController.text;
 
-    User? user = await _auth.signInWithEmailAndPassword(email, password);
-
-    if (shouldShowLoading) {
+    // On success the auth gate in main.dart swaps in the dashboard.
+    await _auth.signInWithEmailAndPassword(email, password);
+    if (mounted && shouldShowLoading) {
       setState(() {
         _isSigning = false;
       });
-    }
-
-    if (user != null) {
-      showToast(message: "User is successfully signed in");
-      Navigator.pushNamed(context, "/Dashboard");
-    } else {
-      showToast(message: "Some error occurred");
     }
   }
 

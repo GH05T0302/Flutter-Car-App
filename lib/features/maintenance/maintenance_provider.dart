@@ -5,10 +5,19 @@ import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
 
 class MaintenanceProvider with ChangeNotifier {
   final MaintenanceRepository _repo;
-  late final StreamSubscription<List<MaintenanceTask>> _sub;
+  StreamSubscription<List<MaintenanceTask>>? _sub;
+  String? _boundUid;
   List<MaintenanceTask> _tasks = [];
 
-  MaintenanceProvider(this._repo) {
+  MaintenanceProvider(this._repo);
+
+  /// Re-subscribes whenever the signed-in user changes (called from main.dart).
+  void bind(String? uid) {
+    if (uid == _boundUid) return;
+    _boundUid = uid;
+    _sub?.cancel();
+    _tasks = [];
+    if (uid == null) return;
     _sub = _repo.watch().listen((t) {
       _tasks = t;
       notifyListeners();
@@ -24,7 +33,7 @@ class MaintenanceProvider with ChangeNotifier {
 
   @override
   void dispose() {
-    _sub.cancel();
+    _sub?.cancel();
     super.dispose();
   }
 }

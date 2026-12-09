@@ -4,11 +4,21 @@ import 'package:ggt_assignment/features/service_history/service_log.dart';
 import 'package:ggt_assignment/features/service_history/service_repository.dart';
 
 class ServiceProvider with ChangeNotifier {
-  late final StreamSubscription<List<ServiceLog>> _sub;
+  final ServiceRepository _repo;
+  StreamSubscription<List<ServiceLog>>? _sub;
+  String? _boundUid;
   List<ServiceLog> _logs = [];
 
-  ServiceProvider(ServiceRepository repo) {
-    _sub = repo.watch().listen((l) {
+  ServiceProvider(this._repo);
+
+  /// Re-subscribes whenever the signed-in user changes (called from main.dart).
+  void bind(String? uid) {
+    if (uid == _boundUid) return;
+    _boundUid = uid;
+    _sub?.cancel();
+    _logs = [];
+    if (uid == null) return;
+    _sub = _repo.watch().listen((l) {
       _logs = l;
       notifyListeners();
     }, onError: (e) => debugPrint('Service log stream error: $e'));
@@ -18,7 +28,7 @@ class ServiceProvider with ChangeNotifier {
 
   @override
   void dispose() {
-    _sub.cancel();
+    _sub?.cancel();
     super.dispose();
   }
 }

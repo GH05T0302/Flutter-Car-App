@@ -12,30 +12,53 @@ class ReminderProvider with ChangeNotifier {
   StreamSubscription<List<MaintenanceTask>>? _subscription;
 
   ReminderProvider(this._repo) {
-    fetchReminders();
     tz.initializeTimeZones();
   }
 
   List<MaintenanceTask> _reminders = [];
   List<MaintenanceTask> get reminders => _reminders;
+  String? _boundUid;
+  Set<int> _scheduledIds = {};
 
-  Future<void> fetchReminders() async {
+  // Positive 32-bit id derived from the task id (notification ids must fit an int32).
+  int _notificationId(MaintenanceTask t) => t.id.hashCode & 0x7fffffff;
+
+  /// Re-subscribes whenever the signed-in user changes (called from main.dart).
+  void bind(String? uid) {
+    if (uid == _boundUid) return;
+    _boundUid = uid;
     _subscription?.cancel();
+    _reminders = [];
+    _cancelAll();
+    if (uid == null) return;
     _subscription = _repo.watch().listen((tasks) {
       final now = DateTime.now();
       _reminders = tasks.where((t) => !t.dueDate.isBefore(now)).toList();
 
       // Notify a week ahead; if that is already past, in one minute.
-      // Stable per-task ids make rescheduling replace, not duplicate.
+      final ids = <int>{};
       for (final reminder in _reminders) {
         final scheduledDate = reminder.dueDate.subtract(const Duration(days: 7));
+        ids.add(_notificationId(reminder));
         _scheduleNotification(
           reminder,
           scheduledDate.isBefore(now) ? now.add(const Duration(minutes: 1)) : scheduledDate,
         );
       }
+      // Cancel notifications for tasks that were completed, deleted or are now past.
+      for (final stale in _scheduledIds.difference(ids)) {
+        flutterLocalNotificationsPlugin.cancel(stale);
+      }
+      _scheduledIds = ids;
       notifyListeners();
     }, onError: (e) => debugPrint('Reminder stream error: $e'));
+  }
+
+  void _cancelAll() {
+    for (final id in _scheduledIds) {
+      flutterLocalNotificationsPlugin.cancel(id);
+    }
+    _scheduledIds = {};
   }
 
   @override
@@ -58,14 +81,13 @@ class ReminderProvider with ChangeNotifier {
     );
 
     await flutterLocalNotificationsPlugin.zonedSchedule(
-      task.id.hashCode,
+      _notificationId(task),
       'Service Reminder',
       'Your task "${task.task}" is due on ${task.dueDate.toIso8601String().split('T').first}.',
       tz.TZDateTime.from(scheduledDate, tz.local),
       platformChannelSpecifics,
-      androidAllowWhileIdle: true,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time,
     );
   }
 

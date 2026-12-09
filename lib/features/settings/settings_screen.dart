@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
 import 'package:ggt_assignment/features/auth/change_password_screen.dart';
-import 'package:ggt_assignment/features/auth/login_screen.dart';
 import 'package:ggt_assignment/features/settings/theme_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -58,11 +57,7 @@ class SettingsScreen extends StatelessWidget {
     // Sign out
     await _authService.signOut();
 
-    // Navigate to login page
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => LoginPage()),
-      (route) => false,
-    );
+    // The auth gate shows the login page once the session is gone.
+    if (context.mounted) Navigator.popUntil(context, (route) => route.isFirst);
   }
 }

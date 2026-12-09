@@ -1,7 +1,6 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:ggt_assignment/core/supabase.dart';
 import 'package:flutter/material.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
-import 'package:ggt_assignment/features/auth/login_screen.dart';
 import 'package:ggt_assignment/core/widgets/container_widget.dart';
 import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/core/widgets/custom_text_style.dart';
@@ -115,13 +114,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   ),
                   GestureDetector(
                     onTap: () {
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const LoginPage(),
-                        ),
-                        (route) => false,
-                      );
+                      Navigator.pop(context);
                     },
                     child: Text(
                       "Login",
@@ -146,16 +139,21 @@ class _SignUpPageState extends State<SignUpPage> {
     String email = _emailController.text;
     String password = _passwordController.text;
 
-    User? user = await _auth.signUpWithEmailAndPassword(email, password);
+    final user = await _auth.signUpWithEmailAndPassword(email, password);
+    if (!mounted) return;
 
     setState(() {
       isSigningUp = false;
     });
     if (user != null) {
-      showToast(message: "User is successfully created");
-      Navigator.pushNamed(context, "/home");
-    } else {
-      showToast(message: "Some error happened");
+      // With email confirmation off there is a session and the auth gate shows
+      // the dashboard; pop this screen so the gate is visible.
+      if (db.auth.currentSession != null) {
+        showToast(message: "User is successfully created");
+        Navigator.popUntil(context, (route) => route.isFirst);
+      } else {
+        showToast(message: "Check your email to confirm your account.");
+      }
     }
   }
 }

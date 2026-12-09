@@ -5,10 +5,19 @@ import 'package:ggt_assignment/features/vehicles/vehicle_repository.dart';
 
 class VehicleProvider with ChangeNotifier {
   final VehicleRepository _repo;
-  late final StreamSubscription<List<Vehicle>> _sub;
+  StreamSubscription<List<Vehicle>>? _sub;
+  String? _boundUid;
   List<Vehicle> _vehicles = [];
 
-  VehicleProvider(this._repo) {
+  VehicleProvider(this._repo);
+
+  /// Re-subscribes whenever the signed-in user changes (called from main.dart).
+  void bind(String? uid) {
+    if (uid == _boundUid) return;
+    _boundUid = uid;
+    _sub?.cancel();
+    _vehicles = [];
+    if (uid == null) return;
     _sub = _repo.watch().listen((v) {
       _vehicles = v;
       notifyListeners();
@@ -23,7 +32,7 @@ class VehicleProvider with ChangeNotifier {
 
   @override
   void dispose() {
-    _sub.cancel();
+    _sub?.cancel();
     super.dispose();
   }
 }

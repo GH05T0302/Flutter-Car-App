@@ -51,9 +51,13 @@ Future<void> main() async {
 
   final InitializationSettings initializationSettings = InitializationSettings(
     android: initializationSettingsAndroid,
+    iOS: DarwinInitializationSettings(), // asks for notification permission on iOS
   );
 
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+  await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.requestNotificationsPermission(); // Android 13+
 
   runApp(
     MultiProvider(
@@ -73,34 +77,44 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
-    return Consumer<AuthProvider>(
-      builder: (context, authProvider, child) {
-        final uid = authProvider.user?.id ?? '';
-        return MultiProvider(
-          // New key per user so every provider re-subscribes to that user's data.
-          key: ValueKey(uid),
-          providers: [
-            ChangeNotifierProvider(create: (_) => VehicleProvider(VehicleRepository())),
-            ChangeNotifierProvider(create: (_) => ServiceProvider(ServiceRepository())),
-            ChangeNotifierProvider(create: (_) => MaintenanceProvider(MaintenanceRepository())),
-            ChangeNotifierProvider(create: (_) => ReminderProvider(MaintenanceRepository())),
-          ],
-          child: MaterialApp(
-            themeMode: themeProvider.themeMode,
-            theme: lightTheme,
-            darkTheme: darkTheme,
-            initialRoute: '/',
-            routes: {
-              '/': (context) => LoginPage(),
-              '/Dashboard': (context) => Dashboard(),
-              '/VehicleList': (context) => VehicleListScreen(),
-              '/TaskList': (context) => TaskListScreen(),
-              '/ServiceLog': (context) => ServiceLogScreen(),
-              '/Reminders': (context) => ReminderScreen(),
-            },
-          ),
-        );
-      },
+    // Data providers live above MaterialApp so pushed routes can reach them;
+    // bind() re-subscribes them when the signed-in user changes.
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProxyProvider<AuthProvider, VehicleProvider>(
+          create: (_) => VehicleProvider(VehicleRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ServiceProvider>(
+          create: (_) => ServiceProvider(ServiceRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, MaintenanceProvider>(
+          create: (_) => MaintenanceProvider(MaintenanceRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ReminderProvider>(
+          create: (_) => ReminderProvider(MaintenanceRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+      ],
+      child: MaterialApp(
+        themeMode: themeProvider.themeMode,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        // Auth gate: signed in -> dashboard, otherwise login.
+        home: Consumer<AuthProvider>(
+          builder: (context, auth, _) =>
+              auth.user == null ? const LoginPage() : Dashboard(),
+        ),
+        routes: {
+          '/Dashboard': (context) => Dashboard(),
+          '/VehicleList': (context) => VehicleListScreen(),
+          '/TaskList': (context) => TaskListScreen(),
+          '/ServiceLog': (context) => ServiceLogScreen(),
+          '/Reminders': (context) => ReminderScreen(),
+        },
+      ),
     );
   }
 }
