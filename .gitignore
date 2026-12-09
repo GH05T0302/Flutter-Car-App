@@ -46,3 +46,4 @@ lib/generated_plugin_registrant.dart
 
 # graphify output
 graphify-out/
+supabase/.temp/
