@@ -1,0 +1,10 @@
+import 'package:ggt_assignment/core/supabase.dart';
+import 'package:ggt_assignment/features/service_history/service_log.dart';
+
+class ServiceRepository {
+  Stream<List<ServiceLog>> watch() => db
+      .from('service_logs')
+      .stream(primaryKey: ['id'])
+      .order('completed_date', ascending: false)
+      .map((rows) => rows.map((r) => ServiceLog.fromMap(r, r['id'])).toList());
+}
