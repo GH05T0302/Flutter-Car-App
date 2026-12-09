@@ -43,3 +43,7 @@ lib/generated_plugin_registrant.dart
 
 # Exceptions to above rules.
 !/packages/*/pubspec.lock
+
+# graphify output
+graphify-out/
+supabase/.temp/

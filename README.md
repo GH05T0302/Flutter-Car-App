@@ -1,28 +1,34 @@
 # 🏎️ Flutter Car App
 
-A comprehensive Flutter application for tracking vehicles, logging maintenance services, and managing upcoming service reminders.
+A Flutter application for tracking vehicles, logging maintenance services, and managing upcoming service reminders.
 
 ## ✨ Features
 - **Vehicle Profile Management:** Add, edit, remove, and track multiple vehicles.
 - **Service Logging:** Keep track of completed service logs and maintenance history.
-- **Maintenance Reminders:** Set up tasks with due dates/mileage and receive local push notifications before they are due.
-- **Real-Time Data Sync:** Powered by Firebase Firestore Streams.
-- **Theme Support:** Clean design with Dark/Light modes.
+- **Maintenance Reminders:** Tasks with due dates/mileage and local notifications before they are due.
+- **Real-Time Data Sync:** Supabase Realtime streams.
+- **Theme Support:** Dark/Light modes.
 
 ## 📱 Tech Stack
 - **Framework:** Flutter (Dart)
-- **Backend:** Firebase Authentication, Firestore Database, Firebase Messaging
-- **State Management:** Provider Architecture
-- **Local Utilities:** `flutter_local_notifications`, `timezone`, `shared_preferences`
+- **Backend:** Supabase (Auth, Postgres with row-level security, Realtime)
+- **State Management:** Provider
+- **Local Utilities:** `flutter_local_notifications`, `timezone`
+
+## 🗂 Structure
+```
+lib/core/      Supabase client, toast, shared widgets
+lib/features/  auth, vehicles, maintenance, service_history, reminders, settings, dashboard
+               (each: model, repository, provider, screens)
+supabase/      SQL migrations
+```
 
 ## 🚀 Getting Started
+1. Install Flutter and run `flutter pub get` (Windows needs Developer Mode on).
+2. In your Supabase project's SQL editor, run `supabase/migrations/20261209000000_init.sql`.
+3. Optional: point at another project with
+   `flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`
+   (defaults live in `lib/core/supabase.dart`; use the publishable key, never `service_role`).
+4. Run `flutter run`.
 
-To run this project locally, ensure you have Flutter installed and configured.
-
-1. Clone the repository
-2. Run `flutter pub get`
-3. Ensure your Firebase configuration file (`google-services.json` / `GoogleService-Info.plist`) is placed in the designated Android/iOS directories. *(Note: This repository does not contain production Firebase keys).*
-4. Run `flutter run`
-
-## 📸 Screenshots
-*(Add screenshots of your application here)*
+Supabase email confirmation is on by default: confirm new accounts by email, or disable it under Authentication > Providers > Email while developing.

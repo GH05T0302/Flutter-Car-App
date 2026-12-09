@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:ggt_assignment/core/supabase.dart';
+import 'package:ggt_assignment/core/toast.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import 'package:ggt_assignment/Firebase_Auth/auth_provider.dart';
-import 'package:ggt_assignment/providers/maintenance_provider.dart';
-import 'package:ggt_assignment/Screens/task_list_screen.dart';
-import 'package:ggt_assignment/Screens/vehicleList.dart';
-import 'package:ggt_assignment/Screens/login.dart';
-import 'package:ggt_assignment/Screens/dashboard.dart';
-import 'package:ggt_assignment/providers/vehicleProvider.dart';
-import 'package:ggt_assignment/providers/service_provider.dart';
-import 'package:ggt_assignment/Screens/service_log_screen.dart';
-import 'package:ggt_assignment/providers/reminder_provider.dart';
-import 'package:ggt_assignment/Screens/reminder_screen.dart';
-import 'package:ggt_assignment/providers/themeProvider.dart';
+import 'package:ggt_assignment/features/auth/auth_provider.dart';
+import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
+import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_list_screen.dart';
+import 'package:ggt_assignment/features/auth/login_screen.dart';
+import 'package:ggt_assignment/features/dashboard/dashboard_screen.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_repository.dart';
+import 'package:ggt_assignment/features/maintenance/maintenance_repository.dart';
+import 'package:ggt_assignment/features/service_history/service_repository.dart';
+import 'package:ggt_assignment/features/service_history/service_provider.dart';
+import 'package:ggt_assignment/features/service_history/service_log_screen.dart';
+import 'package:ggt_assignment/features/reminders/reminder_provider.dart';
+import 'package:ggt_assignment/features/reminders/reminder_screen.dart';
+import 'package:ggt_assignment/features/settings/theme_provider.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -39,25 +43,22 @@ final darkTheme = ThemeData(
   textTheme: GoogleFonts.latoTextTheme(),
 );
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-  print('Handling a background message: ${message.messageId}');
-}
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
 
   const AndroidInitializationSettings initializationSettingsAndroid =
       AndroidInitializationSettings('@mipmap/ic_launcher');
 
   final InitializationSettings initializationSettings = InitializationSettings(
     android: initializationSettingsAndroid,
+    iOS: DarwinInitializationSettings(), // asks for notification permission on iOS
   );
 
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+  await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.requestNotificationsPermission(); // Android 13+
 
   runApp(
     MultiProvider(
@@ -77,43 +78,45 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
-    return Consumer<AuthProvider>(
-      builder: (context, authProvider, child) {
-        final userEmail = authProvider.user?.email ?? '';
-        return MultiProvider(
-          providers: [
-            ChangeNotifierProvider(
-              create: (_) => VehicleProvider(userEmail),
-            ),
-            ChangeNotifierProvider(
-              create: (_) => ServiceProvider(userEmail),
-            ),
-            ChangeNotifierProvider(
-              create: (context) => MaintenanceProvider(
-                userEmail,
-                Provider.of<ServiceProvider>(context, listen: false),
-              ),
-            ),
-            ChangeNotifierProvider(
-              create: (context) => ReminderProvider(userEmail),
-            ),
-          ],
-          child: MaterialApp(
-            themeMode: themeProvider.themeMode,
-            theme: lightTheme,
-            darkTheme: darkTheme,
-            initialRoute: '/',
-            routes: {
-              '/': (context) => LoginPage(),
-              '/Dashboard': (context) => Dashboard(),
-              '/VehicleList': (context) => VehicleListScreen(),
-              '/TaskList': (context) => TaskListScreen(),
-              '/ServiceLog': (context) => ServiceLogScreen(),
-              '/Reminders': (context) => ReminderScreen(),
-            },
-          ),
-        );
-      },
+    // Data providers live above MaterialApp so pushed routes can reach them;
+    // bind() re-subscribes them when the signed-in user changes.
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProxyProvider<AuthProvider, VehicleProvider>(
+          create: (_) => VehicleProvider(VehicleRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ServiceProvider>(
+          create: (_) => ServiceProvider(ServiceRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, MaintenanceProvider>(
+          create: (_) => MaintenanceProvider(MaintenanceRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ReminderProvider>(
+          create: (_) => ReminderProvider(MaintenanceRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+      ],
+      child: MaterialApp(
+        scaffoldMessengerKey: messengerKey,
+        themeMode: themeProvider.themeMode,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        // Auth gate: signed in -> dashboard, otherwise login.
+        home: Consumer<AuthProvider>(
+          builder: (context, auth, _) =>
+              auth.user == null ? const LoginPage() : Dashboard(),
+        ),
+        routes: {
+          '/Dashboard': (context) => Dashboard(),
+          '/VehicleList': (context) => VehicleListScreen(),
+          '/TaskList': (context) => TaskListScreen(),
+          '/ServiceLog': (context) => ServiceLogScreen(),
+          '/Reminders': (context) => ReminderScreen(),
+        },
+      ),
     );
   }
 }
