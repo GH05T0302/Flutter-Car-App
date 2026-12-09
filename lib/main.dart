@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ggt_assignment/core/supabase.dart';
+import 'package:ggt_assignment/core/toast.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -99,6 +100,7 @@ class MyApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
+        scaffoldMessengerKey: messengerKey,
         themeMode: themeProvider.themeMode,
         theme: lightTheme,
         darkTheme: darkTheme,
