@@ -25,4 +25,24 @@ void main() {
     });
     expect(bad.map((f) => f.uri.pathSegments.last), isEmpty);
   });
+
+  test('features depend on each other one way only', () {
+    final edges = <String, Set<String>>{};
+    for (final f in dart('lib/features')) {
+      final from = f.uri.pathSegments[f.uri.pathSegments.indexOf('features') + 1];
+      for (final m in RegExp(r'ggt_assignment/features/(\w+)/').allMatches(imports(f))) {
+        if (m[1] != from) (edges[from] ??= {}).add(m[1]!);
+      }
+    }
+    Set<String> reach(String a) {
+      final seen = <String>{}, todo = [...?edges[a]];
+      while (todo.isNotEmpty) {
+        final n = todo.removeLast();
+        if (seen.add(n)) todo.addAll(edges[n] ?? {});
+      }
+      return seen;
+    }
+    final cycles = [for (final a in edges.keys) if (reach(a).contains(a)) a]..sort();
+    expect(cycles, isEmpty, reason: 'features on an import cycle');
+  });
 }

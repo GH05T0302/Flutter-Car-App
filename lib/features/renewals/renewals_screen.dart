@@ -7,7 +7,7 @@ import 'package:ggt_assignment/features/renewals/renewal.dart';
 import 'package:ggt_assignment/features/renewals/renewal_form_screen.dart';
 import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
 import 'package:ggt_assignment/features/renewals/renew_sheet.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
 enum _Action { renewed, edit, delete }

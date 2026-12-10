@@ -18,7 +18,7 @@ import 'package:ggt_assignment/features/service_history/service_provider.dart';
 import 'package:ggt_assignment/features/reminders/notification_taps.dart';
 import 'package:ggt_assignment/features/reminders/reminder_provider.dart';
 import 'package:ggt_assignment/core/notifications.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/log_repository.dart';
 import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
@@ -78,13 +78,16 @@ class MyApp extends StatelessWidget {
           create: (_) => ServiceProvider(ServiceRepository()),
           update: (_, auth, p) => p!..bind(auth.user?.id),
         ),
-        ChangeNotifierProxyProvider<AuthProvider, LogProvider>(
-          create: (_) => LogProvider(LogRepository()),
-          update: (_, auth, p) => p!..bind(auth.user?.id),
-        ),
         ChangeNotifierProxyProvider<AuthProvider, RenewalProvider>(
           create: (_) => RenewalProvider(RenewalRepository()),
           update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        // A Log price change moves the bill to a new row; renewals priced from it follow.
+        ChangeNotifierProxyProvider2<AuthProvider, RenewalProvider, LogProvider>(
+          create: (_) => LogProvider(LogRepository()),
+          update: (_, auth, renewals, p) => p!
+            ..bind(auth.user?.id)
+            ..onBillReplaced = renewals.relinkBill,
         ),
         ChangeNotifierProxyProvider<AuthProvider, MaintenanceProvider>(
           create: (_) => MaintenanceProvider(MaintenanceRepository()),

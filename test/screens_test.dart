@@ -14,7 +14,7 @@ import 'package:ggt_assignment/core/toast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ggt_assignment/features/auth/auth_provider.dart';
 import 'package:ggt_assignment/features/auth/login_screen.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 import 'package:ggt_assignment/features/settings/settings_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
 import 'package:ggt_assignment/features/dashboard/dashboard_screen.dart';
@@ -243,8 +243,10 @@ Future<void> _shoot(
       ChangeNotifierProvider(create: (_) => VehicleProvider(carRepo ?? _Cars(cars))..bind('u')),
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
       ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs(services))..bind('u')),
-      ChangeNotifierProvider(create: (_) => LogProvider(logRepo ?? _Entries(entries))..bind('u')),
       ChangeNotifierProvider(create: (_) => RenewalProvider(renewalRepo ?? _Renewals(renewals))..bind('u')),
+      ChangeNotifierProxyProvider<RenewalProvider, LogProvider>(
+          create: (_) => LogProvider(logRepo ?? _Entries(entries))..bind('u'),
+          update: (_, r, p) => p!..onBillReplaced = r.relinkBill),
     ],
     child: RepaintBoundary(
       key: _boundary,

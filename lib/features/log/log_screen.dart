@@ -11,7 +11,7 @@ import 'package:ggt_assignment/features/log/log_math.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/service_history/service_log.dart';
 import 'package:ggt_assignment/features/service_history/service_provider.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 

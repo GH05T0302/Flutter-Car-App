@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/toast.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 

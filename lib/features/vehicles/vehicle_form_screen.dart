@@ -5,10 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/core/toast.dart';
-import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vpic.dart';
 
 part 'vehicle_form_fields.dart';

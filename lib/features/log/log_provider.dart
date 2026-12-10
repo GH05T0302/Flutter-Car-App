@@ -12,6 +12,10 @@ class LogProvider with ChangeNotifier {
   List<LogEntry> _entries = [];
   final _held = <String>{}; // swiped away, waiting out the Undo window
 
+  /// Told when a price change moves a bill to a new row, so anything priced from the old row
+  /// (a renewal) can follow it. main.dart connects it; the Log doesn't know who listens.
+  Future<void> Function(String oldId, String newId)? onBillReplaced;
+
   LogProvider(this._repo, [ReceiptStore? receipts]) : receipts = receipts ?? ReceiptStore();
 
   /// Re-subscribes whenever the signed-in user changes (called from main.dart).

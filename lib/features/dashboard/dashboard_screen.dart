@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/dashboard/lead_card.dart';
@@ -15,7 +15,7 @@ import 'package:ggt_assignment/features/renewals/renewals_screen.dart';
 import 'package:ggt_assignment/features/vehicles/odometer_sheet.dart';
 import 'package:ggt_assignment/features/settings/settings_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
-import 'package:ggt_assignment/features/vehicles/vehicle_list_screen.dart';
+import 'package:ggt_assignment/features/dashboard/vehicle_list_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
 /// Signed-in shell: Home, Cars, Schedule, Log, Renewals.

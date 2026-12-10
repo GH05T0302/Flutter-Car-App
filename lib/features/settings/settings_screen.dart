@@ -9,7 +9,7 @@ import 'package:ggt_assignment/features/auth/change_password_screen.dart';
 import 'package:ggt_assignment/features/log/repeating_costs_screen.dart';
 import 'package:ggt_assignment/features/settings/account_tools.dart';
 import 'package:ggt_assignment/features/settings/profile_screen.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 
 part 'settings_widgets.dart';
 

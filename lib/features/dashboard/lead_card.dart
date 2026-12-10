@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
-import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/settings_provider.dart';
 
 /// Home's lead card: the next job, painted in its car's colour, the day count as the headline spec.
 /// It settles in once when it appears.

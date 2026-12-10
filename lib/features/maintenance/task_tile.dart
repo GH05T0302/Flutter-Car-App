@@ -7,21 +7,6 @@ import 'package:ggt_assignment/features/maintenance/add_edit_task_screen.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
 
-/// Runs a data call and reports failure instead of throwing into the UI.
-/// Returns true on success so forms only close once the data is saved.
-Future<bool> runAction(Future<void> Function() action, {String? done}) async {
-  try {
-    await action();
-    if (done != null) showToast(message: done);
-    return true;
-  } catch (e) {
-    showToast(
-        message: "That didn't save. Check your connection and try again.");
-    debugPrint('Action failed: $e');
-    return false;
-  }
-}
-
 void openTaskEditor(BuildContext context, {MaintenanceTask? task}) {
   Navigator.of(context).push(
     MaterialPageRoute(builder: (_) => AddEditTaskScreen(task: task)),
