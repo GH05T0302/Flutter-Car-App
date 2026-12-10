@@ -7,12 +7,13 @@ import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
 import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/log/log_screen.dart';
+import 'package:ggt_assignment/features/renewals/renewals_screen.dart';
 import 'package:ggt_assignment/features/settings/settings_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_list_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
-/// Signed-in shell: Home, Cars, Schedule, Log.
+/// Signed-in shell: Home, Cars, Schedule, Log, Renewals.
 class Dashboard extends StatefulWidget {
   final int initialIndex;
   const Dashboard({super.key, this.initialIndex = 0});
@@ -36,6 +37,7 @@ class _DashboardState extends State<Dashboard> {
           const VehicleListScreen(),
           const TaskListScreen(),
           const LogScreen(),
+          const RenewalsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -54,6 +56,8 @@ class _DashboardState extends State<Dashboard> {
               label: 'Schedule'),
           NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Log'),
+          NavigationDestination(
+              icon: Icon(Icons.event_repeat_outlined), selectedIcon: Icon(Icons.event_repeat), label: 'Renewals'),
         ],
       ),
     );

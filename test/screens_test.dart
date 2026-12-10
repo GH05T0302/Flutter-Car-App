@@ -34,6 +34,10 @@ import 'package:ggt_assignment/features/log/log_repository.dart';
 import 'package:ggt_assignment/features/log/log_entry_screen.dart';
 import 'package:ggt_assignment/features/log/log_screen.dart';
 import 'package:ggt_assignment/features/log/repeating_costs_screen.dart';
+import 'package:ggt_assignment/features/renewals/renewal.dart';
+import 'package:ggt_assignment/features/renewals/renewal_form_screen.dart';
+import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
+import 'package:ggt_assignment/features/renewals/renewal_repository.dart';
 
 // Sample data, test-only.
 final _now = DateTime.now();
@@ -151,6 +155,39 @@ class _Entries extends LogRepository {
   }
 }
 
+final _renewals = [
+  Renewal(id: 'r1', vehicleId: 'c1', title: 'MOT', dueDate: _in(23), everyMonths: 12),
+  Renewal(id: 'r2', vehicleId: 'c1', title: 'Insurance', dueDate: _in(-3), everyMonths: 12, billId: 'ins'),
+  Renewal(id: 'r3', title: 'Driving licence', dueDate: _in(400), everyMonths: 120),
+  Renewal(id: 'r4', vehicleId: 'gone', title: 'Road tax', dueDate: _in(40), everyMonths: 12),
+];
+
+class _Renewals extends RenewalRepository {
+  final List<Renewal> r;
+  final bool fail;
+  final added = <Renewal>[];
+  final updated = <Renewal>[];
+  final relinked = <(String, String)>[];
+  _Renewals(this.r, {this.fail = false});
+  @override
+  Stream<List<Renewal>> watch() => Stream.value(r);
+  @override
+  Future<Renewal> add(Renewal x) async {
+    if (fail) throw Exception('offline');
+    added.add(x);
+    return x.copyWith(id: 'rnew');
+  }
+
+  @override
+  Future<void> update(Renewal x) async {
+    if (fail) throw Exception('offline');
+    updated.add(x);
+  }
+
+  @override
+  Future<void> relinkBill(String oldBillId, String newBillId) async => relinked.add((oldBillId, newBillId));
+}
+
 Future<void> _loadFonts() async {
   final archivo = FontLoader('Archivo')..addFont(rootBundle.load('assets/fonts/Archivo.ttf'));
   await archivo.load();
@@ -175,6 +212,8 @@ Future<void> _shoot(
   List<LogEntry> entries = const [],
   _Entries? logRepo,
   _Cars? carRepo,
+  List<Renewal> renewals = const [],
+  _Renewals? renewalRepo,
   List<ServiceLog>? services,
   double textScale = 1,
   Future<void> Function(WidgetTester)? act,
@@ -193,6 +232,7 @@ Future<void> _shoot(
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
       ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs(services))..bind('u')),
       ChangeNotifierProvider(create: (_) => LogProvider(logRepo ?? _Entries(entries))..bind('u')),
+      ChangeNotifierProvider(create: (_) => RenewalProvider(renewalRepo ?? _Renewals(renewals))..bind('u')),
     ],
     child: RepaintBoundary(
       key: _boundary,
@@ -267,6 +307,40 @@ void main() {
     ]);
     expect(find.textContaining('L/100 km'), findsOneWidget);
     expect(find.textContaining('km/kWh'), findsOneWidget);
+  });
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('renewals ${mode.name}', (t) async {
+      await _shoot(t, 'renewals-${mode.name}', const Dashboard(initialIndex: 4), renewals: _renewals, mode: mode);
+      expect(find.text('Overdue'), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
+      expect(find.text('Later'), findsOneWidget);
+      expect(find.textContaining('You ·'), findsOneWidget);
+      expect(find.text('Road tax'), findsNothing); // renewal for a missing car is hidden
+    });
+  }
+  testWidgets('renewals empty', (t) async {
+    await _shoot(t, 'renewals-empty-light', const Dashboard(initialIndex: 4));
+    expect(find.text('No renewals yet'), findsOneWidget);
+  });
+  testWidgets('renewal form', (t) async {
+    await _shoot(t, 'renewalform-light', const RenewalFormScreen(), act: (t) async {
+      await t.tap(find.widgetWithText(ActionChip, 'Insurance'));
+    });
+    expect(find.text('Every year'), findsOneWidget);
+  });
+  testWidgets('a new renewal starts on the first car once cars load', (t) async {
+    await _shoot(t, 'renewalcar-light', const RenewalFormScreen());
+    expect(find.text('Daily'), findsOneWidget);
+  });
+  testWidgets('renewal save keeps values on failure', (t) async {
+    await _shoot(t, 'renewalfail-light', const RenewalFormScreen(), renewalRepo: _Renewals([], fail: true),
+        act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Name'), 'Parking permit');
+      await t.tap(find.text('Save'));
+    });
+    expect(find.text('Parking permit'), findsWidgets);
+    expect(find.byType(RenewalFormScreen), findsOneWidget);
+    expect(find.text("Couldn't save, try again."), findsOneWidget);
   });
   testWidgets('new job', (t) => _shoot(t, 'newjob-light', const AddEditTaskScreen()));
   testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));

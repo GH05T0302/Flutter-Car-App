@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
@@ -201,44 +201,11 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
   }
 
   Future<void> _addReceipt() async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take photo'),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera)),
-          ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
-        ]),
-      ),
-    );
-    if (source == null) return;
-    try {
-      final photo = await ReceiptStore.pick(source);
-      if (photo != null) setState(() => _photo = photo);
-    } catch (err) {
-      debugPrint('Photo pick failed: $err');
-      showToast(message: "Couldn't open the ${source == ImageSource.camera ? 'camera' : 'gallery'}.");
-    }
+    final photo = await choosePhoto(context);
+    if (photo != null) setState(() => _photo = photo);
   }
 
-  Future<void> _viewReceipt(String path) async {
-    try {
-      final url = await context.read<LogProvider>().receipts.signedUrl(path);
-      if (!mounted) return;
-      await showDialog<void>(
-          context: context,
-          builder: (ctx) => Dialog(child: InteractiveViewer(child: Image.network(url, fit: BoxFit.contain))));
-    } catch (err) {
-      debugPrint('Receipt view failed: $err');
-      showToast(message: "Couldn't load the receipt. Check your connection.");
-    }
-  }
+  Future<void> _viewReceipt(String path) => viewPhoto(context, context.read<LogProvider>().receipts, path, 'receipt');
 
   Widget _receipt(BuildContext context) {
     final existing = _dropReceipt ? null : _old?.receiptPath;
