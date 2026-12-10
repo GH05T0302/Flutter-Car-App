@@ -1,5 +1,9 @@
 import 'package:intl/intl.dart';
 
+/// Dates as stored in the database: UTC ISO-8601 strings, read back as local time.
+DateTime readDate(dynamic v) => DateTime.parse(v as String).toLocal();
+String writeDate(DateTime d) => d.toUtc().toIso8601String();
+
 enum DueState { overdue, soon, later }
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);

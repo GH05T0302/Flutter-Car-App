@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart';
-import 'package:ggt_assignment/core/supabase.dart';
+import 'package:ggt_assignment/core/format.dart';
 
 enum LogKind { fuel, charge, bill }
 

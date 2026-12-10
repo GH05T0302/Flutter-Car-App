@@ -8,6 +8,3 @@ const supabaseKey = String.fromEnvironment('SUPABASE_KEY',
     defaultValue: 'sb_publishable_668x6jojZtpVMTuAU-DgSA_OV4uZxv7');
 
 SupabaseClient get db => Supabase.instance.client;
-
-DateTime readDate(dynamic v) => DateTime.parse(v as String).toLocal();
-String writeDate(DateTime d) => d.toUtc().toIso8601String();

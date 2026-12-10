@@ -1,4 +1,4 @@
-import 'package:ggt_assignment/core/supabase.dart';
+import 'package:ggt_assignment/core/format.dart';
 
 class ServiceLog {
   final String? id;

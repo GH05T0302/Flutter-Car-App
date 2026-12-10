@@ -18,7 +18,7 @@ void main() {
   });
 
   test('screens and widgets reach Supabase only through repositories and auth', () {
-    final allowed = RegExp(r'(_repository|_service|_provider|receipt_store|vpic|\b[a-z_]+_log|log_entry|maintenance_task)\.dart$');
+    final allowed = RegExp(r'(_repository|_service|_provider|receipt_store)\.dart$');
     final bad = dart('lib/features').where((f) {
       final name = f.uri.pathSegments.last;
       return !allowed.hasMatch(name) && RegExp(r"core/supabase\.dart|package:supabase_flutter").hasMatch(imports(f));
