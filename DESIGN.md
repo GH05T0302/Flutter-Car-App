@@ -1,383 +1,444 @@
 ---
 name: I Am A Mechanic
-description: The "next service due" sticker your mechanic leaves on the windscreen, as a personal car-upkeep app.
+description: Each car presented like its own page in a premium car brochure - quiet ground, one paint per car, the next job set as the headline spec.
 colors:
-  primary: "#1E5BD8"
-  on-primary: "#FFFFFF"
-  primary-container: "#DCE6FB"
-  secondary: "#0F1B2D"
-  secondary-container: "#DDE4EE"
-  tertiary: "#8A5A00"
-  tertiary-container: "#FCEBC7"
-  on-tertiary-container: "#3D2700"
-  error: "#C8372A"
-  error-container: "#FBE1DD"
+  showroom-ground: "#F2F3F5"
+  showroom-section: "#FFFFFF"
+  showroom-ink: "#15171A"
+  showroom-muted: "#5C636D"
+  showroom-hairline: "#E1E3E7"
+  showroom-ground-dark: "#0E0F11"
+  showroom-section-dark: "#1A1B1E"
+  showroom-ink-dark: "#F2F3F5"
+  showroom-muted-dark: "#9EA4AD"
+  showroom-hairline-dark: "#2C2E33"
+  stone-ground: "#EEECE9"
+  stone-section: "#FBFAF9"
+  stone-ink: "#2A211C"
+  stone-muted: "#675E57"
+  stone-hairline: "#E2DED9"
+  stone-ground-dark: "#12100E"
+  stone-section-dark: "#1F1C19"
+  stone-ink-dark: "#F1EDE8"
+  stone-muted-dark: "#A99F96"
+  stone-hairline-dark: "#302B27"
+  glacier-ground: "#E5EDF1"
+  glacier-section: "#FFFFFF"
+  glacier-ink: "#142634"
+  glacier-muted: "#526371"
+  glacier-hairline: "#DAE3E9"
+  glacier-ground-dark: "#0B1116"
+  glacier-section-dark: "#162029"
+  glacier-ink-dark: "#EAF1F5"
+  glacier-muted-dark: "#95A7B4"
+  glacier-hairline-dark: "#26323C"
+  midnight-ground: "#E8EAF3"
+  midnight-section: "#FFFFFF"
+  midnight-ink: "#1B2147"
+  midnight-muted: "#575C78"
+  midnight-hairline: "#DFE1EB"
+  midnight-ground-dark: "#0A0C18"
+  midnight-section-dark: "#151A2E"
+  midnight-ink-dark: "#E9EBF7"
+  midnight-muted-dark: "#999EBB"
+  midnight-hairline-dark: "#262B44"
+  paint-abyss-blue: "#1F3A5F"
+  paint-moss: "#3D5A48"
+  paint-graphite: "#3A3E45"
+  paint-glacier: "#41657A"
+  paint-aubergine: "#4E3A52"
+  paint-bronze: "#6B5230"
+  paint-ink: "#FFFFFF"
+  error: "#C4342B"
+  on-error: "#FFFFFF"
+  error-container: "#FBE3E0"
   on-error-container: "#5C120A"
-  band-blue: "#1E5BD8"
-  band-red: "#C8372A"
-  surface: "#F4F6F8"
-  on-surface: "#0F1B2D"
-  on-surface-variant: "#4B5A70"
-  surface-container-lowest: "#FFFFFF"
-  surface-container-low: "#EEF1F5"
-  surface-container-high: "#E1E6ED"
-  outline: "#8592A6"
-  outline-variant: "#D3DAE4"
-  sticker-face: "#FFFFFF"
-  sticker-rule: "#C7D3EA"
-  primary-dark: "#7AA2FF"
-  on-primary-dark: "#08245F"
-  secondary-container-dark: "#26334D"
-  tertiary-dark: "#F2B544"
-  tertiary-container-dark: "#4A3300"
-  error-dark: "#FF8A7E"
-  error-container-dark: "#6B1A12"
-  surface-dark: "#0B1220"
-  on-surface-dark: "#E8EDF5"
-  on-surface-variant-dark: "#A7B3C6"
-  surface-container-lowest-dark: "#070C17"
-  surface-container-low-dark: "#101828"
-  surface-container-high-dark: "#1B2740"
-  outline-variant-dark: "#2A3650"
-  sticker-face-dark: "#16213A"
-  sticker-rule-dark: "#2E3D5E"
+  error-dark: "#FF7A6E"
+  on-error-dark: "#4A0B05"
+  error-container-dark: "#5A1A14"
+  on-error-container-dark: "#FFDAD5"
+  soon: "#9A6200"
+  on-soon: "#FFFFFF"
+  soon-container: "#FBEBCB"
+  on-soon-container: "#3D2700"
+  soon-dark: "#F0B44C"
+  on-soon-dark: "#3D2700"
+  soon-container-dark: "#4A3300"
+  on-soon-container-dark: "#FBEBCB"
 typography:
-  display:
+  display-large:
     fontFamily: "Archivo"
-    fontSize: "40px"
-    fontWeight: 800
+    fontSize: "64px"
+    fontWeight: 300
+    lineHeight: 1.0
+    letterSpacing: "-2px"
+    fontVariation: "'wght' 300, 'wdth' 125"
+    fontFeature: "tnum"
+  display-medium:
+    fontFamily: "Archivo"
+    fontSize: "44px"
+    fontWeight: 300
     lineHeight: 1.05
-    letterSpacing: "-0.8px"
-    fontVariation: "'wght' 800, 'wdth' 88"
+    letterSpacing: "-1.2px"
+    fontVariation: "'wght' 300, 'wdth' 125"
+    fontFeature: "tnum"
+  display-small:
+    fontFamily: "Archivo"
+    fontSize: "34px"
+    fontWeight: 300
+    lineHeight: 1.1
+    letterSpacing: "-0.6px"
+    fontVariation: "'wght' 300, 'wdth' 125"
+    fontFeature: "tnum"
   headline-large:
     fontFamily: "Archivo"
-    fontSize: "32px"
-    fontWeight: 750
-    lineHeight: 1.1
+    fontSize: "30px"
+    fontWeight: 400
+    lineHeight: 1.15
     letterSpacing: "-0.5px"
-    fontVariation: "'wght' 750, 'wdth' 90"
+    fontVariation: "'wght' 400, 'wdth' 125"
+    fontFeature: "tnum"
   headline-medium:
     fontFamily: "Archivo"
-    fontSize: "28px"
-    fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: "-0.3px"
-    fontVariation: "'wght' 700, 'wdth' 92"
+    fontSize: "26px"
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: "-0.4px"
+    fontVariation: "'wght' 400, 'wdth' 122"
+    fontFeature: "tnum"
   headline-small:
     fontFamily: "Archivo"
-    fontSize: "24px"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontSize: "21px"
+    fontWeight: 500
+    lineHeight: 1.25
     letterSpacing: "-0.2px"
-    fontVariation: "'wght' 700, 'wdth' 100"
+    fontVariation: "'wght' 500, 'wdth' 115"
+    fontFeature: "tnum"
+  spec-figure:
+    fontFamily: "Archivo"
+    fontSize: "24px"
+    fontWeight: 300
+    lineHeight: 1.1
+    letterSpacing: "-0.6px"
+    fontVariation: "'wght' 300, 'wdth' 125"
+    fontFeature: "tnum"
+  date-figure:
+    fontFamily: "Archivo"
+    fontSize: "26px"
+    fontWeight: 300
+    lineHeight: 1.05
+    letterSpacing: "-0.8px"
+    fontVariation: "'wght' 300, 'wdth' 125"
+    fontFeature: "tnum"
   title-large:
     fontFamily: "Archivo"
-    fontSize: "20px"
-    fontWeight: 650
-    lineHeight: 1.25
-    fontVariation: "'wght' 650, 'wdth' 100"
-  title-medium:
-    fontFamily: "Archivo"
-    fontSize: "16px"
+    fontSize: "19px"
     fontWeight: 600
     lineHeight: 1.3
-    letterSpacing: "0.1px"
+    letterSpacing: "0px"
     fontVariation: "'wght' 600, 'wdth' 100"
+    fontFeature: "tnum"
+  title-medium:
+    fontFamily: "Archivo"
+    fontSize: "16.5px"
+    fontWeight: 500
+    lineHeight: 1.35
+    letterSpacing: "0px"
+    fontVariation: "'wght' 500, 'wdth' 100"
+    fontFeature: "tnum"
+  title-small:
+    fontFamily: "Archivo"
+    fontSize: "14.5px"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0px"
+    fontVariation: "'wght' 600, 'wdth' 100"
+    fontFeature: "tnum"
   body-large:
     fontFamily: "Archivo"
-    fontSize: "16px"
+    fontSize: "16.5px"
     fontWeight: 400
     lineHeight: 1.45
+    letterSpacing: "0px"
     fontVariation: "'wght' 400, 'wdth' 100"
+    fontFeature: "tnum"
   body-medium:
     fontFamily: "Archivo"
-    fontSize: "14px"
+    fontSize: "14.5px"
     fontWeight: 400
     lineHeight: 1.45
+    letterSpacing: "0px"
     fontVariation: "'wght' 400, 'wdth' 100"
+    fontFeature: "tnum"
+  body-small:
+    fontFamily: "Archivo"
+    fontSize: "12.5px"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0px"
+    fontVariation: "'wght' 400, 'wdth' 100"
+    fontFeature: "tnum"
   label-large:
     fontFamily: "Archivo"
-    fontSize: "14px"
+    fontSize: "15px"
     fontWeight: 600
-    letterSpacing: "0.2px"
+    letterSpacing: "0.1px"
     fontVariation: "'wght' 600, 'wdth' 100"
+    fontFeature: "tnum"
   label-medium:
     fontFamily: "Archivo"
-    fontSize: "12px"
-    fontWeight: 600
-    letterSpacing: "0.3px"
-    fontVariation: "'wght' 600, 'wdth' 100"
-  print-label:
+    fontSize: "13px"
+    fontWeight: 500
+    letterSpacing: "0.1px"
+    fontVariation: "'wght' 500, 'wdth' 100"
+    fontFeature: "tnum"
+  label-small:
     fontFamily: "Archivo"
-    fontSize: "11px"
-    fontWeight: 650
-    letterSpacing: "1.4px"
-    fontVariation: "'wght' 650, 'wdth' 78"
+    fontSize: "11.5px"
+    fontWeight: 500
+    letterSpacing: "0.2px"
+    fontVariation: "'wght' 500, 'wdth' 100"
+    fontFeature: "tnum"
 rounded:
-  badge: "8px"
-  sticker: "10px"
   chip: "10px"
-  date-block: "10px"
   field: "12px"
-  card: "16px"
-  sheet: "24px"
-  full: "9999px"
+  button: "14px"
+  section: "16px"
+  fab: "18px"
+  sheet: "20px"
+  swatch: "9999px"
 spacing:
-  ruled-row: "9px"
-  xs: "8px"
-  sm: "12px"
-  md: "16px"
-  sticker-inset: "18px"
-  gutter: "20px"
-  lg: "24px"
-  section: "28px"
-  xl: "32px"
+  xs: "6px"
+  sm: "8px"
+  md: "12px"
+  base: "16px"
+  page: "20px"
+  section-gap: "32px"
 components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
+  lead-card:
+    backgroundColor: "{colors.paint-bronze}"
+    textColor: "{colors.paint-ink}"
+    rounded: "{rounded.sheet}"
+    padding: "18px 20px 20px 20px"
+  lead-card-done-button:
+    backgroundColor: "{colors.paint-ink}"
+    textColor: "{colors.paint-bronze}"
     typography: "{typography.label-large}"
-    rounded: "{rounded.full}"
-    padding: "0 24px"
+    rounded: "{rounded.button}"
     height: "52px"
-  button-outlined:
-    backgroundColor: "transparent"
-    textColor: "{colors.primary}"
+  lead-card-snooze-button:
+    textColor: "{colors.paint-ink}"
     typography: "{typography.label-large}"
-    rounded: "{rounded.full}"
+    height: "52px"
+  button-primary:
+    backgroundColor: "{colors.showroom-ink}"
+    textColor: "{colors.showroom-ground}"
+    typography: "{typography.label-large}"
+    rounded: "{rounded.button}"
     padding: "0 24px"
     height: "52px"
   button-text:
-    textColor: "{colors.primary}"
+    textColor: "{colors.showroom-ink}"
     typography: "{typography.label-large}"
     height: "48px"
-  fab-extended:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
+  fab:
+    backgroundColor: "{colors.showroom-ink}"
+    textColor: "{colors.showroom-ground}"
     typography: "{typography.label-large}"
-  service-sticker:
-    backgroundColor: "{colors.sticker-face}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.sticker}"
-    padding: "18px"
-  sticker-band:
-    backgroundColor: "{colors.band-blue}"
-    textColor: "#FFFFFF"
-    typography: "{typography.print-label}"
-    padding: "11px 18px 10px"
-  sticker-band-overdue:
-    backgroundColor: "{colors.band-red}"
-    textColor: "#FFFFFF"
-    typography: "{typography.print-label}"
-    padding: "11px 18px 10px"
-  ruled-field:
-    textColor: "{colors.on-surface}"
+    rounded: "{rounded.fab}"
+  grouped-section:
+    backgroundColor: "{colors.showroom-section}"
+    rounded: "{rounded.section}"
+  grouped-row:
     typography: "{typography.title-medium}"
-    padding: "9px 0"
-  due-badge-overdue:
-    backgroundColor: "{colors.error-container}"
-    textColor: "{colors.on-error-container}"
-    typography: "{typography.label-medium}"
-    rounded: "{rounded.badge}"
-    padding: "5px 10px"
-  due-badge-soon:
-    backgroundColor: "{colors.tertiary-container}"
-    textColor: "{colors.on-tertiary-container}"
-    typography: "{typography.label-medium}"
-    rounded: "{rounded.badge}"
-    padding: "5px 10px"
-  due-badge-later:
-    backgroundColor: "{colors.surface-container-high}"
-    textColor: "{colors.on-surface-variant}"
-    typography: "{typography.label-medium}"
-    rounded: "{rounded.badge}"
-    padding: "5px 10px"
-  date-block:
-    backgroundColor: "{colors.surface-container-lowest}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.date-block}"
-    padding: "6px 0"
-    width: "52px"
-  card:
-    backgroundColor: "{colors.surface-container-lowest}"
-    rounded: "{rounded.card}"
-    padding: "16px 8px 18px 20px"
+    padding: "12px 0 12px 12px"
   input:
-    backgroundColor: "{colors.surface-container-lowest}"
-    textColor: "{colors.on-surface}"
+    backgroundColor: "{colors.showroom-section}"
+    textColor: "{colors.showroom-ink}"
     typography: "{typography.body-large}"
     rounded: "{rounded.field}"
+  segmented-selected:
+    backgroundColor: "{colors.showroom-ink}"
+    textColor: "{colors.showroom-ground}"
+    typography: "{typography.label-large}"
+    rounded: "{rounded.field}"
+    height: "44px"
   chip:
-    textColor: "{colors.on-surface}"
+    backgroundColor: "{colors.showroom-section}"
     typography: "{typography.label-large}"
     rounded: "{rounded.chip}"
-  navigation-bar:
-    backgroundColor: "{colors.surface-container-low}"
-    textColor: "{colors.on-surface-variant}"
-    typography: "{typography.label-medium}"
-    height: "72px"
-  navigation-indicator:
-    backgroundColor: "{colors.secondary-container}"
-    textColor: "{colors.on-surface}"
-  bottom-sheet:
-    backgroundColor: "{colors.surface}"
+  nav-bar:
+    backgroundColor: "{colors.showroom-ground}"
+    typography: "{typography.label-small}"
+    height: "68px"
+  dialog:
+    backgroundColor: "{colors.showroom-section}"
+    typography: "{typography.headline-small}"
     rounded: "{rounded.sheet}"
+  paint-swatch:
+    rounded: "{rounded.swatch}"
+    size: "14px"
+  paint-swatch-picker:
+    rounded: "{rounded.swatch}"
+    size: "36px"
 ---
 
 # Design System: I Am A Mechanic
 
 ## Overview
 
-**Creative North Star: "The Windscreen Sticker"**
+**Creative North Star: "The Owner's Brochure"**
 
-The app is the "next service due" sticker a mechanic leaves on the windscreen. Home leads with one physical-feeling sticker that holds the single next job; everything else (Cars, Schedule, History) is plain, quiet Material 3 on a cool glass-white ground, so the one printed object carries all the character. The voice of the surface is a capable garage's job card: printed caps field labels, ruled fill-in lines, a reversed ink band, a tear-off date.
+Each car is presented as its own page in a premium car brochure. The ground is a quiet showroom neutral, content sits in borderless inset-grouped sections, and actions are set in near-black ink. Each car owns one named paint. That paint is the only saturated colour on the screen, and it appears only on that car's lead card, its swatch and its selected state. Hierarchy comes from type scale, not from boxes. Numerals are the heroes: day counts, dates, mileage and years are set in Archivo Expanded Light with tabular figures, like the spec figures in a brochure.
 
-Density is calm and one-handed: 20dp gutters, generous 52dp buttons, list rows with a date block on the left and one urgency badge. Colour is almost entirely navy ink on glass-white with print blue as the only brand colour; red and amber appear only to say something is late or close. Dark mode is a night windscreen: deep navy ground, lifted blue, and a navy sticker face so nothing glares in a car at night, while the sticker's printed band inks stay physically the same.
+The system is calm and premium, with standard density. It has two equal modes. The owner picks one of four themes (Showroom, Stone, Glacier, Midnight), and each theme is finished in both light and dark. Paints stay the same in every theme and mode. They are the car's colour, not the theme's. The structure follows Apple HIG (large titles, grouped lists, deference), while the controls stay native Material 3 (NavigationBar, FAB, switches, segmented buttons, snackbars, dialogs).
 
-The one shared design ships unchanged on Android and iOS (Material 3, no Cupertino adaptation). This system was recorded from the shipped build after the finish-review fixes (commit a9c91e9); the descriptive language comes from the direction contract, not from a separate user confirmation round.
+The world rejects the category dashboard: no car-photo hero, no stat tiles and no generic UI-blue action accent. Blue appears only as a paint (Abyss Blue, Glacier) or as a theme ink (Glacier, Midnight).
 
 **Key Characteristics:**
-- One signature object: the tilted, die-cut service sticker on Home, applied once and peeled away when done.
-- Archivo variable everywhere; width axis does the work of a second family (wdth 78 for printed labels, 88-92 for display and headlines).
-- Flat outlined surfaces; the sticker is the only content surface that casts a shadow.
-- Print blue is the only brand colour; red means overdue, amber means due within 7 days, nothing else.
-- Light and dark both finished; printed band inks are constant across modes.
+- Neutral ground, white (or lifted) borderless grouped sections, near-black ink for actions.
+- One paint per car, reserved for its lead card, its swatch and its selected state.
+- Archivo at width 125 and weight 300 for numerals and large titles; width 100 for reading. Every style uses tabular figures.
+- Red means overdue, destructive or invalid. Amber means due within 7 days. Nothing else carries status colour.
+- Flat sections. Shadow appears only on floating controls.
+- Sentence-case labels only, with no caps eyebrows and nothing labelled twice.
 
 ## Colors
 
-Navy ink on cool glass-white, one print blue, and two urgency inks that only ever mean "late" and "soon".
+The palette is restrained: four neutral theme grounds with their inks, six deep automotive paints, and two status hues that each have exactly one meaning.
 
 ### Primary
-- **Print Blue** (`primary`; night: `primary-dark`): the only brand colour. Filled buttons, the extended FAB, focused field borders, floating labels, text buttons, the month on an on-time date block. In dark mode it lifts to a pale blue with navy text on it.
-- **Band Blue** (`band-blue`): the reversed header band of the sticker ("NEXT SERVICE DUE"). Same physical ink in light and dark; never themed.
+- **Theme Ink** (`showroom-ink`, `stone-ink`, `glacier-ink`, `midnight-ink` and their `-dark` pairs): primary actions (filled buttons, the FAB, selected segments, the selected nav label and icon) and all body text. In code it is `colorScheme.primary` and `onSurface`. Its counterpart, `onPrimary`, is the theme ground.
 
 ### Secondary
-- **Windscreen Navy** (`secondary`): the ink colour of the whole app (it is also `on-surface`) and the launcher icon background. `secondary-container` is the NavigationBar selection pill.
+- **Car Paints** (`paint-abyss-blue`, `paint-moss`, `paint-graphite`, `paint-glacier`, `paint-aubergine`, `paint-bronze`): one per car, chosen in the car form and stored per device. Each paint fills the lead card, colours the car's 14px swatch in the Cars list and its 36px swatch in the picker, and sets the text colour of Mark done. Paints do not change between themes or modes.
+- **Paint Ink** (`paint-ink`): pure white for all text on a paint. Secondary text on a paint is white at 78% opacity.
 
 ### Tertiary
-- **Workshop Amber** (`tertiary`, `tertiary-container`; night: `tertiary-dark`): due within 7 days, only, via the `soon` status role and the soon badge. Never decorative.
-
-### Error
-- **Overdue Red** (`error`; night: `error-dark`): overdue date text on the sticker, the date-block month for an overdue job, "n days late" in History, destructive actions (Delete, Sign out). `error-container` backs the overdue badge.
-- **Band Red** (`band-red`): the "SERVICE OVERDUE" band. Constant across modes. Deliberately darker than the contract's #E5483B so 12sp white caps hold about 5.2:1.
+- **Trouble Red** (`error`, `error-dark`, plus containers): `colorScheme.error`. See the Red Means Trouble Rule for its three meanings.
+- **Due-Soon Amber** (`soon`, `soon-dark`, plus containers): the `StatusColors` theme extension.
 
 ### Neutral
-- **Glass White** (`surface`; night: `surface-dark`): scaffold, app bars, bottom sheets.
-- **Card White** (`surface-container-lowest`): cards, inputs, date blocks, dialogs.
-- **Steel Grey Text** (`on-surface-variant`): secondary text, print labels, list icons, hints.
-- **Hairline** (`outline-variant`): card and field borders, dividers, chip outlines. `outline` is reserved for outlined-button strokes.
-- **Sticker Face / Sticker Rule** (`sticker-face`, `sticker-rule`; night: navy face `sticker-face-dark`): the sticker's paper and its ruled lines and edge.
+- **Ground** (`*-ground`): the scaffold, the app bar, the nav bar and the bottom-sheet background.
+- **Section** (`*-section`): grouped sections, cards, inputs, chips, dialogs and popup menus. It is white on light grounds and lifted one step above the night ground in dark mode.
+- **Muted** (`*-muted`): subtitles, group labels, unselected nav items, list icons, and the "later" due text.
+- **Hairline** (`*-hairline`): the 1px dividers inside grouped sections.
+- **Derived containers** are not separate tokens. They are the ground lerped toward the ink: `surfaceContainerLow` 0.03, `surfaceContainer` 0.05, `surfaceContainerHigh` 0.07 light / 0.12 dark, `surfaceContainerHighest` 0.10 / 0.16, `secondaryContainer` (nav indicator) 0.08 / 0.16, `primaryContainer` 0.10, `outline` 0.45, `inverseSurface` 0.88. There is no surface tint.
 
 ### Named Rules
-**The One Ink Rule.** Print blue is the only brand colour. Red and amber are status inks, not accents: if it is not overdue or due within 7 days, it is not red or amber.
+**The One Ink Rule.** A car's paint is used only on its lead card, its swatch and its selected state. No other chrome uses a paint: no tabs, icons, headers or charts.
 
-**The Constant Print Rule.** Band inks (`band-blue`, `band-red`) with white caps are the sticker's physical print and do not change with the theme; only the sticker face and rule colours switch for night.
+**The Red Means Trouble Rule.** Red (`colorScheme.error`) means overdue, destructive (delete, sign out, the confirm button in a destructive dialog, the swipe-to-delete background), or invalid input, and nothing else. An overdue job colours its due text and its date-block month. A job finished late colours its "N days late" log line.
+
+**The Amber Week Rule.** Amber (`StatusColors.soon`) means due within 7 days (today through day 7) and nothing else. It colours only the due text.
+
+**The Words On Paint Rule.** A painted lead card never turns red or amber. Its overdue state is said in words ("3 days overdue") in paint ink.
 
 ## Typography
 
-**Display Font:** Archivo (variable, wght + wdth axes; bundled `assets/fonts/Archivo.ttf`)
-**Body Font:** Archivo
-**Label/Mono Font:** Archivo at wdth 78 for printed caps labels (the contract's "Archivo Narrow" is realised as the width axis of the same file)
+**Display Font:** Archivo variable, width axis 125, weight 300
+**Body Font:** Archivo variable, width axis 100
+**Label/Mono Font:** Archivo (the same family; tabular figures stand in for mono)
 
-**Character:** One grotesque doing two jobs: condensed and heavy for dates and headlines like a printed sticker, normal width and regular for reading.
+**Character:** One variable family stretched two ways. The wide, light cut sets the brochure's spec figures and large titles. The normal-width cut handles everything you read. The font's default instance is SemiBold, so every style sets `wght` and `wdth` explicitly rather than relying on `FontWeight` alone.
 
 ### Hierarchy
-- **Display** (800, 40px, 1.05, wdth 88): the due date on the sticker only.
-- **Headline** (750/700, 32/28/24px, 1.1-1.2, wdth 90-100): large app bar titles, brand header on sign-in, the blank sticker's title, car names on Cars cards, dialog titles.
-- **Title** (650/600, 20/16/14px, 1.25-1.3): section headers ("Coming up", year groups), list-tile titles, ruled-field values.
-- **Body** (400, 16/14/12px, 1.45/1.4): supporting copy, list subtitles ("Toyota Corolla · 85,000 km"), hints, the reminder note.
-- **Label** (600, 14/12/11px, +0.2-0.4px): button text (15px on filled, outlined and FAB), badges, NavigationBar labels.
-- **Print Label** (650, 11px, +1.4px, wdth 78, uppercase text): field and group names; 12px inside the sticker band.
+- **Display Large** (300, 64sp, 1.0, wdth 125): the lead card's day count.
+- **Display Medium** (300, 44sp, 1.05, wdth 125): the lead card's "Today".
+- **Display Small** (300, 34sp, 1.1, wdth 125): defined in the theme but not currently used.
+- **Headline Large** (400, 30sp, 1.15, wdth 125): the sign-in title.
+- **Headline Medium** (400, 26sp, 1.2, wdth 122): collapsing large app-bar titles ("Up next", "Cars") and the empty lead-card title.
+- **Headline Small** (500, 21sp, 1.25, wdth 115): section headings ("Coming up"), dialog titles, and the unit beside the day count.
+- **Spec Figure** (300, 24sp, 1.1, wdth 125): the year, mileage and job-count figures on a car's card, each above its sentence-case label.
+- **Date Figure** (300, 26sp, 1.05, wdth 125): the day number in the 48px date block, with its month below in the group label style.
+- **Title Large** (600, 19sp, 1.3): empty-state and sheet titles.
+- **Title Medium** (500, 16.5sp, 1.35): list-row titles and the lead card's job and car line.
+- **Title Small** (600, 14.5sp, 1.3): money amounts in the log, the "Next:" line on a car card, and swipe labels.
+- **Body Large / Medium / Small** (400, 16.5 / 14.5 / 12.5sp, 1.45 / 1.45 / 1.4): field text, menu items, subtitles, the lead-card date line.
+- **Label Large / Medium / Small** (600 / 500 / 500, 15 / 13 / 11.5sp, +0.1 / +0.1 / +0.2 tracking): buttons; due badges and group labels; nav labels.
 
 ### Named Rules
-**The Explicit Axes Rule.** Archivo's default instance is SemiBold, so every style sets `wght` and `wdth` explicitly through the `archivo()` helper. Never set a FontWeight alone.
+**The Spec Figure Rule.** Numerals that are the point of a view (days, dates, mileage, year, count) are set wide and light (wdth 125, wght 300) and placed above their sentence-case label. They are never boxed in a tile.
 
-**The Printed Label Rule.** Caps print labels only name a value or a group of fields (VEHICLE, JOB, DUE AT, ODOMETER, CAR, ACCOUNT, the month on a date block). Never as a standalone line above a headline or as decoration.
+**The Tabular Rule.** Every text style carries tabular figures, so numbers line up in every list.
+
+**The Sentence Case Rule.** Group labels are quiet and sentence-case (Label Medium in muted). There are no all-caps eyebrows, and nothing is labelled twice.
 
 ## Layout
 
-Single column, phone first. Horizontal gutter is 20dp on every scrolling screen (24dp on sign-in and sign-up). Top-level tabs (Home, Cars, Schedule, History) use a Large collapsing app bar; pushed screens (Settings, New job, Profile) use a standard app bar. Section headers sit 28dp below the previous block with 8dp under them. List rows are 10dp vertical padding, a 52dp date block, 16dp gap, and dividers inset 88dp so they start at the text column. Lists end with 96dp bottom space where a FAB floats. Bottom NavigationBar is 72dp with four destinations.
+Single-column phone layout. Pages are a `CustomScrollView` under a Material large app bar (`SliverAppBar.large`) with the title left-aligned and no scrolled-under elevation. Page gutters are 20px for content and headings. Grouped sections sit 16px from the screen edge. Section headings have 32px above them and 8px below. In settings, a group label has 28px above it and 10px below.
 
-Large text: above 1.125x (16sp scales past 18) or on widths under 320dp, sticker actions stack full-width with 8dp between instead of sitting in a row.
+Rhythm comes from small steps: 6, 8, 12, 16, 20 and 32px. Larger gaps (18 and 22px) are used only inside the lead card, between its line, figure and actions. Empty states pad 32px horizontally and 48px vertically. The NavigationBar has five tabs (Home, Cars, Schedule, Log, Renewals) and is 68px tall. The FAB is extended ("New job", "Add car") and sits bottom right. Under large text (where the 16sp scale exceeds 18) or below 320px width, lead-card actions stack vertically instead of squeezing.
 
 ## Elevation & Depth
 
-Flat by default and tonal: cards and inputs sit at elevation 0 with a 1dp `outline-variant` hairline, `surfaceTint` is transparent and app bars do not darken on scroll. Depth comes from the step between `surface` and `surface-container-lowest`. The sticker is the one content surface that casts a shadow, a soft navy shadow that reads as paper on glass. Transient Material overlays (FAB, menus, dialogs, snackbars) keep their default M3 elevation.
+Depth comes from tone, not shadow. Sections, cards and the lead card sit at elevation 0 and separate from the ground by value alone: a white section on a grey ground, or a lifted section on a night ground. The app bar never gains elevation on scroll, and surface tint is off. Shadow is reserved for controls that float above content.
 
 ### Shadow Vocabulary
-- **Sticker at rest** (navy `shadow` at 10%, offset 0 4, blur 14): the applied sticker.
-- **Sticker lifted** (navy at 18%, offset 0 14, blur 32): the first frame of the apply motion, easing to rest.
+- **FAB** (Material elevation 2, rising to 4 when pressed; shadow colour is the ink in light mode and black in dark mode): the one floating action.
+- **Popup menu** (elevation 8, shadow at 30% alpha): overflow menus opened from list rows.
 
 ### Named Rules
-**The Paper On Glass Rule.** Only the sticker lifts off the windscreen. Cards, tiles and fields stay flat with a hairline.
+**The Flat Section Rule.** Grouped sections and cards have no borders and no shadows. A hairline appears only between rows inside a section.
 
 ## Shapes
 
-Small, practical radii that read as die-cut card stock rather than soft app chrome: 8dp badges, 10dp sticker, chips and date blocks, 12dp fields, 16dp cards and the brand mark, 24dp top corners on bottom sheets. Buttons and the FAB keep the M3 stadium shape. The sticker has a 1dp rule edge, a second thin print rule inset 5dp from the die-cut edge with a 6dp radius at 70% opacity, and is rotated -0.75 degrees. It is the only tilted element in the app.
+Corners are soft, and radius grows with the size of the object: chips 10, fields, segments, snackbars and theme previews 12, buttons and popup menus 14, grouped sections and cards 16, the FAB 18, and the lead card, dialogs and the bottom sheet's top corners 20. Paint swatches are circles. A selected swatch gets a 2.5px ring in the theme ink. Fields are filled and borderless at rest. Their only stroke is a 1.5px ink underline on focus.
 
 ## Components
 
 ### Buttons
-- **Shape:** stadium pill (full radius), 52dp minimum height, 24dp side padding, label 15px 600.
-- **Primary:** filled print blue with white label ("Mark done", "Book job", "Add a car"); icon leads when it names the action (check, add).
-- **Outlined:** 1dp `outline` stroke, print-blue label ("Snooze a week", secondary Mark done in the editor).
-- **Text:** 48dp minimum; used for row-level links ("See schedule") and dialog actions. Destructive dialog action takes `error`.
-- **FAB:** extended "New job" in print blue on Home when there is a car and a booked job.
+- **Shape:** gently rounded (14px), 52px minimum height, 24px horizontal padding, Label Large.
+- **Primary (filled):** theme ink background with ground-coloured text.
+- **Outlined:** ink text and a 1px outline at 50% alpha. Rare.
+- **Text:** ink text, 48px minimum target. Destructive text buttons switch to red.
+- **On paint:** Mark done is filled with paint ink (white), with the paint as its text and icon colour. Snooze is a text button in paint ink at 52px height.
 
 ### Chips
-- **Style:** 10dp radius, `outline-variant` stroke, label-large text.
-- **State:** action chips fill the job field in New job with common jobs; filter chips select a car in History with no checkmark, selection shown by fill.
+- **Style:** section background, no border, 10px radius, Label Large.
 
 ### Cards / Containers
-- **Corner Style:** 16dp.
-- **Background:** `surface-container-lowest`.
-- **Shadow Strategy:** none (see Elevation & Depth).
-- **Border:** 1dp `outline-variant`.
-- **Internal Padding:** 20 left, 16 top, 18 bottom, 8 right to leave room for the overflow menu. Car cards show the name, a row of print-labelled stats (YEAR, ODOMETER, BOOKED JOBS) and the next job with its badge.
+- **Corner Style:** 16px for grouped sections.
+- **Background:** section colour.
+- **Shadow Strategy:** none (see Elevation).
+- **Border:** none. Rows are divided by a 1px hairline inset to the text column: 72px for rows that lead with a date block, 56px for rows that lead with an icon, and 16px by default.
+- **Internal Padding:** rows use 16px horizontal padding.
 
 ### Inputs / Fields
-- **Style:** filled `surface-container-lowest`, 12dp radius, 1dp `outline-variant` border.
-- **Focus:** 2dp print-blue border, floating label turns print blue.
-- **Error / Disabled:** 1dp error border, 2dp when focused; messages say what to do ("Choose which car this job is for").
-- **Labelling:** one labelling system per form. New job uses print labels above each group (CAR, JOB, WHEN) with hint text inside the fields; the other forms use M3 floating labels.
+- **Style:** filled with the section colour, 12px radius, no stroke at rest. The label floats inside the field in Body Medium muted.
+- **Focus:** a 1.5px underline in the theme ink.
+- **Error:** a 1px red underline, 1.5px when focused.
 
 ### Navigation
-- **Style:** M3 NavigationBar, 72dp, `surface-container-low`, selection pill `secondary-container`, labels label-medium in `on-surface` when selected and `on-surface-variant` otherwise. Destinations: Home, Cars, Schedule, History. Settings is a gear in Home's Large app bar.
+- **NavigationBar:** ground background, 68px tall, and a pill indicator in `secondaryContainer` (ground lerped 8% toward ink in light, 16% in dark). Selected icons and labels are in ink, unselected ones in muted, and labels use Label Small.
+- **Segmented buttons:** no border, 12px radius, 44px tall. The selected segment is ink on ground; unselected segments use `surfaceContainerHigh` with ink text.
 
-### Feedback
-- **Snackbar:** floating, inverse surface. Mark done and Snooze always offer Undo instead of a confirmation dialog; irreversible deletes ask first with a dialog that names exactly what is lost.
+### Lead Card (signature)
+A full-width card painted in its car's colour, with a 20px radius and 18/20px padding. It shows the job and car on one line in Title Medium, then the day count in Display Large with its unit ("days", "days overdue") in Headline Small at 78% white, then the due date and mileage in Body Medium at 78% white, then Mark done and Snooze. It settles in once (fade plus a 12dp rise, 360ms ease-out-cubic). When a job is marked done, the old card slides left by 25% while fading and the next car's card fades in (320ms, ease-out-cubic in and ease-in-cubic out). With reduce motion on, the settle-in is skipped and the change is a 150ms crossfade. With nothing booked, the card becomes an unpainted section card with a Headline Medium title, a muted sentence and a filled button.
 
-### Service Sticker (signature)
-The next job, on a white (night: navy) die-cut face. Top: a full-width band in band blue reading "NEXT SERVICE DUE", or band red "SERVICE OVERDUE" when late, white 12px print label. Body (18dp inset): the due date in Display (red when overdue), a due badge, then three ruled fields VEHICLE / JOB / DUE AT (76dp label column, title-medium value, 1dp `sticker-rule` underline, 9dp vertical padding). Footer: Mark done (filled, expands) and Snooze a week (outlined). Tapping the face opens the job.
-- **Blank sticker:** the same band and ruled fields left empty, with a headline ("Nothing booked" / "Add your first car"), one line of body and a single filled action. This is the first-run and empty state on Home.
-- **Apply motion:** on first paint the sticker settles from scale 1.03 with the lifted shadow to rest, 420ms ease-out-cubic.
-- **Peel motion:** when marked done the old sticker lifts away pivoting at its top-right corner (rises 90dp, rotates about 0.22 rad in plane and tips back about 0.5 rad, fading out) over 320ms ease-in-cubic, while the next sticker fades in.
-- **Reduce motion:** both become a 150ms crossfade and the sticker appears at rest.
+### Date Block and Due Badge
+Schedule and renewal rows lead with a 48px date block: the day as a Date Figure over its month in the group-label style. The month turns red when the job is overdue. Below the row's title and car line, the due badge is plain Label Medium text ("In 5 days", "3 days overdue"), coloured by the Red and Amber rules and otherwise muted. A row swiped right shows Mark done (ink background). A row swiped left shows Snooze (`surfaceContainerHigh`).
 
-### Due Badge and Date Block
-- **Due badge:** 8dp-radius pill, label-medium, plain-language text ("In 12 days", "Tomorrow", "3 days overdue", "In 3 months"). Red container if overdue, amber if due within 7 days, neutral grey otherwise.
-- **Date block:** 52dp-wide tear-off date with a 10dp radius and hairline border: print-label month over a 22px 750 wdth-90 day number. The month is print blue for upcoming, red for overdue, steel grey in History.
+### Theme Picker
+Four equal tiles in a row with 8px gaps, at a 0.9 aspect ratio and a 12px radius. Each tile shows a theme's light half beside its dark half: the ground, a section block and an ink bar in each. The selected tile gets a 2px ink ring. Unselected tiles get a 1px ink ring at 12% alpha. The theme name sits below in Label Medium.
 
-### Brand Mark
-The launcher icon is the sticker itself: a rotated white service sticker with a print-blue band, three ruled fields with label stubs and a folded bottom-right corner, on Windscreen Navy (#0F1B2D, the adaptive-icon background). The same mark appears at 64dp with a 16dp radius on the sign-in and sign-up headers, as the native splash logo on #F4F6F8 (light) and #0B1220 (dark), as an adaptive monochrome layer, and as the notification icon `ic_stat_mark`. Device name: "I Am A Mechanic".
-- **Provenance:** every shipping raster under `android/app/src/main/res`, `ios/Runner/Assets.xcassets` and `assets/brand` (42 PNGs) is authored in code by the PIL script `brand.py` and carries a `provenance` tEXt chunk saying so. Regenerate from the script; never hand-edit or replace with a traced or stock image.
+### Paint Picker
+Six 36px circular swatches in a wrap with 6px gaps, each with a tooltip naming its paint. The selected swatch gets an ink ring, and the chosen paint's name appears below in Body Medium.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** lead Home with one sticker holding the single next job; everything else goes below it or a tab away.
-- **Do** set both `wght` and `wdth` on every Archivo style through `archivo()`.
-- **Do** keep the 20dp gutter, 52dp buttons and a 76dp print-label column on ruled fields.
-- **Do** use red only for overdue and amber only for due within 7 days, in both modes.
-- **Do** keep band inks and white band text identical in light and dark; switch only the sticker face and rule.
-- **Do** offer Undo on Mark done and Snooze; confirm only irreversible deletes.
-- **Do** stack sticker actions above 1.125x text or below 320dp width rather than truncating labels.
-- **Do** give every motion a reduce-motion crossfade.
+- **Do** set every number in Archivo with tabular figures, and set headline numerals wide and light (wdth 125, wght 300).
+- **Do** keep each car's paint for its lead card, its swatch and its selected state only.
+- **Do** put content in borderless grouped sections on the ground, with 1px hairlines between rows.
+- **Do** use the theme ink for primary actions and the FAB. Use white on paint.
+- **Do** finish every new surface in all four themes, in both light and dark.
+- **Do** honour reduce motion by replacing slides and rises with a short crossfade.
 
 ### Don't:
-- **Don't** add a second brand colour or use red and amber decoratively.
-- **Don't** tilt, shadow or band anything other than the service sticker; cards stay flat with a hairline.
-- **Don't** use a print label as an eyebrow above a headline or as decoration; it names a field or group.
-- **Don't** put a white sticker face on the dark ground.
-- **Don't** mix floating labels and print labels inside one form.
-- **Don't** use racing or sporty cues, greeting headers, stat rows or same-size card grids on Home.
+- **Don't** use red except for overdue, destructive actions or invalid input. Don't use amber except for due within 7 days.
+- **Don't** tint a painted lead card red or amber. Say the state in words.
+- **Don't** add a generic UI-blue accent. Blue appears only as a paint or a theme ink.
+- **Don't** add borders or shadows to sections or cards.
+- **Don't** add all-caps eyebrows, stat tiles, or a car-photo hero.
+- **Don't** rely on `FontWeight` alone with Archivo. Set the `wght` and `wdth` axes.
