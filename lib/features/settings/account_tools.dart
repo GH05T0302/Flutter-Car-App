@@ -80,7 +80,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Your cars, booked jobs and service history are deleted for good. '
+          const Text('Your cars, jobs, service history, log and receipt photos are deleted for good. '
               "This can't be undone. Type DELETE to confirm."),
           const SizedBox(height: 16),
           TextField(
