@@ -4,17 +4,17 @@
 
 # I Am A Mechanic
 
-**Your car's service sticker, on your phone.**
+**Your car's upkeep, kept like a brochure page.**
 Keep track of your cars, book their services, and get a nudge before anything's due.
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B?logo=flutter&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-ready-3DDC84?logo=android&logoColor=white)
-![Dark mode](https://img.shields.io/badge/dark%20mode-yes-0F1B2D)
+![Themes](https://img.shields.io/badge/themes-4%20%C3%97%20light%20%26%20dark-15171A)
 
 [What it does](#-what-it-does) · [Take a tour](#-take-a-tour) · [Run it yourself](#-run-it-yourself) · [FAQ](#-faq) · [Get help](https://github.com/GH05T0302/Flutter-Car-App/issues)
 
-<img src="docs/screenshots/home-light.png" width="260" alt="Home: the next service shown as a windscreen sticker">
+<img src="docs/screenshots/home-light.png" width="260" alt="Home: the next job on its car's painted card">
 &nbsp;&nbsp;
 <img src="docs/screenshots/home-dark.png" width="260" alt="Home in dark mode">
 
@@ -24,7 +24,7 @@ Keep track of your cars, book their services, and get a nudge before anything's 
 
 ## 👋 What it does
 
-Remember the little sticker in the corner of your windscreen that tells you when the next oil change is due? This app is that sticker, except it never fades and it reminds you.
+Each car gets its own page, like a page in a car brochure: its next job set big on a card in the car's own paint, with everything else that's coming up underneath. It keeps track of services, renewals and running costs, and reminds you before anything's due.
 
 | | |
 |---|---|
@@ -35,14 +35,15 @@ Remember the little sticker in the corner of your windscreen that tells you when
 | 🔔 **Reminders** | Get a notification a day, a week or two weeks before a job or renewal, at the time you pick. Once a month the app asks for your mileage, unless you logged it lately. |
 | 🧾 **The Log** | Fill-ups, charging and bills like insurance in one place, with what each car costs a month, per mile and per gallon. Add a photo of the receipt if you like. |
 | 📖 **History** | Every finished job lands in the Log too, marked on time or late, with what it cost. |
-| ⚙️ **Your way** | Light or dark, kilometres or miles, litres or gallons, your currency and the date format you're used to. |
+| 🎨 **Your look** | Four themes (Showroom, Stone, Glacier, Midnight), each in light or dark, and a paint of your choice for every car. |
+| ⚙️ **Your way** | Kilometres or miles, litres or gallons, your currency and the date format you're used to. |
 
 ## 📸 Take a tour
 
 <details open>
 <summary><b>Home</b>: what's due next</summary>
 <br>
-The most urgent job sits on a service sticker. It turns amber when it's close and red when it's overdue. Mark it done or snooze it right there.
+The most urgent job sits on a card in its car's paint, with the days left set large. When it's late the card says so in words. Mark it done or snooze it right there. Below it, <i>Coming up</i> lists the next jobs and renewals.
 <br><br>
 <img src="docs/screenshots/home-light.png" width="260" alt="Home screen">
 </details>
@@ -53,6 +54,14 @@ The most urgent job sits on a service sticker. It turns amber when it's close an
 Jobs are grouped into <i>Overdue</i>, <i>This week</i> and <i>Later</i>. Swipe right to mark one done, left to snooze it, or tap ⋮ for more.
 <br><br>
 <img src="docs/screenshots/schedule-light.png" width="260" alt="Schedule screen">
+</details>
+
+<details>
+<summary><b>Cars</b>: each one in its own paint</summary>
+<br>
+Every car shows its year, odometer and booked jobs like a spec sheet, with its paint beside the name. Open a car to pick a different paint from six: Abyss Blue, Moss, Graphite, Glacier, Aubergine and Bronze.
+<br><br>
+<img src="docs/screenshots/cars-light.png" width="260" alt="Cars screen"> <img src="docs/screenshots/editcar-light-paint.png" width="260" alt="Choosing a car's paint">
 </details>
 
 <details>
@@ -82,9 +91,11 @@ Add your MOT, insurance, road tax or licence and when it runs out. When you rene
 <details>
 <summary><b>Settings</b>: make it yours</summary>
 <br>
-Choose when you're reminded, switch themes and units, export your data, or delete your account.
+Choose when you're reminded, pick one of four themes and whether it's light, dark or follows your phone, switch units, export your data, or delete your account.
 <br><br>
-<img src="docs/screenshots/settings-light.png" width="260" alt="Settings screen">
+<img src="docs/screenshots/settings-light.png" width="260" alt="Settings screen"> <img src="docs/screenshots/settings-midnight-dark.png" width="260" alt="Settings in the Midnight theme, dark">
+<br><br>
+<img src="docs/screenshots/home-stone-light.png" width="260" alt="Home in the Stone theme"> <img src="docs/screenshots/home-midnight-dark.png" width="260" alt="Home in the Midnight theme, dark">
 </details>
 
 ## 🚀 Run it yourself
@@ -206,7 +217,7 @@ Your cars and jobs are stored in Supabase, and each account can only see its own
 <details>
 <summary><b>I'm not getting reminders.</b></summary>
 <br>
-Check that <i>Service reminders</i> is on in Settings and that notifications are allowed for the app in your phone's settings. Reminders are only set for jobs with a future due date.
+Check that <i>Job and renewal alerts</i> is on in Settings and that notifications are allowed for the app in your phone's settings. Reminders are only set for jobs with a future due date.
 </details>
 
 ---
