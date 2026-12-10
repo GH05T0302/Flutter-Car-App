@@ -28,6 +28,9 @@ import 'package:ggt_assignment/features/service_history/service_repository.dart'
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_repository.dart';
+import 'package:ggt_assignment/features/log/log_entry.dart';
+import 'package:ggt_assignment/features/log/log_provider.dart';
+import 'package:ggt_assignment/features/log/log_repository.dart';
 
 // Sample data, test-only.
 final _now = DateTime.now();
@@ -99,6 +102,13 @@ class _Logs extends ServiceRepository {
   Stream<List<ServiceLog>> watch() => Stream.value(_logs);
 }
 
+class _Entries extends LogRepository {
+  final List<LogEntry> e;
+  _Entries(this.e);
+  @override
+  Stream<List<LogEntry>> watch() => Stream.value(e);
+}
+
 Future<void> _loadFonts() async {
   final archivo = FontLoader('Archivo')..addFont(rootBundle.load('assets/fonts/Archivo.ttf'));
   await archivo.load();
@@ -120,6 +130,7 @@ Future<void> _shoot(
   ThemeMode mode = ThemeMode.light,
   List<Vehicle> cars = _cars,
   List<MaintenanceTask>? tasks,
+  List<LogEntry> entries = const [],
   double textScale = 1,
   Future<void> Function(WidgetTester)? act,
 }) async {
@@ -136,6 +147,7 @@ Future<void> _shoot(
       ChangeNotifierProvider(create: (_) => VehicleProvider(_Cars(cars))..bind('u')),
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
       ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs())..bind('u')),
+      ChangeNotifierProvider(create: (_) => LogProvider(_Entries(entries))..bind('u')),
     ],
     child: RepaintBoundary(
       key: _boundary,

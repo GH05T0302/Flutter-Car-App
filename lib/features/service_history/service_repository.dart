@@ -9,4 +9,7 @@ class ServiceRepository {
       // .order only sorts the first load; realtime inserts arrive unsorted.
       .map((rows) => rows.map((r) => ServiceLog.fromMap(r, r['id'])).toList()
         ..sort((a, b) => b.completedDate.compareTo(a.completedDate)));
+
+  Future<void> setCost(String id, double? cost) =>
+      db.from('service_logs').update({'cost': cost}).eq('id', id);
 }
