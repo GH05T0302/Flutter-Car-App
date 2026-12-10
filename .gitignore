@@ -58,3 +58,6 @@ ios/Flutter/ephemeral/
 macos/Flutter/ephemeral/
 .impeccable/questions/
 .impeccable/review/
+
+# Archify diagram output
+.archify/
