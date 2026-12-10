@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
-import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
-
-/// The car's paint, chosen in its form or picked for it once.
-Color paintFor(BuildContext context, String carId) =>
-    paints[context.watch<SettingsProvider>().paintOf(carId, paints.length)].color;
 
 /// Home's lead card: the next job, painted in its car's colour, the day count as the headline spec.
 /// It settles in once when it appears.

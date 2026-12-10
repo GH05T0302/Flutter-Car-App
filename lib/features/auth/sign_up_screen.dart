@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:ggt_assignment/core/supabase.dart';
 import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
 import 'package:ggt_assignment/features/auth/auth_widgets.dart';
@@ -34,7 +33,7 @@ class _SignUpPageState extends State<SignUpPage> {
     if (user == null) return;
     // With email confirmation off there is a session and the auth gate shows the
     // dashboard; pop this screen so the gate is visible.
-    if (db.auth.currentSession != null) {
+    if (_auth.hasSession) {
       showToast(message: 'Welcome aboard');
       Navigator.popUntil(context, (route) => route.isFirst);
     } else {

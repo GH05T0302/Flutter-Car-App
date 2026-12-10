@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:ggt_assignment/core/supabase.dart';
 import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/features/auth/auth_widgets.dart';
 
@@ -28,19 +26,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Future<void> _change() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
-    final email = db.auth.currentUser?.email ?? '';
-    try {
-      // Supabase has no reauthenticate call: verify the old password by signing in again.
-      await db.auth.signInWithPassword(email: email, password: _old.text);
-      await db.auth.updateUser(UserAttributes(password: _new.text));
+    final ok = await AuthService().changePassword(_old.text, _new.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
       showToast(message: 'Password changed');
-      if (mounted) Navigator.pop(context);
-    } on AuthException catch (e) {
-      showToast(message: friendlyAuthError(e));
-    } catch (_) {
-      showToast(message: "Couldn't change your password. Check your connection and try again.");
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      Navigator.pop(context);
     }
   }
 

@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ggt_assignment/core/format.dart';
+import 'package:ggt_assignment/core/theme.dart';
+
+/// The car's paint, chosen in its form or picked for it once.
+Color paintFor(BuildContext context, String carId) =>
+    paints[context.watch<SettingsProvider>().paintOf(carId, paints.length)].color;
 
 /// App preferences, saved on this phone.
 class SettingsProvider extends ChangeNotifier {

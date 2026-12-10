@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:ggt_assignment/main.dart'; // flutterLocalNotificationsPlugin
+import 'package:ggt_assignment/core/notifications.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_repository.dart';
 import 'package:ggt_assignment/features/reminders/notification_plan.dart';

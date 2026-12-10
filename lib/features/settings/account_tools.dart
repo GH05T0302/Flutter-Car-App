@@ -5,7 +5,6 @@ import 'package:ggt_assignment/features/log/receipt_store.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:ggt_assignment/core/supabase.dart';
 import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
@@ -44,7 +43,7 @@ Future<void> deleteMyAccount(BuildContext context) async {
         debugPrint('Photo cleanup ($bucket) failed: $e');
       }
     }
-    await db.rpc('delete_user');
+    await AuthService().deleteAccount();
     await AuthService().signOut(quiet: true);
     showToast(message: 'Your account and all its data are deleted.');
     if (context.mounted) Navigator.popUntil(context, (r) => r.isFirst);

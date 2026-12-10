@@ -17,14 +17,12 @@ import 'package:ggt_assignment/features/service_history/service_repository.dart'
 import 'package:ggt_assignment/features/service_history/service_provider.dart';
 import 'package:ggt_assignment/features/reminders/notification_taps.dart';
 import 'package:ggt_assignment/features/reminders/reminder_provider.dart';
+import 'package:ggt_assignment/core/notifications.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/log_repository.dart';
 import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
 import 'package:ggt_assignment/features/renewals/renewal_repository.dart';
-
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-    FlutterLocalNotificationsPlugin();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

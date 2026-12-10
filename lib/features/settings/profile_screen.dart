@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ggt_assignment/core/supabase.dart';
+import 'package:provider/provider.dart';
+import 'package:ggt_assignment/features/auth/auth_provider.dart';
 import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/settings/profile_repository.dart';
@@ -69,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text('Signed in as', style: groupLabel(context)),
               const SizedBox(height: 4),
-              Text(db.auth.currentUser?.email ?? '', style: t.titleMedium),
+              Text(context.watch<AuthProvider>().email ?? '', style: t.titleMedium),
               const SizedBox(height: 28),
               TextField(
                 controller: _age,

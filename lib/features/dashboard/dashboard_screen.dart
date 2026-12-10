@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
-import 'package:ggt_assignment/core/widgets/lead_card.dart';
+import 'package:ggt_assignment/features/dashboard/lead_card.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
 import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
