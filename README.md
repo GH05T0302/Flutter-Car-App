@@ -1,73 +1,182 @@
+<div align="center">
+
+<img src="assets/brand/mark.png" width="96" alt="I Am A Mechanic logo">
+
 # I Am A Mechanic
 
-Track your cars, book their services, and get reminded before each one is due.
-A Flutter app for Android, backed by Supabase.
+**Your car's service sticker, on your phone.**
+Keep track of your cars, book their services, and get a nudge before anything's due.
 
-<p>
-  <img src="docs/screenshots/home-light.png" width="180" alt="Home: the next service shown as a windscreen sticker">
-  <img src="docs/screenshots/home-dark.png" width="180" alt="Home in dark mode">
-  <img src="docs/screenshots/schedule-light.png" width="180" alt="Schedule grouped into overdue, this week and later">
-  <img src="docs/screenshots/addcar-light.png" width="180" alt="Add a car form with VIN lookup">
-  <img src="docs/screenshots/settings-light.png" width="180" alt="Settings">
-</p>
+![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B?logo=flutter&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white)
+![Android](https://img.shields.io/badge/Android-ready-3DDC84?logo=android&logoColor=white)
+![Dark mode](https://img.shields.io/badge/dark%20mode-yes-0F1B2D)
 
-## Features
+[What it does](#-what-it-does) · [Take a tour](#-take-a-tour) · [Run it yourself](#-run-it-yourself) · [FAQ](#-faq) · [Get help](https://github.com/GH05T0302/Flutter-Car-App/issues)
 
-- **Next service at a glance.** Home shows the most urgent job as a windscreen service sticker, coloured by how soon it's due.
-- **Cars.** Add a car by VIN or by picking the make and model, with trim, engine, fuel, gearbox, plate, colour and a nickname.
-- **Jobs.** Book a job by date and odometer reading. Swipe right to mark it done, left to snooze it a week; both can be undone.
-- **History.** Finished jobs move to a service log, marked on time or late.
-- **Reminders.** A local notification 1 day, 1 week or 2 weeks before each job, at the time you choose.
-- **Settings.** Light, dark or system theme; kilometres or miles; date format; export your data; delete your account.
+<img src="docs/screenshots/home-light.png" width="260" alt="Home: the next service shown as a windscreen sticker">
+&nbsp;&nbsp;
+<img src="docs/screenshots/home-dark.png" width="260" alt="Home in dark mode">
 
-Car makes, models and VIN decoding come from the free [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/) database. It uses US model names (a Honda Jazz is listed as "Fit") and only decodes 17-character VINs, so every field also accepts free text.
+</div>
 
-## Tech stack
+---
 
-- Flutter (Dart), Material 3, Provider
-- Supabase: Auth, Postgres with row-level security, Realtime
-- `flutter_local_notifications` + `timezone` for reminders
-- `shared_preferences` for settings, which stay on the phone
+## 👋 What it does
 
-## Project structure
+Remember the little sticker in the corner of your windscreen that tells you when the next oil change is due? This app is that sticker, except it never fades and it reminds you.
 
-```
-lib/core/       Supabase client, theme, formatting, shared widgets
-lib/features/   auth, vehicles, maintenance, service_history, reminders, settings, dashboard
-                (each has its model, repository, provider and screens)
-supabase/       SQL migrations
-test/           unit tests and screenshot tests
-```
+| | |
+|---|---|
+| 🚗 **Your cars** | Type in a VIN and the app fills in the rest, or pick the make and model from a list. Add a nickname so you know which is which. |
+| 🔧 **Your jobs** | Book an oil change, brake check or anything else by date and odometer reading. |
+| 👉 **Swipe it done** | Swipe a job right when it's done, or left to push it back a week. Changed your mind? Tap Undo. |
+| 🔔 **Reminders** | Get a notification a day, a week or two weeks before, at the time you pick. |
+| 📖 **History** | Every finished job is logged, marked on time or late. |
+| ⚙️ **Your way** | Light or dark, kilometres or miles, and the date format you're used to. |
 
-`DESIGN.md` describes the visual design and `PRODUCT.md` the product intent.
+## 📸 Take a tour
 
-## Getting started
+<details open>
+<summary><b>Home</b>: what's due next</summary>
+<br>
+The most urgent job sits on a service sticker. It turns amber when it's close and red when it's overdue. Mark it done or snooze it right there.
+<br><br>
+<img src="docs/screenshots/home-light.png" width="260" alt="Home screen">
+</details>
 
-1. Install Flutter and run `flutter pub get`. On Windows, turn on Developer Mode.
-2. In your Supabase project's SQL editor, run each file in `supabase/migrations/` in order.
-3. Run the app:
-   ```
-   flutter run
-   ```
-   The default project is set in `lib/core/supabase.dart`. To use another, pass
-   `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`.
-   Use the publishable (anon) key, never the `service_role` key.
+<details>
+<summary><b>Schedule</b>: everything you've booked</summary>
+<br>
+Jobs are grouped into <i>Overdue</i>, <i>This week</i> and <i>Later</i>. Swipe right to mark one done, left to snooze it, or tap ⋮ for more.
+<br><br>
+<img src="docs/screenshots/schedule-light.png" width="260" alt="Schedule screen">
+</details>
 
-Supabase asks new users to confirm their email by default. While developing you can turn this off under Authentication > Providers > Email.
+<details>
+<summary><b>Add a car</b>: let the VIN do the typing</summary>
+<br>
+Enter a 17-character VIN and tap <i>Look up</i>. The year, make, model, trim, engine, fuel and gearbox fill themselves in. No VIN handy? Start typing the make and model and pick from the suggestions.
+<br><br>
+<img src="docs/screenshots/addcar-light.png" width="260" alt="Add a car screen">
+</details>
 
-## Tests
+<details>
+<summary><b>Settings</b>: make it yours</summary>
+<br>
+Choose when you're reminded, switch themes and units, export your data, or delete your account.
+<br><br>
+<img src="docs/screenshots/settings-light.png" width="260" alt="Settings screen">
+</details>
 
-```
+## 🚀 Run it yourself
+
+You'll need [Flutter](https://docs.flutter.dev/get-started/install) and a free [Supabase](https://supabase.com) project.
+
+- [ ] **1. Get the code**
+  ```bash
+  git clone https://github.com/GH05T0302/Flutter-Car-App.git
+  cd Flutter-Car-App
+  flutter pub get
+  ```
+  On Windows, turn on Developer Mode first.
+
+- [ ] **2. Set up the database.** In your Supabase project's SQL editor, run each file in [`supabase/migrations/`](supabase/migrations) in order.
+
+- [ ] **3. Point the app at your project**
+  ```bash
+  flutter run --dart-define=SUPABASE_URL=https://YOUR-PROJECT.supabase.co --dart-define=SUPABASE_KEY=YOUR-PUBLISHABLE-KEY
+  ```
+  Without these it uses the defaults in [`lib/core/supabase.dart`](lib/core/supabase.dart).
+
+> [!IMPORTANT]
+> Use your project's **publishable (anon) key**. Never put the `service_role` key in the app: it bypasses all security rules.
+
+> [!TIP]
+> Supabase asks new users to confirm their email. While you're developing, you can switch that off under **Authentication → Providers → Email**.
+
+<details>
+<summary>🧪 <b>Running the tests</b></summary>
+<br>
+
+```bash
 flutter analyze
 flutter test
 ```
 
-The screenshot tests write PNGs of the main screens, in light and dark, to `build/screens/`.
+The screenshot tests save every main screen, in light and dark, to `build/screens/`. Handy for checking a design change at a glance.
+</details>
 
-## Building an APK
+<details>
+<summary>📦 <b>Building an APK</b></summary>
+<br>
 
-```
+```bash
 flutter build apk --debug
 ```
 
-The APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. There is no CI, so run the tests before pushing.
+You'll find it at `build/app/outputs/flutter-apk/app-debug.apk`. There's no CI, so run the tests before you push.
+</details>
+
+<details>
+<summary>🗂️ <b>How the code is organised</b></summary>
+<br>
+
+```
+lib/core/       Supabase client, theme, formatting, shared widgets
+lib/features/   auth, vehicles, maintenance, service_history, reminders, settings, dashboard
+                (each has its own model, repository, provider and screens)
+supabase/       database migrations
+test/           unit tests and screenshot tests
+```
+
+```mermaid
+flowchart LR
+  UI[Screens] --> P[Providers]
+  P --> R[Repositories]
+  R <--> S[(Supabase)]
+  P --> N[Local notifications]
+```
+
+[`DESIGN.md`](DESIGN.md) explains the look and feel, and [`PRODUCT.md`](PRODUCT.md) what the app is for.
+</details>
+
+## ❓ FAQ
+
+<details>
+<summary><b>My car isn't in the list.</b></summary>
+<br>
+Just type it in: every field accepts free text. The suggestions come from the US government's free <a href="https://vpic.nhtsa.dot.gov/api/">NHTSA vPIC</a> database, which uses US model names. A Honda Jazz, for example, is listed as "Fit".
+</details>
+
+<details>
+<summary><b>The VIN lookup didn't find my car.</b></summary>
+<br>
+The lookup only works for standard 17-character VINs. Shorter chassis numbers, common on Japanese imports, are saved exactly as you type them. Fill in the rest yourself.
+</details>
+
+<details>
+<summary><b>Can I use miles?</b></summary>
+<br>
+Yes. Switch to miles in Settings. Everything is stored in kilometres behind the scenes, so you can switch back and forth without losing anything.
+</details>
+
+<details>
+<summary><b>Where's my data kept?</b></summary>
+<br>
+Your cars and jobs are stored in Supabase, and each account can only see its own. Your settings stay on your phone. You can export everything from Settings, or delete your account and all its data.
+</details>
+
+<details>
+<summary><b>I'm not getting reminders.</b></summary>
+<br>
+Check that <i>Service reminders</i> is on in Settings and that notifications are allowed for the app in your phone's settings. Reminders are only set for jobs with a future due date.
+</details>
+
+---
+
+<div align="center">
+
+Found a bug or have an idea? [Open an issue](https://github.com/GH05T0302/Flutter-Car-App/issues). 🔧
+
+</div>
