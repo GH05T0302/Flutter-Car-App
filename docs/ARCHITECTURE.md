@@ -97,7 +97,7 @@ flowchart LR
 
 ## Diagnosis
 
-Overall the shape is sound: feature folders, one provider per feature, repositories in front of Supabase, and pure logic (`log_math`, `notification_plan`) kept apart and unit-tested. Nothing below is urgent. These are the places where the stated layering was broken, most important first. Findings 1, 2, 3 and 5 are fixed, and `test/architecture_test.dart` now fails if any of them comes back.
+Overall the shape is sound: feature folders, one provider per feature, repositories in front of Supabase, and pure logic (`log_math`, `notification_plan`) kept apart and unit-tested. Nothing below is urgent. These are the places where the stated layering was broken, most important first. Findings 1, 2, 3, 5 and 7 are fixed, and `test/architecture_test.dart` now fails if any of them comes back.
 
 | # | Finding | Where | Why it matters | Suggested fix |
 |---|---|---|---|---|
@@ -107,6 +107,6 @@ Overall the shape is sound: feature folders, one provider per feature, repositor
 | 4 | **Features form a mesh, with two-way links.** | renewals ↔ log, vehicles ↔ log, vehicles ↔ maintenance, vehicles ↔ settings | Most links are real product rules (renewing writes a cost to the Log; a car's jobs are deleted with it). But because they go both ways, no feature can change in isolation, and the import graph has cycles. | Keep the rules, but point them one way. For example, the Log could own an `addCost` API that renewals calls, rather than the renew sheet building `LogEntry` objects itself. Move cross-feature screen pushes (Cars opening the log entry screen) behind a small router or callbacks. |
 | 5 | ✅ **Fixed.** **Models import the Supabase file for date helpers.** | `log_entry.dart`, `maintenance_task.dart`, `service_log.dart` import `core/supabase.dart` only for `readDate` / `writeDate` | Minor. It drags the Supabase package into plain data classes. | Done: `readDate` / `writeDate` live in `core/format.dart`, and only repositories, services, providers and the receipt store may import Supabase. |
 | 6 | **Repositories aren't tested against the database.** | `test/` covers models, logic, providers (with fakes) and screens | Row-level security and the migrations are the real security boundary, and nothing in the repo exercises them. | A small integration test against a throwaway Supabase project or local `supabase start`, checking that one user can't read another's rows. |
-| 7 | **Four screens are over 370 lines.** | `log_screen` 421, `log_entry_screen` 412, `vehicle_form_screen` 392, `settings_screen` 372 | Not a problem yet, but these are where changes are slowest to review. | Split out sub-widgets (for example the Log's month summary and the car form's VIN and paint sections) when they're next touched. |
+| 7 | ✅ **Fixed.** **Four screens are over 370 lines.** | `log_screen` 421, `log_entry_screen` 412, `vehicle_form_screen` 392, `settings_screen` 372 | Not a problem yet, but these are where changes are slowest to review. | Done: helper widgets moved into `part` files (`log_tiles`, `log_entry_fields`, `vehicle_form_fields`, `settings_widgets`). The screens are now 215, 370, 279 and 246 lines, and their screenshots are pixel-identical. |
 
 Not checked: the SQL in `supabase/migrations/` (row-level security policies), runtime performance, and the Android project beyond resources.

@@ -15,6 +15,8 @@ import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
+part 'log_entry_fields.dart';
+
 void openLogEntry(BuildContext context, {LogEntry? entry, LogKind kind = LogKind.fuel, String? vehicleId}) {
   Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => LogEntryScreen(entry: entry, kind: kind, vehicleId: vehicleId)));
@@ -216,32 +218,6 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
 
   Future<void> _viewReceipt(String path) => viewPhoto(context, context.read<LogProvider>().receipts, path, 'receipt');
 
-  Widget _receipt(BuildContext context) {
-    final existing = _dropReceipt ? null : _old?.receiptPath;
-    if (_photo != null) {
-      return Row(children: [
-        ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.file(File(_photo!.path), width: 64, height: 64, fit: BoxFit.cover)),
-        const SizedBox(width: 12),
-        const Expanded(child: Text('Receipt added')),
-        IconButton(tooltip: 'Remove receipt', icon: const Icon(Icons.close), onPressed: () => setState(() => _photo = null)),
-      ]);
-    }
-    if (existing != null) {
-      return Row(children: [
-        const Icon(Icons.receipt_outlined),
-        const SizedBox(width: 12),
-        Expanded(child: TextButton(onPressed: () => _viewReceipt(existing), child: const Text('View receipt'))),
-        IconButton(tooltip: 'Replace receipt', icon: const Icon(Icons.photo_camera_outlined), onPressed: _addReceipt),
-        IconButton(
-            tooltip: 'Remove receipt', icon: const Icon(Icons.close), onPressed: () => setState(() => _dropReceipt = true)),
-      ]);
-    }
-    return OutlinedButton.icon(
-        onPressed: _addReceipt, icon: const Icon(Icons.photo_camera_outlined), label: const Text('Add receipt'));
-  }
-
   Future<void> _delete() async {
     final ok = await confirmDestructive(context,
         title: 'Delete this entry?', body: 'It will be removed from the Log and your totals.', action: 'Delete');
@@ -302,16 +278,13 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
               validator: (v) => v == null ? 'Choose which car this is for' : null,
             ),
             gap,
-            InkWell(
+            _DateField(
+              label: 'Date',
+              text: longDate(_date),
               onTap: () async {
                 final d = await _pick(_date, 'Date', upToToday: _kind != LogKind.bill || _repeat == null);
                 if (d != null) setState(() => _date = DateTime(d.year, d.month, d.day, _date.hour, _date.minute));
               },
-              borderRadius: BorderRadius.circular(12),
-              child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Date', suffixIcon: Icon(Icons.calendar_today_outlined)),
-                child: Text(longDate(_date), style: t.bodyLarge),
-              ),
             ),
             gap,
             TextFormField(
@@ -348,45 +321,23 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
               ),
             if (_kind == LogKind.bill) ...[
               gap,
-              DropdownButtonFormField<String>(
-                  isExpanded: true,
-                initialValue: billCategories.contains(_category) ? _category : 'Other',
-                decoration: const InputDecoration(labelText: 'Category'),
-                items: [for (final b in billCategories) DropdownMenuItem(value: b, child: Text(b))],
-                onChanged: (v) => setState(() => _category = v!),
-              ),
-              const SizedBox(height: 24),
-              Text('Repeats', style: groupLabel(context)),
-              const SizedBox(height: 8),
-              SegmentedButton<Repeat?>(
-                segments: const [
-                  ButtonSegment(value: null, label: Text('No')),
-                  ButtonSegment(value: Repeat.month, label: Text('Every month')),
-                  ButtonSegment(value: Repeat.year, label: Text('Every year')),
-                ],
-                selected: {_repeat},
-                onSelectionChanged: (s) => setState(() => _repeat = s.first),
+              _BillFields(
+                category: _category,
+                onCategory: (v) => setState(() => _category = v),
+                repeat: _repeat,
+                onRepeat: (v) => setState(() => _repeat = v),
               ),
               if (_repeat != null) ...[
                 gap,
-                InkWell(
+                _DateField(
+                  label: 'Until (optional)',
+                  text: _until == null ? 'Keeps repeating' : longDate(_until!),
                   onTap: () async {
                     final d = await _pick(_until ?? _date.add(const Duration(days: 365)), 'Until');
                     if (d != null) setState(() => _until = d);
                   },
-                  borderRadius: BorderRadius.circular(12),
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'Until (optional)',
-                      suffixIcon: _until == null
-                          ? const Icon(Icons.calendar_today_outlined)
-                          : IconButton(
-                              tooltip: 'No end date',
-                              icon: const Icon(Icons.close),
-                              onPressed: () => setState(() => _until = null)),
-                    ),
-                    child: Text(_until == null ? 'Keeps repeating' : longDate(_until!), style: t.bodyLarge),
-                  ),
+                  onClear: _until == null ? null : () => setState(() => _until = null),
+                  clearTooltip: 'No end date',
                 ),
               ],
             ],
@@ -397,7 +348,14 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
               decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'Shell, M4'),
             ),
             gap,
-            _receipt(context),
+            _ReceiptField(
+              photo: _photo,
+              existing: _dropReceipt ? null : _old?.receiptPath,
+              onAdd: _addReceipt,
+              onView: _viewReceipt,
+              onRemovePhoto: () => setState(() => _photo = null),
+              onDropExisting: () => setState(() => _dropReceipt = true),
+            ),
             const SizedBox(height: 32),
             FilledButton(onPressed: _saving ? null : _save, child: const Text('Save')),
             if (cars.isEmpty) ...[
