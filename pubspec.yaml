@@ -1,5 +1,5 @@
 name: ggt_assignment
-description: "A new Flutter project."
+description: "I Am A Mechanic: track your cars, book their services and get reminded before they are due."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,7 +30,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  google_fonts: ^6.2.1
   provider: ^6.1.2
   
 
@@ -62,6 +61,14 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/brand/
+
+  fonts:
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/Archivo.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

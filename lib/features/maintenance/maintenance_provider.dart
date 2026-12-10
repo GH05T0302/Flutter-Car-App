@@ -29,6 +29,7 @@ class MaintenanceProvider with ChangeNotifier {
   Future<void> addTask(MaintenanceTask t) => _repo.add(t);
   Future<void> updateTask(MaintenanceTask t) => _repo.update(t);
   Future<void> completeTask(MaintenanceTask t) => _repo.complete(t);
+  Future<void> snoozeTask(MaintenanceTask t, Duration by) => _repo.snooze(t, by);
   Future<void> removeTask(String id) => _repo.remove(id);
 
   @override

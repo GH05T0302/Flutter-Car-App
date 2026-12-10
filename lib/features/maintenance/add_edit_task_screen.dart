@@ -1,178 +1,203 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
+import 'package:ggt_assignment/core/format.dart';
+import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
+import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
+import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
-import 'package:intl/intl.dart';
+
+const _commonJobs = [
+  'Oil change',
+  'Tyre rotation',
+  'Brake check',
+  'Air filter',
+  'Battery check',
+  'Annual inspection',
+];
 
 class AddEditTaskScreen extends StatefulWidget {
   final MaintenanceTask? task;
-
-  AddEditTaskScreen({this.task});
+  const AddEditTaskScreen({super.key, this.task});
 
   @override
-  _AddEditTaskScreenState createState() => _AddEditTaskScreenState();
+  State<AddEditTaskScreen> createState() => _AddEditTaskScreenState();
 }
 
 class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _taskController = TextEditingController();
-  final _mileageController = TextEditingController();
-  DateTime _dueDate = DateTime.now();
-  String? _selectedVehicle;
+  final _form = GlobalKey<FormState>();
+  late final _job = TextEditingController(text: widget.task?.task);
+  late final _mileage = TextEditingController(text: widget.task?.mileage.toString());
+  late DateTime _due = widget.task?.dueDate ?? DateTime.now().add(const Duration(days: 30));
+  late String? _vehicleId = widget.task?.vehicleId;
+  bool _saving = false;
+
+  bool get _editing => widget.task != null;
 
   @override
   void initState() {
     super.initState();
-    if (widget.task != null) {
-      _taskController.text = widget.task!.task;
-      _mileageController.text = widget.task!.mileage.toString();
-      _dueDate = DateTime(widget.task!.dueDate.year, widget.task!.dueDate.month, widget.task!.dueDate.day);
-      _selectedVehicle = widget.task!.vehicleId;
-    }
-  }
-
-  Future<void> _selectDueDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: _dueDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
-    if (picked != null && picked != _dueDate)
-      setState(() {
-        _dueDate = DateTime(picked.year, picked.month, picked.day);
-      });
-  }
-
-  void _submit() {
-    if (_formKey.currentState!.validate() && _selectedVehicle != null) {
-      final vehicle = Provider.of<VehicleProvider>(context, listen: false)
-          .vehicles
-          .firstWhere((v) => v.id == _selectedVehicle);
-      final task = MaintenanceTask(
-        id: widget.task?.id,
-        task: _taskController.text,
-        mileage: int.parse(_mileageController.text),
-        dueDate: DateTime(_dueDate.year, _dueDate.month, _dueDate.day),
-        vehicleId: vehicle.id!,
-        vehicleName: vehicle.displayName,
-        isCompleted: widget.task?.isCompleted ?? false,
-      );
-
-      final provider = Provider.of<MaintenanceProvider>(context, listen: false);
-
-      if (widget.task == null) {
-        provider.addTask(task);
-      } else {
-        provider.updateTask(task);
-      }
-
-      Navigator.of(context).pop();
-    }
-  }
-
-  void _completeTask() {
-    if (widget.task != null) {
-      final provider = Provider.of<MaintenanceProvider>(context, listen: false);
-      provider.completeTask(widget.task!);
-      Navigator.of(context).pop();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.task == null ? 'Add Task' : 'Edit Task'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              Consumer<VehicleProvider>(
-                builder: (context, vehicleProvider, child) {
-                  final vehicles = vehicleProvider.vehicles;
-                  return DropdownButtonFormField<String>(
-                    value: _selectedVehicle,
-                    decoration: InputDecoration(labelText: 'Select Vehicle'),
-                    items: vehicles.map((vehicle) {
-                      return DropdownMenuItem<String>(
-                        value: vehicle.id,
-                        child: Text(vehicle.displayName),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedVehicle = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null) {
-                        return 'Please select a vehicle';
-                      }
-                      return null;
-                    },
-                  );
-                },
-              ),
-              TextFormField(
-                controller: _taskController,
-                decoration: InputDecoration(labelText: 'Task'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a task';
-                  }
-                  return null;
-                },
-              ),
-              TextFormField(
-                controller: _mileageController,
-                decoration: InputDecoration(labelText: 'Mileage (km)'),
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter the mileage';
-                  }
-                  if (int.tryParse(value) == null) {
-                    return 'Please enter a valid number';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 20),
-              Row(
-                children: [
-                  Text('Due Date: ${DateFormat('yyyy-MM-dd').format(_dueDate)}'),
-                  TextButton(
-                    onPressed: () => _selectDueDate(context),
-                    child: Text('Select Date'),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _submit,
-                child: Text(widget.task == null ? 'Add Task' : 'Update Task'),
-              ),
-              if (widget.task != null && !widget.task!.isCompleted)
-                ElevatedButton(
-                  onPressed: _completeTask,
-                  child: Text('Mark as Completed'),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
+    // With one car there is nothing to choose.
+    final cars = context.read<VehicleProvider>().vehicles;
+    if (_vehicleId == null && cars.length == 1) _vehicleId = cars.first.id;
   }
 
   @override
   void dispose() {
-    _taskController.dispose();
-    _mileageController.dispose();
+    _job.dispose();
+    _mileage.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _due,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+      helpText: 'Due date',
+    );
+    if (picked != null) setState(() => _due = DateTime(picked.year, picked.month, picked.day));
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    final vehicle = context.read<VehicleProvider>().vehicles.firstWhere((v) => v.id == _vehicleId);
+    final task = MaintenanceTask(
+      id: widget.task?.id,
+      task: _job.text.trim(),
+      mileage: int.parse(_mileage.text),
+      dueDate: DateTime(_due.year, _due.month, _due.day),
+      vehicleId: vehicle.id!,
+      vehicleName: vehicle.displayName,
+      isCompleted: widget.task?.isCompleted ?? false,
+    );
+    final p = context.read<MaintenanceProvider>();
+    setState(() => _saving = true);
+    final ok = await runAction(() => _editing ? p.updateTask(task) : p.addTask(task),
+        done: _editing ? 'Job saved' : '${task.task} booked for ${longDate(task.dueDate)}');
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context);
+    } else {
+      setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _done() async {
+    final ok = await markDone(context, widget.task!);
+    if (ok && mounted) Navigator.pop(context);
+  }
+
+  Future<void> _delete() async {
+    final before = context.read<MaintenanceProvider>().tasks.length;
+    await deleteTask(context, widget.task!);
+    if (mounted && context.read<MaintenanceProvider>().tasks.length != before) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final cars = context.watch<VehicleProvider>().vehicles;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_editing ? 'Edit job' : 'New job'),
+        actions: [
+          if (_editing)
+            IconButton(tooltip: 'Delete job', icon: const Icon(Icons.delete_outline), onPressed: _delete),
+        ],
+      ),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            Text('CAR', style: printLabel(context)),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: cars.any((v) => v.id == _vehicleId) ? _vehicleId : null,
+              hint: const Text('Choose a car'),
+              items: [
+                for (final v in cars) DropdownMenuItem(value: v.id, child: Text(v.displayName)),
+              ],
+              onChanged: (v) => setState(() => _vehicleId = v),
+              validator: (v) => v == null ? 'Choose which car this job is for' : null,
+            ),
+            const SizedBox(height: 24),
+            Text('JOB', style: printLabel(context)),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _job,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(hintText: 'What needs doing?'),
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Describe the job' : null,
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final j in _commonJobs)
+                  ActionChip(
+                    label: Text(j),
+                    onPressed: () => setState(() => _job.text = j),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text('WHEN', style: printLabel(context)),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: _pickDate,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Due date',
+                        suffixIcon: Icon(Icons.calendar_today_outlined),
+                      ),
+                      child: Text(longDate(_due), style: t.bodyLarge),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: _mileage,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: const InputDecoration(labelText: 'Due at', suffixText: 'km'),
+                    validator: (v) =>
+                        int.tryParse(v ?? '') == null ? 'Enter the odometer reading' : null,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text("I'll remind you a week before the due date.",
+                style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            const SizedBox(height: 32),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_editing ? 'Save changes' : 'Book job'),
+            ),
+            if (_editing) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _saving ? null : _done,
+                icon: const Icon(Icons.check_rounded),
+                label: const Text('Mark done'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

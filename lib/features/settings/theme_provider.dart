@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
 class ThemeProvider extends ChangeNotifier {
-  ThemeMode themeMode = ThemeMode.light;
+  // shortcut: not persisted, resets to system on restart; store it if users ask.
+  ThemeMode themeMode = ThemeMode.system;
 
-  bool get isDarkMode {
-    return themeMode == ThemeMode.dark;
-  }
-
-  void toggleTheme(bool isOn) {
-    themeMode = isOn ? ThemeMode.dark : ThemeMode.light;
+  void setMode(ThemeMode mode) {
+    themeMode = mode;
     notifyListeners();
   }
 }

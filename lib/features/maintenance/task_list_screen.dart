@@ -1,80 +1,71 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ggt_assignment/core/format.dart';
+import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
-import 'package:ggt_assignment/features/maintenance/add_edit_task_screen.dart';
-import 'package:intl/intl.dart'; // Import the intl package
+import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
+import 'package:ggt_assignment/features/maintenance/task_tile.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
+/// Every booked job, grouped by urgency.
 class TaskListScreen extends StatelessWidget {
+  const TaskListScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
+    final tasks = context.watch<MaintenanceProvider>().tasks;
+    final hasCars = context.watch<VehicleProvider>().vehicles.isNotEmpty;
+    final groups = <String, List<MaintenanceTask>>{
+      'Overdue': tasks.where((t) => dueState(t.dueDate) == DueState.overdue).toList(),
+      'This week': tasks.where((t) => dueState(t.dueDate) == DueState.soon).toList(),
+      'Later': tasks.where((t) => dueState(t.dueDate) == DueState.later).toList(),
+    }..removeWhere((_, v) => v.isEmpty);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Maintenance Schedule'),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
-      body: Consumer<MaintenanceProvider>(
-        builder: (context, provider, child) {
-          return ListView.builder(
-            itemCount: provider.tasks.length,
-            itemBuilder: (context, index) {
-              final task = provider.tasks[index];
-              return ListTile(
-                title: Text(task.task),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Due: ${DateFormat('yyyy-MM-dd').format(task.dueDate)} - Mileage: ${task.mileage}'),
-                    Text('Model: ${task.vehicleName}'),
-                  ],
+      floatingActionButton: hasCars && tasks.isNotEmpty
+          ? FloatingActionButton.extended(
+              onPressed: () => openTaskEditor(context),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('New job'),
+            )
+          : null,
+      body: CustomScrollView(
+        slivers: [
+          const SliverAppBar.large(title: Text('Schedule')),
+          if (tasks.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: EmptyState(
+                  icon: Icons.event_available_outlined,
+                  title: 'Nothing booked',
+                  body: hasCars
+                      ? 'Book a job and I\'ll remind you a week before it\'s due.'
+                      : 'Add a car on the Cars tab first, then book its jobs here.',
+                  actionLabel: hasCars ? 'New job' : null,
+                  onAction: hasCars ? () => openTaskEditor(context) : null,
                 ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: Icon(Icons.edit),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ChangeNotifierProvider.value(
-                              value: provider,
-                              child: AddEditTaskScreen(task: task),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.delete),
-                      onPressed: () {
-                        provider.removeTask(task.id!);
-                      },
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ChangeNotifierProvider.value(
-                value: Provider.of<MaintenanceProvider>(context, listen: false),
-                child: AddEditTaskScreen(),
               ),
-            ),
-          );
-        },
-        child: Icon(Icons.add),
+            )
+          else
+            for (final e in groups.entries) ...[
+              SliverToBoxAdapter(
+                child: SectionHeader(e.key,
+                    trailing: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Text('${e.value.length}',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    )),
+              ),
+              SliverList.separated(
+                itemCount: e.value.length,
+                itemBuilder: (_, i) => TaskTile(e.value[i]),
+                separatorBuilder: (_, __) => const Divider(indent: 88),
+              ),
+            ],
+          if (tasks.isNotEmpty) const SliverToBoxAdapter(child: SizedBox(height: 96)),
+        ],
       ),
     );
   }
