@@ -31,7 +31,7 @@ class LogEntryScreen extends StatefulWidget {
 }
 
 String _num(double v) => v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
-double? _parse(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
+double? _parse(String s) => parseNumber(s);
 
 class _LogEntryScreenState extends State<LogEntryScreen> {
   final _form = GlobalKey<FormState>();
@@ -46,7 +46,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
       text: _old?.quantity == null
           ? null
           : _num(_old!.kind == LogKind.fuel ? volumeToDisplay(_old!.quantity!) : _old!.quantity!));
-  late final String _qtyShown = _qty.text;
+  String _qtyShown = '';
   final _odo = TextEditingController();
   String _odoShown = '';
   late bool _full = _old?.fullTank ?? true;
@@ -65,7 +65,9 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     _vehicleId ??= context.read<SettingsProvider>().lastLogCar;
     // Cars may still be loading; only drop a remembered car we know is gone.
     if (cars.isNotEmpty && !cars.any((v) => v.id == _vehicleId)) _vehicleId = cars.length == 1 ? cars.first.id : null;
-    final km = _old?.odometer ?? cars.where((v) => v.id == _vehicleId).firstOrNull?.mileage;
+    // Editing keeps the entry's own reading, even none: today's mileage would be wrong for an old fill-up.
+    final km = _editing ? _old!.odometer : cars.where((v) => v.id == _vehicleId).firstOrNull?.mileage;
+    _qtyShown = _qty.text;
     if (km != null) _odo.text = _odoShown = '${toDisplay(km)}';
     _total.addListener(_refresh);
     _qty.addListener(_refresh);
@@ -94,8 +96,13 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     return '${money(total / q)} per $unit';
   }
 
-  Future<DateTime?> _pick(DateTime initial, String help) => showDatePicker(
-      context: context, initialDate: initial, firstDate: DateTime(2000), lastDate: DateTime(2101), helpText: help);
+  Future<DateTime?> _pick(DateTime initial, String help, {bool upToToday = false}) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // A one-off entry dated ahead would vanish from the Log until that day.
+    final last = !upToToday ? DateTime(2101) : (initial.isAfter(today) ? initial : today);
+    return showDatePicker(context: context, initialDate: initial, firstDate: DateTime(2000), lastDate: last, helpText: help);
+  }
 
   LogEntry _build() {
     final cars = context.read<VehicleProvider>().vehicles;
@@ -139,7 +146,8 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     LogEntry saved;
     try {
       final old = _old;
-      final next = old?.repeatEvery == null ? null : nextOccurrence(old!, DateTime.now());
+      // Null once the bill has ended: then the edit just corrects it in place.
+      final next = old?.repeatEvery == null ? null : priceChangeStart(old!, DateTime.now());
       if (old != null && next != null && e.repeatEvery == old.repeatEvery &&
           e.amount != old.amount && next != old.date) {
         // A new price applies from the next payment: past months keep what was really paid.
@@ -319,7 +327,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
             gap,
             InkWell(
               onTap: () async {
-                final d = await _pick(_date, 'Date');
+                final d = await _pick(_date, 'Date', upToToday: _kind != LogKind.bill || _repeat == null);
                 if (d != null) setState(() => _date = DateTime(d.year, d.month, d.day, _date.hour, _date.minute));
               },
               borderRadius: BorderRadius.circular(12),

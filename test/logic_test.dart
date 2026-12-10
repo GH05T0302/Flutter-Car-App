@@ -87,4 +87,14 @@ void main() {
     expect(m['plate'], isNull);
     expect(m.containsKey('vin'), isTrue);
   });
+
+  test('numbers typed with commas', () {
+    expect(parseNumber('38.2'), 38.2);
+    expect(parseNumber('12,5'), 12.5);
+    expect(parseNumber('1,250'), 1250);
+    expect(parseNumber('1,250.50'), 1250.5);
+    expect(parseNumber(' 54.10 '), 54.1);
+    expect(parseNumber('1.250.00'), isNull);
+    expect(parseNumber('abc'), isNull);
+  });
 }

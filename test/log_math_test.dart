@@ -91,4 +91,31 @@ void main() {
     expect(nextOccurrence(_bill(DateTime(2026, 1, 31), Repeat.month), DateTime(2026, 2, 10)), DateTime(2026, 2, 28));
     expect(nextOccurrence(_bill(DateTime(2026, 1, 31), Repeat.month), DateTime(2026, 1, 5)), DateTime(2026, 1, 31));
   });
+
+  test('an ended bill has no next payment', () {
+    final e = _bill(DateTime(2026, 1, 10), Repeat.month, until: DateTime(2026, 3, 15));
+    expect(nextOccurrence(e, DateTime(2026, 12, 1)), isNull);
+  });
+
+  test('a new price on a bill from the 31st starts on a 31st, keeping its day', () {
+    final e = _bill(DateTime(2026, 1, 31), Repeat.month);
+    expect(priceChangeStart(e, DateTime(2026, 2, 10)), DateTime(2026, 3, 31));
+    expect(priceChangeStart(_bill(DateTime(2026, 1, 1), Repeat.month), DateTime(2026, 2, 10)), DateTime(2026, 3, 1));
+  });
+
+  test('monthly average counts back to the first payment when it is older than the car', () {
+    final now = DateTime(2026, 12, 10);
+    final entries = [_bill(DateTime(2026, 6, 10), Repeat.month)]; // Jun..Dec: 7 payments
+    expect(monthlyAverage(entries, [], 'c1', now, now), closeTo(41.4, 1e-9));
+  });
+
+  test('a mistyped low odometer is ignored for economy and cost per km', () {
+    final fills = [
+      _fuel(40, 83000, on: DateTime(2026, 11, 1), amount: 300),
+      _fuel(40, 83500, on: DateTime(2026, 11, 20), amount: 300),
+      _fuel(40, 8420, on: DateTime(2026, 12, 5), amount: 300), // meant 84,200
+    ];
+    expect(fuelEconomyKm(fills), closeTo(40 / 500, 1e-9));
+    expect(costPerKm(fills, [], 'c1', DateTime(2026, 12, 10)), closeTo(900 / 500, 1e-9));
+  });
 }

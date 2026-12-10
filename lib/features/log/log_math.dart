@@ -36,12 +36,25 @@ List<DateTime> occurrences(LogEntry e, DateTime from, DateTime to) {
   return out;
 }
 
-/// The first payment of a repeating entry after [now] (the entry's own date if that's later).
-DateTime nextOccurrence(LogEntry e, DateTime now) {
+/// The first payment of a repeating entry after [now] (the entry's own date if that's later),
+/// or null once it has ended.
+DateTime? nextOccurrence(LogEntry e, DateTime now) {
   for (var k = 0;; k++) {
     final d = _nth(e, k);
+    if (!_beforeEnd(e, d)) return null;
     if (d.isAfter(now)) return d;
   }
+}
+
+/// Where a new price for a repeating bill starts: the next payment on the bill's own day,
+/// so a bill on the 31st isn't moved to the 28th for good. Within two payments, else the next.
+DateTime? priceChangeStart(LogEntry e, DateTime now) {
+  final first = nextOccurrence(e, now);
+  if (first == null) return null;
+  final second = nextOccurrence(e, first);
+  if (first.day == e.date.day) return first;
+  if (second != null && second.day == e.date.day) return second;
+  return first;
 }
 
 /// Spend in [from, to): entries (each occurrence) plus service costs, for one car or all.
@@ -64,8 +77,15 @@ double totalFor({
   return sum;
 }
 
-List<LogEntry> _withOdometer(List<LogEntry> list) =>
-    list.where((e) => e.odometer != null).toList()..sort((a, b) => a.odometer!.compareTo(b.odometer!));
+/// Entries with a reading, in date order, skipping any reading below an earlier one (a typo).
+List<LogEntry> _withOdometer(Iterable<LogEntry> list) {
+  final sorted = list.where((e) => e.odometer != null).toList()..sort((a, b) => a.date.compareTo(b.date));
+  final out = <LogEntry>[];
+  for (final e in sorted) {
+    if (out.isEmpty || e.odometer! >= out.last.odometer!) out.add(e);
+  }
+  return out;
+}
 
 /// Litres per km over every full-to-full span: litres added after one full fill,
 /// up to and including the next, over the km between them. Null until two full fills.
@@ -102,8 +122,8 @@ DateTime _tomorrow(DateTime now) => DateTime(now.year, now.month, now.day + 1);
 double? costPerKm(List<LogEntry> entries, List<ServiceLog> services, String vehicleId, DateTime now) {
   final from = _yearAgo(now), to = _tomorrow(now);
   final readings = [
-    for (final e in entries)
-      if (e.vehicleId == vehicleId && e.odometer != null && !e.date.isBefore(from) && e.date.isBefore(to)) e.odometer!
+    for (final e in _withOdometer(entries.where((e) => e.vehicleId == vehicleId)))
+      if (!e.date.isBefore(from) && e.date.isBefore(to)) e.odometer!
   ];
   if (readings.length < 2) return null;
   final km = readings.reduce(max) - readings.reduce(min);
@@ -111,10 +131,20 @@ double? costPerKm(List<LogEntry> entries, List<ServiceLog> services, String vehi
   return totalFor(entries: entries, services: services, vehicleId: vehicleId, from: from, to: to) / km;
 }
 
-/// Last 12 months' spend over the months the car has been in the app (1 to 12).
+/// Last 12 months' spend over the months covered (1 to 12): since the car was added,
+/// or since the first payment in that time if history was logged from before.
 double monthlyAverage(
     List<LogEntry> entries, List<ServiceLog> services, String vehicleId, DateTime carAddedAt, DateTime now) {
-  final months = ((now.year - carAddedAt.year) * 12 + now.month - carAddedAt.month + 1).clamp(1, 12);
-  return totalFor(entries: entries, services: services, vehicleId: vehicleId, from: _yearAgo(now), to: _tomorrow(now)) /
-      months;
+  final from = _yearAgo(now), to = _tomorrow(now);
+  var start = carAddedAt;
+  for (final e in entries.where((e) => e.vehicleId == vehicleId)) {
+    final o = occurrences(e, from, to);
+    if (o.isNotEmpty && o.first.isBefore(start)) start = o.first;
+  }
+  for (final s in services.where((s) => s.vehicleId == vehicleId && s.cost != null)) {
+    final d = s.completedDate;
+    if (!d.isBefore(from) && d.isBefore(to) && d.isBefore(start)) start = d;
+  }
+  final months = ((now.year - start.year) * 12 + now.month - start.month + 1).clamp(1, 12);
+  return totalFor(entries: entries, services: services, vehicleId: vehicleId, from: from, to: to) / months;
 }

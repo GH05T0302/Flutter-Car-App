@@ -344,10 +344,66 @@ void main() {
   testWidgets('a higher odometer reading updates the car', (t) async {
     expect((await logAt(t, '85000')).updated.single.mileage, 85000);
   });
+
+  Future<_Entries> editAndSave(WidgetTester t, LogEntry e, Future<void> Function(WidgetTester) change) async {
+    final log = _Entries(_entries);
+    // Opened after cars have loaded, as it is in the app.
+    await _shoot(t, 'logedit-light', _Later(LogEntryScreen(entry: e)), logRepo: log, act: (t) async {
+      await change(t);
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    return log;
+  }
+
+  testWidgets('editing a fill-up saves the new quantity', (t) async {
+    final log = await editAndSave(t, _entries.first,
+        (t) => t.enterText(find.widgetWithText(TextFormField, 'Litres'), '28.2'));
+    expect(log.updated.single.quantity, 28.2);
+  });
+
+  testWidgets('editing an entry with no odometer keeps it empty', (t) async {
+    final e = _entries.first.copyWith(id: 'f0');
+    final noOdo = LogEntry(id: e.id, vehicleId: e.vehicleId, kind: e.kind, date: e.date, amount: e.amount,
+        quantity: e.quantity, fullTank: e.fullTank);
+    final log = await editAndSave(t, noOdo, (t) => t.enterText(find.widgetWithText(TextFormField, 'Total'), '60'));
+    expect(log.updated.single.odometer, isNull);
+  });
+
+  testWidgets('a one-off entry cannot be dated in the future', (t) async {
+    await _shoot(t, 'logdate-light', const LogEntryScreen(vehicleId: 'c1'), act: (t) async {
+      await t.tap(find.byIcon(Icons.calendar_today_outlined).first);
+      await t.pumpAndSettle();
+    });
+    final picker = t.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+    expect(picker.lastDate.isAfter(DateTime.now()), isFalse);
+  });
 }
 
 class _Auth extends AuthProvider {
   _Auth() : super.forTest();
   @override
   String? get email => 'sam@example.com';
+}
+
+/// Shows [child] one frame late, once the providers' streams have delivered.
+class _Later extends StatefulWidget {
+  final Widget child;
+  const _Later(this.child);
+  @override
+  State<_Later> createState() => _LaterState();
+}
+
+class _LaterState extends State<_Later> {
+  bool _show = false;
+  @override
+  void initState() {
+    super.initState();
+    context.read<VehicleProvider>(); // providers are lazy: start the car stream now
+    Future.delayed(Duration.zero, () => setState(() => _show = true));
+  }
+
+  @override
+  Widget build(BuildContext context) => _show ? widget.child : const Scaffold();
 }

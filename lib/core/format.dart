@@ -108,3 +108,15 @@ const _euro = {'DE', 'FR', 'ES', 'IT', 'NL', 'IE', 'PT', 'BE', 'AT', 'FI', 'GR'}
   }
   return (currency: symbol, volume: Volume.litres, units: Units.km);
 }
+
+/// A typed amount: "12,5" is 12.5, but "1,250" and "1,250.50" use the comma for thousands.
+/// Null when it isn't a number.
+double? parseNumber(String s) {
+  var t = s.trim();
+  if (t.contains('.') || RegExp(r'^\d{1,3}(,\d{3})+$').hasMatch(t)) {
+    t = t.replaceAll(',', '');
+  } else {
+    t = t.replaceAll(',', '.');
+  }
+  return double.tryParse(t);
+}

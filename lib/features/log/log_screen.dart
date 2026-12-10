@@ -373,7 +373,7 @@ class _ServiceTile extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, double.tryParse(ctl.text.trim().replaceAll(',', '.')) ?? -1),
+            onPressed: () => Navigator.pop(ctx, ctl.text.trim().isEmpty ? -1 : parseNumber(ctl.text) ?? double.nan),
             child: const Text('Save'),
           ),
         ],
@@ -381,8 +381,9 @@ class _ServiceTile extends StatelessWidget {
     );
     ctl.dispose();
     if (value == null || !context.mounted) return;
+    if (value.isNaN) return showToast(message: 'Enter a number, like 69.00');
     try {
-      // An empty or invalid amount clears the cost.
+      // An empty amount clears the cost.
       await context.read<ServiceProvider>().setCost(s.id!, value < 0 ? null : value);
     } catch (err) {
       debugPrint('Service cost failed: $err');

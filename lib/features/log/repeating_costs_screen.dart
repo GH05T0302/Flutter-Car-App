@@ -54,7 +54,10 @@ class RepeatingCostsScreen extends StatelessWidget {
                 return ListTile(
                   contentPadding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
                   title: Text([e.category ?? 'Bill', if (car != null) car].join(' · ')),
-                  subtitle: Text('${money(e.amount)} a $per · next ${longDate(nextOccurrence(e, today))}'),
+                  subtitle: Text([
+                    '${money(e.amount)} a $per',
+                    if (nextOccurrence(e, today) case final n?) 'next ${longDate(n)}',
+                  ].join(' · ')),
                   trailing: PopupMenuButton<bool>(
                     tooltip: 'Actions',
                     onSelected: (edit) => edit ? openLogEntry(context, entry: e) : _end(context, e),
