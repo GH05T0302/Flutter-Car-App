@@ -5,9 +5,11 @@ import 'package:ggt_assignment/core/supabase.dart';
 /// Where a receipt lives in the private bucket; storage rules only allow the owner's folder.
 String receiptPath(String uid, String entryId) => '$uid/$entryId.jpg';
 
-/// Receipt photos in the private "receipts" bucket.
+/// Photos in a private bucket: receipts by default, renewal certificates in "documents".
 class ReceiptStore {
-  StorageFileApi get _bucket => db.storage.from('receipts');
+  final String bucket;
+  ReceiptStore([this.bucket = 'receipts']);
+  StorageFileApi get _bucket => db.storage.from(bucket);
   String get _uid => db.auth.currentUser!.id;
 
   /// Camera or gallery, shrunk to about 1600 px JPEG. Null if the user backs out.
@@ -25,7 +27,7 @@ class ReceiptStore {
 
   Future<void> delete(String path) => _bucket.remove([path]);
 
-  /// Every receipt of the signed-in user (used before deleting the account).
+  /// Every photo of the signed-in user in this bucket (used before deleting the account).
   Future<void> deleteAllMine() async {
     while (true) {
       final files = await _bucket.list(path: _uid, searchOptions: const SearchOptions(limit: 100));
