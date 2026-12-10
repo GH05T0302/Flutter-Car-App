@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:ggt_assignment/features/log/log_provider.dart';
+import 'package:ggt_assignment/features/log/receipt_store.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,6 +22,7 @@ Future<void> exportMyData(BuildContext context) async {
     'cars': [for (final v in context.read<VehicleProvider>().vehicles) {'id': v.id, ...v.toMap()}],
     'jobs': [for (final t in context.read<MaintenanceProvider>().tasks) {'id': t.id, ...t.toMap()}],
     'history': [for (final l in context.read<ServiceProvider>().serviceLogs) {'id': l.id, ...l.toMap()}],
+    'log': [for (final e in context.read<LogProvider>().entries) {'id': e.id, ...e.toMap()}],
   };
   await Clipboard.setData(ClipboardData(text: const JsonEncoder.withIndent('  ').convert(data)));
   showToast(message: 'Your data is on the clipboard. Paste it into a note or email to keep it.');
@@ -30,6 +33,13 @@ Future<void> deleteMyAccount(BuildContext context) async {
   final ok = await showDialog<bool>(context: context, builder: (_) => const _DeleteAccountDialog());
   if (ok != true) return;
   try {
+    // Stored files aren't removed by the database cascade, so receipts go first.
+    // Best effort: a failure here must not block deleting the account.
+    try {
+      await ReceiptStore().deleteAllMine();
+    } catch (e) {
+      debugPrint('Receipt cleanup failed: $e');
+    }
     await db.rpc('delete_user');
     await AuthService().signOut(quiet: true);
     showToast(message: 'Your account and all its data are deleted.');
@@ -70,7 +80,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Your cars, booked jobs and service history are deleted for good. '
+          const Text('Your cars, jobs, service history, log and receipt photos are deleted for good. '
               "This can't be undone. Type DELETE to confirm."),
           const SizedBox(height: 16),
           TextField(

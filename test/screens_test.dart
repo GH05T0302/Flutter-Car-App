@@ -28,6 +28,12 @@ import 'package:ggt_assignment/features/service_history/service_repository.dart'
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_repository.dart';
+import 'package:ggt_assignment/features/log/log_entry.dart';
+import 'package:ggt_assignment/features/log/log_provider.dart';
+import 'package:ggt_assignment/features/log/log_repository.dart';
+import 'package:ggt_assignment/features/log/log_entry_screen.dart';
+import 'package:ggt_assignment/features/log/log_screen.dart';
+import 'package:ggt_assignment/features/log/repeating_costs_screen.dart';
 
 // Sample data, test-only.
 final _now = DateTime.now();
@@ -64,17 +70,36 @@ final _tasks = [
   _t('t5', 'Air filter', 'c1', 95000, 210),
 ];
 
-ServiceLog _l(String job, String car, int km, int doneDaysAgo, int lateDays) => ServiceLog(
+ServiceLog _l(String job, String car, int km, int doneDaysAgo, int lateDays, {double? cost}) => ServiceLog(
     id: '$job$doneDaysAgo',
     task: job,
     vehicleId: car,
     vehicleName: car == 'c1' ? 'Toyota Corolla' : 'Honda Jazz',
     mileage: km,
     dueDate: _in(-doneDaysAgo - lateDays),
-    completedDate: _in(-doneDaysAgo));
+    completedDate: _in(-doneDaysAgo),
+    cost: cost);
+
+LogEntry _fuel(double l, int km, int daysAgo, {bool full = true, String car = 'c1'}) => LogEntry(
+    id: 'f$km', vehicleId: car, kind: LogKind.fuel, date: _in(-daysAgo), amount: l * 1.45,
+    quantity: l, odometer: km, fullTank: full, note: 'Shell');
+LogEntry _charge(double kWh, int km, int daysAgo, {String car = 'c2'}) => LogEntry(
+    id: 'k$km', vehicleId: car, kind: LogKind.charge, date: _in(-daysAgo), amount: kWh * 0.25,
+    quantity: kWh, odometer: km);
+
+final _entries = [
+  _fuel(40, 83000, 60),
+  _fuel(20, 83300, 40, full: false),
+  _fuel(30, 83500, 20),
+  _fuel(35, 84200, 2),
+  LogEntry(id: 'ins', vehicleId: 'c1', kind: LogKind.bill, date: DateTime(_now.year, _now.month - 6, 1),
+      amount: 41.40, category: 'Insurance', repeatEvery: Repeat.month),
+  _charge(41, 121000, 30),
+  _charge(30, 121250, 3),
+];
 
 final _logs = [
-  _l('Oil change', 'c1', 75100, 40, 0),
+  _l('Oil change', 'c1', 75100, 4, 0, cost: 69),
   _l('Battery check', 'c2', 116900, 130, 0),
   _l('Brake pads', 'c2', 112300, 260, 3),
   _l('Oil change', 'c1', 66000, 400, 0),
@@ -82,9 +107,12 @@ final _logs = [
 
 class _Cars extends VehicleRepository {
   final List<Vehicle> v;
+  final updated = <Vehicle>[];
   _Cars(this.v);
   @override
   Stream<List<Vehicle>> watch() => Stream.value(v);
+  @override
+  Future<void> update(Vehicle v) async => updated.add(v);
 }
 
 class _Jobs extends MaintenanceRepository {
@@ -95,8 +123,32 @@ class _Jobs extends MaintenanceRepository {
 }
 
 class _Logs extends ServiceRepository {
+  final List<ServiceLog> l;
+  _Logs([List<ServiceLog>? l]) : l = l ?? _logs;
   @override
-  Stream<List<ServiceLog>> watch() => Stream.value(_logs);
+  Stream<List<ServiceLog>> watch() => Stream.value(l);
+  @override
+  Future<void> setCost(String id, double? cost) async => _costsSet.add(cost);
+}
+
+final _costsSet = <double?>[];
+
+class _Entries extends LogRepository {
+  final List<LogEntry> e;
+  final bool fail;
+  final added = <LogEntry>[];
+  final updated = <LogEntry>[];
+  _Entries(this.e, {this.fail = false});
+  @override
+  Future<void> update(LogEntry e) async => updated.add(e);
+  @override
+  Stream<List<LogEntry>> watch() => Stream.value(e);
+  @override
+  Future<LogEntry> add(LogEntry e) async {
+    if (fail) throw Exception('offline');
+    added.add(e);
+    return e.copyWith(id: 'new');
+  }
 }
 
 Future<void> _loadFonts() async {
@@ -120,10 +172,14 @@ Future<void> _shoot(
   ThemeMode mode = ThemeMode.light,
   List<Vehicle> cars = _cars,
   List<MaintenanceTask>? tasks,
+  List<LogEntry> entries = const [],
+  _Entries? logRepo,
+  _Cars? carRepo,
+  List<ServiceLog>? services,
   double textScale = 1,
   Future<void> Function(WidgetTester)? act,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({'units': 'km', 'currency': '£', 'volume': 'litres'});
   final settings = await SettingsProvider.load();
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.625;
@@ -133,9 +189,10 @@ Future<void> _shoot(
     providers: [
       ChangeNotifierProvider<AuthProvider>(create: (_) => _Auth()),
       ChangeNotifierProvider.value(value: settings),
-      ChangeNotifierProvider(create: (_) => VehicleProvider(_Cars(cars))..bind('u')),
+      ChangeNotifierProvider(create: (_) => VehicleProvider(carRepo ?? _Cars(cars))..bind('u')),
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
-      ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs())..bind('u')),
+      ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs(services))..bind('u')),
+      ChangeNotifierProvider(create: (_) => LogProvider(logRepo ?? _Entries(entries))..bind('u')),
     ],
     child: RepaintBoundary(
       key: _boundary,
@@ -191,8 +248,26 @@ void main() {
   testWidgets('home no cars', (t) => _shoot(t, 'home-nocars-light', const Dashboard(), cars: [], tasks: []));
   testWidgets('home large text', (t) => _shoot(t, 'home-text130-light', const Dashboard(), textScale: 1.3));
   testWidgets('cars', (t) => _shoot(t, 'cars-light', const Dashboard(initialIndex: 1)));
-  testWidgets('history', (t) => _shoot(t, 'history-light', const Dashboard(initialIndex: 3)));
-  testWidgets('history dark', (t) => _shoot(t, 'history-dark', const Dashboard(initialIndex: 3), mode: ThemeMode.dark));
+  testWidgets('log all cars', (t) => _shoot(t, 'log-light', const Dashboard(initialIndex: 3), entries: _entries));
+  testWidgets('log dark', (t) =>
+      _shoot(t, 'log-dark', const Dashboard(initialIndex: 3), entries: _entries, mode: ThemeMode.dark));
+  testWidgets('log one car', (t) => _shoot(t, 'log-onecar-light', const LogScreen(), entries: _entries,
+      act: (t) async {
+        await t.tap(find.text('All cars'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Daily').last);
+      }));
+  testWidgets('log empty', (t) => _shoot(t, 'log-empty-light', const LogScreen(), services: const []));
+  testWidgets('one car shows separate fuel and charge economy', (t) async {
+    await _shoot(t, 'log-phev-light', const LogScreen(), cars: [_cars.first], entries: [
+      _fuel(40, 83000, 60),
+      _fuel(30, 83500, 20),
+      _charge(10, 83100, 50, car: 'c1'),
+      _charge(8, 83400, 30, car: 'c1'),
+    ]);
+    expect(find.textContaining('L/100 km'), findsOneWidget);
+    expect(find.textContaining('km/kWh'), findsOneWidget);
+  });
   testWidgets('new job', (t) => _shoot(t, 'newjob-light', const AddEditTaskScreen()));
   testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));
   testWidgets('settings dark', (t) => _shoot(t, 'settings-dark', const SettingsScreen(), mode: ThemeMode.dark));
@@ -208,10 +283,144 @@ void main() {
         await g.moveBy(const Offset(160, 0));
         await t.pump();
       }));
+
+  testWidgets('settings with log options', (t) => _shoot(t, 'settings-log-light', const SettingsScreen(),
+      act: (t) => t.drag(find.byType(CustomScrollView), const Offset(0, -500))));
+  testWidgets('repeating costs', (t) => _shoot(t, 'repeating-light', const RepeatingCostsScreen(), entries: _entries));
+
+  testWidgets('a new price for a repeating bill starts at its next payment', (t) async {
+    final ins = _entries.firstWhere((e) => e.id == 'ins');
+    final log = _Entries(_entries);
+    await _shoot(t, 'logprice-light', LogEntryScreen(entry: ins), logRepo: log, act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Total'), '45.00');
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    final added = log.added.single;
+    expect(added.amount, 45.0);
+    expect(added.repeatEvery, Repeat.month);
+    expect(added.date.isAfter(_now), isTrue);
+    expect(added.date.day, 1);
+    final ended = log.updated.single;
+    expect(ended.amount, 41.40);
+    expect(ended.repeatUntil, DateTime(added.date.year, added.date.month, added.date.day - 1));
+  });
+
+  testWidgets('log fuel', (t) => _shoot(t, 'logfuel-light', const LogEntryScreen(vehicleId: 'c1')));
+  testWidgets('log bill', (t) => _shoot(t, 'logbill-light', const LogEntryScreen(vehicleId: 'c1'),
+      act: (t) => t.tap(find.text('Bill'))));
+  testWidgets('log charge dark', (t) => _shoot(t, 'logcharge-dark', const LogEntryScreen(vehicleId: 'c2'),
+      mode: ThemeMode.dark, act: (t) => t.tap(find.text('Charge'))));
+
+  testWidgets('save keeps typed values when the repository throws', (t) async {
+    await _shoot(t, 'logfail-light', const LogEntryScreen(vehicleId: 'c1'), logRepo: _Entries([], fail: true),
+        act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Total'), '54.10');
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    expect(find.text('54.10'), findsOneWidget);
+    expect(find.byType(LogEntryScreen), findsOneWidget);
+    expect(find.text("Couldn't save, try again."), findsOneWidget);
+  });
+
+  Future<_Cars> logAt(WidgetTester t, String km) async {
+    final cars = _Cars(_cars);
+    final log = _Entries([]);
+    await _shoot(t, 'logodo-light', const LogEntryScreen(vehicleId: 'c1'), carRepo: cars, logRepo: log,
+        act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Total'), '54.10');
+      await t.enterText(find.widgetWithText(TextFormField, 'Odometer'), km);
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    expect(log.added.single.odometer, int.parse(km));
+    return cars;
+  }
+
+  testWidgets('odometer never lowers the car', (t) async {
+    expect((await logAt(t, '84000')).updated, isEmpty); // car is at 84,200 km
+  });
+
+  testWidgets('a higher odometer reading updates the car', (t) async {
+    expect((await logAt(t, '85000')).updated.single.mileage, 85000);
+  });
+
+  Future<_Entries> editAndSave(WidgetTester t, LogEntry e, Future<void> Function(WidgetTester) change) async {
+    final log = _Entries(_entries);
+    // Opened after cars have loaded, as it is in the app.
+    await _shoot(t, 'logedit-light', _Later(LogEntryScreen(entry: e)), logRepo: log, act: (t) async {
+      await change(t);
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    return log;
+  }
+
+  testWidgets('editing a fill-up saves the new quantity', (t) async {
+    final log = await editAndSave(t, _entries.first,
+        (t) => t.enterText(find.widgetWithText(TextFormField, 'Litres'), '28.2'));
+    expect(log.updated.single.quantity, 28.2);
+  });
+
+  testWidgets('editing an entry with no odometer keeps it empty', (t) async {
+    final e = _entries.first.copyWith(id: 'f0');
+    final noOdo = LogEntry(id: e.id, vehicleId: e.vehicleId, kind: e.kind, date: e.date, amount: e.amount,
+        quantity: e.quantity, fullTank: e.fullTank);
+    final log = await editAndSave(t, noOdo, (t) => t.enterText(find.widgetWithText(TextFormField, 'Total'), '60'));
+    expect(log.updated.single.odometer, isNull);
+  });
+
+  testWidgets('a one-off entry cannot be dated in the future', (t) async {
+    await _shoot(t, 'logdate-light', const LogEntryScreen(vehicleId: 'c1'), act: (t) async {
+      await t.tap(find.byIcon(Icons.calendar_today_outlined).first);
+      await t.pumpAndSettle();
+    });
+    final picker = t.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+    expect(picker.lastDate.isAfter(DateTime.now()), isFalse);
+  });
+
+  testWidgets('a service cost typed as 1,250 saves 1250 and closes cleanly', (t) async {
+    _costsSet.clear();
+    await _shoot(t, 'logcost-light', const LogScreen(), act: (t) async {
+      await t.tap(find.text('Add cost').first);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).last, '1,250');
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+    });
+    expect(_costsSet, [1250]);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 }
 
 class _Auth extends AuthProvider {
   _Auth() : super.forTest();
   @override
   String? get email => 'sam@example.com';
+}
+
+/// Shows [child] one frame late, once the providers' streams have delivered.
+class _Later extends StatefulWidget {
+  final Widget child;
+  const _Later(this.child);
+  @override
+  State<_Later> createState() => _LaterState();
+}
+
+class _LaterState extends State<_Later> {
+  bool _show = false;
+  @override
+  void initState() {
+    super.initState();
+    context.read<VehicleProvider>(); // providers are lazy: start the car stream now
+    Future.delayed(Duration.zero, () => setState(() => _show = true));
+  }
+
+  @override
+  Widget build(BuildContext context) => _show ? widget.child : const Scaffold();
 }

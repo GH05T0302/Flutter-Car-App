@@ -6,6 +6,7 @@ import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/features/auth/auth_provider.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
 import 'package:ggt_assignment/features/auth/change_password_screen.dart';
+import 'package:ggt_assignment/features/log/repeating_costs_screen.dart';
 import 'package:ggt_assignment/features/settings/account_tools.dart';
 import 'package:ggt_assignment/features/settings/profile_screen.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
@@ -120,6 +121,35 @@ class SettingsScreen extends StatelessWidget {
                     onSelectionChanged: (v) => s.setUnits(v.first),
                   ),
                 ),
+                _Row(
+                  icon: Icons.local_gas_station_outlined,
+                  title: 'Fuel volume',
+                  child: SegmentedButton<Volume>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: Volume.litres, label: Text('Litres')),
+                      ButtonSegment(value: Volume.ukGallons, label: Text('UK gal')),
+                      ButtonSegment(value: Volume.usGallons, label: Text('US gal')),
+                    ],
+                    selected: {s.volume},
+                    onSelectionChanged: (v) => s.setVolume(v.first),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: const Text('Currency'),
+                  subtitle: const Text('Changes the symbol only; amounts are not converted'),
+                  trailing: DropdownButton<String>(
+                    value: s.currency,
+                    underline: const SizedBox.shrink(),
+                    borderRadius: BorderRadius.circular(12),
+                    items: [
+                      for (final cur in {'£', r'$', '€', s.currency})
+                        DropdownMenuItem(value: cur, child: Text(cur)),
+                    ],
+                    onChanged: (v) => v == null ? null : s.setCurrency(v),
+                  ),
+                ),
                 ListTile(
                   leading: const Icon(Icons.calendar_today_outlined),
                   title: const Text('Date format'),
@@ -146,9 +176,17 @@ class SettingsScreen extends StatelessWidget {
                       context, MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
                 ),
                 ListTile(
+                  leading: const Icon(Icons.autorenew_rounded),
+                  title: const Text('Repeating costs'),
+                  subtitle: const Text('Insurance, road tax, finance'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => const RepeatingCostsScreen())),
+                ),
+                ListTile(
                   leading: const Icon(Icons.file_download_outlined),
                   title: const Text('Export my data'),
-                  subtitle: const Text('Copies your cars, jobs and history as JSON'),
+                  subtitle: const Text('Copies your cars, jobs, history and log as JSON'),
                   onTap: () => exportMyData(context),
                 ),
                 ListTile(

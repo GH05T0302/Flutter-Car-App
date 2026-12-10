@@ -17,6 +17,8 @@ import 'package:ggt_assignment/features/service_history/service_repository.dart'
 import 'package:ggt_assignment/features/service_history/service_provider.dart';
 import 'package:ggt_assignment/features/reminders/reminder_provider.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/features/log/log_provider.dart';
+import 'package:ggt_assignment/features/log/log_repository.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -69,6 +71,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProxyProvider<AuthProvider, ServiceProvider>(
           create: (_) => ServiceProvider(ServiceRepository()),
+          update: (_, auth, p) => p!..bind(auth.user?.id),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, LogProvider>(
+          create: (_) => LogProvider(LogRepository()),
           update: (_, auth, p) => p!..bind(auth.user?.id),
         ),
         ChangeNotifierProxyProvider<AuthProvider, MaintenanceProvider>(

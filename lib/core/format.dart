@@ -35,7 +35,11 @@ class Fmt {
   static String datePattern = 'd MMM yyyy';
   static bool reminders = true;
   static int leadDays = 7;
+  static String currency = '£';
+  static Volume volume = Volume.litres;
 }
+
+enum Volume { litres, ukGallons, usGallons }
 
 /// What the app promises about reminders, following the Settings.
 String reminderNote() {
@@ -59,3 +63,60 @@ String dayNumber(DateTime d) => DateFormat('d').format(d);
 String monthShort(DateTime d) => DateFormat('MMM').format(d).toUpperCase();
 /// A stored km value, formatted in the user's unit: "85,000 km" / "52,817 mi".
 String distance(int km) => '${NumberFormat.decimalPattern().format(toDisplay(km))} $unitLabel';
+
+/// An amount in the user's currency: "£1,234.50". One currency per user; never converted.
+String money(num amount) =>
+    '${Fmt.currency}${NumberFormat('#,##0.00').format(amount)}';
+
+const _litresPer = {Volume.litres: 1.0, Volume.ukGallons: 4.54609, Volume.usGallons: 3.785411784};
+
+String get volumeLabel => Fmt.volume == Volume.litres ? 'L' : 'gal';
+
+/// Stored litres -> the user's volume unit, and back.
+double volumeToDisplay(double litres) => litres / _litresPer[Fmt.volume]!;
+double volumeFromDisplay(double v) => v * _litresPer[Fmt.volume]!;
+
+/// "6.2 L/100 km" or "45.6 mpg" (mpg uses the chosen gallon). Null when there's no distance.
+String? fuelEconomy(double litres, double km) {
+  if (km <= 0 || litres <= 0) return null;
+  if (Fmt.units == Units.km || Fmt.volume == Volume.litres) {
+    return '${(litres / km * 100).toStringAsFixed(1)} L/100 km';
+  }
+  return '${((km / _kmPerMile) / volumeToDisplay(litres)).toStringAsFixed(1)} mpg';
+}
+
+/// "6.1 km/kWh" or "3.8 mi/kWh". Null without energy.
+String? chargeEconomy(double kWh, double km) {
+  if (kWh <= 0 || km <= 0) return null;
+  final d = Fmt.units == Units.km ? km : km / _kmPerMile;
+  return '${(d / kWh).toStringAsFixed(1)} $unitLabel/kWh';
+}
+
+const _euro = {'DE', 'FR', 'ES', 'IT', 'NL', 'IE', 'PT', 'BE', 'AT', 'FI', 'GR'};
+
+/// First-launch defaults from the phone's country.
+({String currency, Volume volume, Units units}) regionDefaults(String? countryCode) {
+  final cc = countryCode?.toUpperCase();
+  if (cc == 'GB') return (currency: '£', volume: Volume.ukGallons, units: Units.miles);
+  if (cc == 'US') return (currency: r'$', volume: Volume.usGallons, units: Units.miles);
+  if (_euro.contains(cc)) return (currency: '€', volume: Volume.litres, units: Units.km);
+  String symbol;
+  try {
+    symbol = NumberFormat.simpleCurrency(locale: 'en_$cc').currencySymbol;
+  } catch (_) {
+    symbol = r'$'; // intl has no data for this country
+  }
+  return (currency: symbol, volume: Volume.litres, units: Units.km);
+}
+
+/// A typed amount: "12,5" is 12.5, but "1,250" and "1,250.50" use the comma for thousands.
+/// Null when it isn't a number.
+double? parseNumber(String s) {
+  var t = s.trim();
+  if (t.contains('.') || RegExp(r'^\d{1,3}(,\d{3})+$').hasMatch(t)) {
+    t = t.replaceAll(',', '');
+  } else {
+    t = t.replaceAll(',', '.');
+  }
+  return double.tryParse(t);
+}

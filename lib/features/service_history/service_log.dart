@@ -8,6 +8,7 @@ class ServiceLog {
   final int mileage;
   final DateTime dueDate;
   final DateTime completedDate;
+  final double? cost;
 
   const ServiceLog({
     this.id,
@@ -17,6 +18,7 @@ class ServiceLog {
     required this.mileage,
     required this.dueDate,
     required this.completedDate,
+    this.cost,
   });
 
   Map<String, dynamic> toMap() => {
@@ -26,6 +28,7 @@ class ServiceLog {
         'mileage': mileage,
         'due_date': writeDate(dueDate),
         'completed_date': writeDate(completedDate),
+        'cost': cost,
       };
 
   factory ServiceLog.fromMap(Map<String, dynamic> m, String id) => ServiceLog(
@@ -36,5 +39,6 @@ class ServiceLog {
         mileage: m['mileage'],
         dueDate: readDate(m['due_date']),
         completedDate: readDate(m['completed_date']),
+        cost: (m['cost'] as num?)?.toDouble(),
       );
 }

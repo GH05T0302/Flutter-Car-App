@@ -26,6 +26,8 @@ class ServiceProvider with ChangeNotifier {
 
   List<ServiceLog> get serviceLogs => _logs;
 
+  Future<void> setCost(String id, double? cost) => _repo.setCost(id, cost);
+
   @override
   void dispose() {
     _sub?.cancel();
