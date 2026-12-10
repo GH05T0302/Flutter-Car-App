@@ -15,13 +15,15 @@ class ReminderProvider with ChangeNotifier {
   final MaintenanceRepository _repo;
   StreamSubscription<List<MaintenanceTask>>? _subscription;
 
-  ReminderProvider(this._repo) {
+  final Future<void> Function(List<Planned>) _syncFn;
+
+  ReminderProvider(this._repo, {Future<void> Function(List<Planned>)? sync}) : _syncFn = sync ?? _sync {
     tz.initializeTimeZones();
   }
 
   String? _boundUid;
   Future<void> _queue = Future.value();
-  String _lastPlan = '';
+  String? _lastPlan; // the last plan synced successfully; null = sync on the next change
 
   /// Re-subscribes whenever the signed-in user changes (called from main.dart).
   void bind(String? uid) {
@@ -75,12 +77,17 @@ class ReminderProvider with ChangeNotifier {
             now: DateTime.now());
     final key = plan.map((p) => '${p.id}@${p.at}:${p.title}|${p.body}').join(';');
     if (key == _lastPlan) return; // nothing changed: skip the platform calls
-    _lastPlan = key;
     // One sync at a time, so an older run can't cancel or re-add what a newer one decided.
-    _queue = _queue.then((_) => _sync(plan)).catchError((Object e) => debugPrint('Reminder sync failed: $e'));
+    _queue = _queue.then((_) async {
+      await _syncFn(plan);
+      _lastPlan = key;
+    }).catchError((Object e) {
+      _lastPlan = null; // try again next time
+      debugPrint('Reminder sync failed: $e');
+    });
   }
 
-  Future<void> _sync(List<Planned> plan) async {
+  static Future<void> _sync(List<Planned> plan) async {
     const details = NotificationDetails(
       android: AndroidNotificationDetails('your_channel_id', 'Service Reminders',
           channelDescription: 'Channel for service reminders',

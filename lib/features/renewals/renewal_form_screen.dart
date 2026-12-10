@@ -16,8 +16,15 @@ void openRenewal(BuildContext context, {Renewal? renewal, String? vehicleId}) {
       .push(MaterialPageRoute(builder: (_) => RenewalFormScreen(renewal: renewal, vehicleId: vehicleId)));
 }
 
-const _repeats = {null: "Doesn't repeat", 1: 'Every month', 6: 'Every 6 months', 12: 'Every year',
-  24: 'Every 2 years', 36: 'Every 3 years', 120: 'Every 10 years'};
+const _repeats = {
+  null: "Doesn't repeat",
+  1: 'Every month',
+  6: 'Every 6 months',
+  12: 'Every year',
+  24: 'Every 2 years',
+  36: 'Every 3 years',
+  120: 'Every 10 years'
+};
 
 /// Add or edit a renewal: what, for which car (or you), when it runs out, how often.
 class RenewalFormScreen extends StatefulWidget {
@@ -56,8 +63,8 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
     return context
         .watch<LogProvider>()
         .entries
-        .where((e) => e.vehicleId == _car && e.repeatEvery != null &&
-            (e.repeatUntil == null || !e.repeatUntil!.isBefore(today)))
+        .where((e) =>
+            e.vehicleId == _car && e.repeatEvery != null && (e.repeatUntil == null || !e.repeatUntil!.isBefore(today)))
         .toList();
   }
 
@@ -119,7 +126,8 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
             child: Image.file(File(_photo!.path), width: 64, height: 64, fit: BoxFit.cover)),
         const SizedBox(width: 12),
         const Expanded(child: Text('Photo added')),
-        IconButton(tooltip: 'Remove photo', icon: const Icon(Icons.close), onPressed: () => setState(() => _photo = null)),
+        IconButton(
+            tooltip: 'Remove photo', icon: const Icon(Icons.close), onPressed: () => setState(() => _photo = null)),
       ]);
     }
     if (existing != null) {
@@ -131,7 +139,8 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
                 onPressed: () => viewPhoto(context, context.read<RenewalProvider>().documents, existing, 'photo'),
                 child: const Text('View photo'))),
         IconButton(tooltip: 'Replace photo', icon: const Icon(Icons.photo_camera_outlined), onPressed: add),
-        IconButton(tooltip: 'Remove photo', icon: const Icon(Icons.close), onPressed: () => setState(() => _dropPhoto = true)),
+        IconButton(
+            tooltip: 'Remove photo', icon: const Icon(Icons.close), onPressed: () => setState(() => _dropPhoto = true)),
       ]);
     }
     return OutlinedButton.icon(
@@ -148,7 +157,8 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
       _carChosen = true;
     }
     final bills = _car == null ? <LogEntry>[] : _bills(context);
-    if (_bill != null && !bills.any((b) => b.id == _bill)) _bill = null;
+    // Shown only if it's one of the live bills; the link itself is kept (the Log may still be loading).
+    final shownBill = bills.any((b) => b.id == _bill) ? _bill : null;
     final suggestions = renewalSuggestions(WidgetsBinding.instance.platformDispatcher.locale.countryCode);
     const gap = SizedBox(height: 16);
 
@@ -159,19 +169,24 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            DropdownButtonFormField<String?>(
-              key: ValueKey(_carChosen),
-              initialValue: _car,
-              decoration: const InputDecoration(labelText: 'For'),
-              items: [
-                for (final v in cars) DropdownMenuItem(value: v.id, child: Text(v.nickname ?? v.displayName)),
-                const DropdownMenuItem(value: null, child: Text('You (not for a car)')),
-              ],
-              onChanged: (v) => setState(() {
-                _car = v;
-                _carChosen = true;
-              }),
-            ),
+            // Its car isn't loaded yet (opened from a notification): wait rather than show the wrong owner.
+            if (_car != null && !cars.any((v) => v.id == _car))
+              const InputDecorator(decoration: InputDecoration(labelText: 'For'), child: Text('Loading your cars…'))
+            else
+              DropdownButtonFormField<String?>(
+                key: ValueKey('$_carChosen${cars.length}'),
+                initialValue: _car,
+                decoration: const InputDecoration(labelText: 'For'),
+                items: [
+                  for (final v in cars) DropdownMenuItem(value: v.id, child: Text(v.nickname ?? v.displayName)),
+                  const DropdownMenuItem(value: null, child: Text('You (not for a car)')),
+                ],
+                onChanged: (v) => setState(() {
+                  if (v != _car) _bill = null; // another car's bill can't pay for this one
+                  _car = v;
+                  _carChosen = true;
+                }),
+              ),
             gap,
             TextFormField(
               controller: _title,
@@ -194,13 +209,17 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
             InkWell(
               onTap: () async {
                 final d = await showDatePicker(
-                    context: context, initialDate: _due, firstDate: DateTime(2000), lastDate: DateTime(2101),
+                    context: context,
+                    initialDate: _due,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2101),
                     helpText: 'Expires on');
                 if (d != null) setState(() => _due = d);
               },
               borderRadius: BorderRadius.circular(12),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Expires on', suffixIcon: Icon(Icons.calendar_today_outlined)),
+                decoration:
+                    const InputDecoration(labelText: 'Expires on', suffixIcon: Icon(Icons.calendar_today_outlined)),
                 child: Text(longDate(_due), style: t.bodyLarge),
               ),
             ),
@@ -218,7 +237,8 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
             if (_car != null && bills.isNotEmpty) ...[
               gap,
               DropdownButtonFormField<String?>(
-                initialValue: _bill,
+                key: ValueKey(shownBill),
+                initialValue: shownBill,
                 decoration: const InputDecoration(
                     labelText: 'Paid by (optional)', helperText: 'Renewed updates this bill\'s price'),
                 items: [

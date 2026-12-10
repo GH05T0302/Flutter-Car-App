@@ -107,7 +107,12 @@ class MyApp extends StatelessWidget {
               odometerDay: s.odometerDay,
               renewals: renewals.renewals,
               carNames: {for (final v in cars.vehicles) v.id!: v.nickname ?? v.displayName},
-              lastReadings: {for (final v in cars.vehicles) v.id!: s.lastReading(v.id!)},
+              // Adding a car counts as reading it, so a new car isn't asked about the same day.
+              lastReadings: {
+                for (final v in cars.vehicles)
+                  v.id!: [s.lastReading(v.id!), v.createdAt].whereType<DateTime>().fold<DateTime?>(
+                      null, (a, b) => a == null || b.isAfter(a) ? b : a),
+              },
             ),
         ),
       ],

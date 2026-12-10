@@ -43,36 +43,10 @@ class _RenewSheetState extends State<_RenewSheet> {
     super.dispose();
   }
 
-  /// Writes the cost to the Log. Returns the renewal's bill link afterwards.
-  Future<String?> _logCost(LogProvider log, RenewalProvider store, double price) async {
-    final category = billCategories.contains(r.title) ? r.title : 'Other';
-    LogEntry bill(DateTime date, Repeat? every, {DateTime? until}) => LogEntry(
-        vehicleId: r.vehicleId!, kind: LogKind.bill, date: date, amount: price, category: category,
-        note: category == 'Other' ? r.title : null, repeatEvery: every, repeatUntil: until);
-
-    final linked = log.entries.where((e) => e.id == r.billId).firstOrNull;
-    if (linked != null) {
-      final start = renewalPriceStart(linked, r.dueDate);
-      if (start == null) {
-        // The bill has ended: start a fresh one at the same period.
-        return (await log.add(bill(r.dueDate, linked.repeatEvery))).id;
-      }
-      if (start == linked.date) {
-        await log.update(linked.copyWith(amount: price));
-        return linked.id;
-      }
-      // Past payments keep the old price; the new one runs from the renewal on.
-      await log.update(linked.copyWith(repeatUntil: DateTime(start.year, start.month, start.day - 1)));
-      final added = await log.add(LogEntry(
-          vehicleId: linked.vehicleId, kind: LogKind.bill, date: start, amount: price,
-          category: linked.category, note: linked.note, repeatEvery: linked.repeatEvery,
-          repeatUntil: linked.repeatUntil));
-      await store.relinkBill(linked.id!, added.id!);
-      return added.id;
-    }
-    if (_paid == Paid.month) return (await log.add(bill(r.dueDate, Repeat.month))).id;
-    await log.add(bill(DateTime.now(), null));
-    return r.billId;
+  /// The linked bill, if it's still running at the old expiry; an ended one counts as no link.
+  LogEntry? _liveBill(List<LogEntry> entries) {
+    final b = entries.where((e) => e.id == r.billId).firstOrNull;
+    return b != null && renewalPriceStart(b, r.dueDate) != null ? b : null;
   }
 
   Future<void> _save() async {
@@ -91,15 +65,49 @@ class _RenewSheetState extends State<_RenewSheet> {
     }
     var note = 'Renewed until ${longDate(_due)}';
     if (price != null && price > 0 && r.vehicleId != null) {
+      // Which step failed decides what the toast says, so nothing is logged twice by hand.
+      var step = 'cost';
       try {
-        final billId = await _logCost(log, store, price);
+        final category = billCategories.contains(r.title) ? r.title : 'Other';
+        LogEntry bill(DateTime date, Repeat? every) => LogEntry(
+            vehicleId: r.vehicleId!, kind: LogKind.bill, date: date, amount: price, category: category,
+            note: category == 'Other' ? r.title : null, repeatEvery: every);
+        final linked = _liveBill(log.entries);
+        String? billId;
+        if (linked != null) {
+          final start = renewalPriceStart(linked, r.dueDate)!;
+          if (start == linked.date) {
+            await log.update(linked.copyWith(amount: price));
+            billId = linked.id;
+          } else {
+            // Past payments keep the old price; the new one runs from the renewal on.
+            await log.update(linked.copyWith(repeatUntil: DateTime(start.year, start.month, start.day - 1)));
+            step = 'split';
+            final added = await log.add(LogEntry(
+                vehicleId: linked.vehicleId, kind: LogKind.bill, date: start, amount: price,
+                category: linked.category, note: linked.note, repeatEvery: linked.repeatEvery,
+                repeatUntil: linked.repeatUntil));
+            step = 'link';
+            await store.relinkBill(linked.id!, added.id!);
+            billId = added.id;
+          }
+        } else if (_paid == Paid.month) {
+          billId = (await log.add(bill(r.dueDate, Repeat.month))).id;
+        } else {
+          await log.add(bill(DateTime.now(), null)); // an ended link is dropped: this cost stands alone
+        }
+        step = 'link';
         if (billId != r.billId) {
           cur = cur.copyWith(billId: billId);
-          await store.update(cur);
+          await store.update(billId == null ? _unlinked(cur) : cur);
         }
       } catch (err) {
-        debugPrint('Renewal cost failed: $err');
-        note = "Renewed, but the cost didn't save. Add it in the Log.";
+        debugPrint('Renewal cost failed at $step: $err');
+        note = switch (step) {
+          'link' => "Renewed and the cost is in the Log, but it isn't linked to this renewal.",
+          'split' => "Renewed, but the bill's new price didn't save. Check it in the Log.",
+          _ => "Renewed, but the cost didn't save. Add it in the Log.",
+        };
       }
     }
     if (_photo != null) {
@@ -115,11 +123,16 @@ class _RenewSheetState extends State<_RenewSheet> {
     if (mounted) Navigator.pop(context);
   }
 
+  /// copyWith can't clear a field: rebuild without the bill link.
+  Renewal _unlinked(Renewal x) => Renewal(
+      id: x.id, vehicleId: x.vehicleId, title: x.title, dueDate: x.dueDate, everyMonths: x.everyMonths,
+      documentPath: x.documentPath, note: x.note);
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final asksPrice = r.vehicleId != null;
-    final linked = r.billId != null && context.watch<LogProvider>().entries.any((e) => e.id == r.billId);
+    final linked = _liveBill(context.watch<LogProvider>().entries);
     const gap = SizedBox(height: 16);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
@@ -150,11 +163,13 @@ class _RenewSheetState extends State<_RenewSheet> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                 decoration: InputDecoration(
-                    labelText: 'What did it cost?',
+                    labelText: linked == null
+                        ? 'What did it cost?'
+                        : 'New price ${linked.repeatEvery == Repeat.month ? 'a month' : 'a year'}',
                     prefixText: Fmt.currency,
-                    helperText: linked ? 'Updates its bill in the Log' : 'Optional: added to the Log'),
+                    helperText: linked != null ? 'Updates its bill in the Log' : 'Optional: added to the Log'),
               ),
-              if (!linked) ...[
+              if (linked == null) ...[
                 const SizedBox(height: 12),
                 SegmentedButton<Paid>(
                   segments: const [

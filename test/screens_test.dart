@@ -120,6 +120,13 @@ class _Cars extends VehicleRepository {
   Future<void> update(Vehicle v) async => updated.add(v);
 }
 
+/// Cars that arrive late, as after a cold start.
+class _SlowCars extends _Cars {
+  _SlowCars(super.v);
+  @override
+  Stream<List<Vehicle>> watch() => Stream.fromFuture(Future.delayed(const Duration(milliseconds: 500), () => v));
+}
+
 class _Jobs extends MaintenanceRepository {
   final List<MaintenanceTask> t;
   _Jobs(this.t);
@@ -165,11 +172,11 @@ final _renewals = [
 
 class _Renewals extends RenewalRepository {
   final List<Renewal> r;
-  final bool fail;
+  final bool fail, failRelink;
   final added = <Renewal>[];
   final updated = <Renewal>[];
   final relinked = <(String, String)>[];
-  _Renewals(this.r, {this.fail = false});
+  _Renewals(this.r, {this.fail = false, this.failRelink = false});
   @override
   Stream<List<Renewal>> watch() => Stream.value(r);
   @override
@@ -186,7 +193,10 @@ class _Renewals extends RenewalRepository {
   }
 
   @override
-  Future<void> relinkBill(String oldBillId, String newBillId) async => relinked.add((oldBillId, newBillId));
+  Future<void> relinkBill(String oldBillId, String newBillId) async {
+    if (failRelink) throw Exception('offline');
+    relinked.add((oldBillId, newBillId));
+  }
 }
 
 Future<void> _loadFonts() async {
@@ -333,6 +343,15 @@ void main() {
     await _shoot(t, 'renewalcar-light', const RenewalFormScreen());
     expect(find.text('Daily'), findsOneWidget);
   });
+  testWidgets('saving a renewal keeps its bill link while the Log is still loading', (t) async {
+    final rs = _Renewals(_renewals);
+    await _shoot(t, 'renewalkeeplink-light', RenewalFormScreen(renewal: _renewals[1]), renewalRepo: rs, act: (t) async {
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    expect(rs.updated.single.billId, 'ins');
+  });
   testWidgets('renewal save keeps values on failure', (t) async {
     await _shoot(t, 'renewalfail-light', const RenewalFormScreen(), renewalRepo: _Renewals([], fail: true),
         act: (t) async {
@@ -349,7 +368,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Renewed'));
       await t.pumpAndSettle();
-      if (price != null) await t.enterText(find.widgetWithText(TextField, 'What did it cost?'), price);
+      if (price != null) await t.enterText(find.byType(TextField), price);
       if (paid != null) await t.tap(find.text(paid));
       await t.pumpAndSettle();
       await t.ensureVisible(find.text('Save'));
@@ -402,6 +421,36 @@ void main() {
       expect(rs.updated.last.billId, 'new');
     });
 
+    testWidgets('on an ended bill it asks how it was paid and adds a one-off', (t) async {
+      final ended = LogEntry(id: 'old', vehicleId: 'c1', kind: LogKind.bill, date: DateTime(_now.year - 1, 1, 5),
+          amount: 40, category: 'Insurance', repeatEvery: Repeat.month, repeatUntil: _in(-60));
+      final rs = _Renewals(
+          [Renewal(id: 'r8', vehicleId: 'c1', title: 'Insurance', dueDate: _in(5), everyMonths: 12, billId: 'old')]);
+      final log = _Entries([..._entries, ended]);
+      await _shoot(t, 'renewedended-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Insurance', price: '450', paid: 'Yearly'));
+      expect([log.added.single.amount, log.added.single.repeatEvery], [450.0, null]);
+      expect(log.updated, isEmpty);
+    });
+
+    testWidgets('says the cost is logged when only the link failed', (t) async {
+      final rs = _Renewals(_renewals, failRelink: true), log = _Entries(_entries);
+      await _shoot(t, 'renewedlinkfail-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Insurance', price: '45'));
+      expect(log.added, hasLength(1));
+      expect(find.text("Renewed and the cost is in the Log, but it isn't linked to this renewal."), findsOneWidget);
+    });
+
+    testWidgets('a linked monthly bill asks the price a month', (t) async {
+      await _shoot(t, 'renewedlabel-light', const Dashboard(initialIndex: 4), renewals: _renewals, entries: _entries,
+          act: (t) async {
+        await t.tap(find.descendant(of: find.widgetWithText(ListTile, 'Insurance'), matching: find.byTooltip('More')));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Renewed'));
+      });
+      expect(find.text('New price a month'), findsOneWidget);
+    });
+
     testWidgets('a personal renewal never asks the price', (t) async {
       await _shoot(t, 'renewedyou-light', const Dashboard(initialIndex: 4), renewals: _renewals, act: (t) async {
         await t.tap(find.descendant(
@@ -435,6 +484,14 @@ void main() {
       expect(find.text('84200'), findsOneWidget);
       expect(find.text('121450'), findsOneWidget);
       expect(notificationTaps.value, isNull);
+    });
+
+    testWidgets('the odometer nudge tapped from a closed app waits for the cars', (t) async {
+      notificationTaps.value = 'odometer'; // set at launch, before the dashboard exists
+      addTearDown(() => notificationTaps.value = null);
+      await _shoot(t, 'odometercold-light', const Dashboard(), carRepo: _SlowCars(_cars),
+          act: (t) => t.pump(const Duration(seconds: 1)));
+      expect(find.text('84200'), findsOneWidget);
     });
 
     testWidgets('the check-in saves a higher reading', (t) async {
