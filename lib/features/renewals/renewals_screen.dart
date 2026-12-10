@@ -6,10 +6,11 @@ import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/renewals/renewal.dart';
 import 'package:ggt_assignment/features/renewals/renewal_form_screen.dart';
 import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
+import 'package:ggt_assignment/features/renewals/renew_sheet.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
-enum _Action { edit, delete }
+enum _Action { renewed, edit, delete }
 
 /// Everything with an expiry date, soonest first: Overdue, This month, Later.
 class RenewalsScreen extends StatelessWidget {
@@ -71,9 +72,11 @@ class _RenewalTile extends StatelessWidget {
   final String owner;
   const _RenewalTile(this.r, {required this.owner});
 
+  /// Delete, or Remove for one that doesn't repeat (it's simply over). Same result.
   Future<void> _delete(BuildContext context) async {
+    final verb = r.repeats ? 'Delete' : 'Remove';
     final ok = await confirmDestructive(context,
-        title: 'Delete ${r.title}?', body: 'Its reminders and photo go too.', action: 'Delete');
+        title: '$verb ${r.title}?', body: 'Its reminders and photo go too.', action: verb);
     if (!ok || !context.mounted) return;
     try {
       await context.read<RenewalProvider>().remove(r.id!);
@@ -97,12 +100,16 @@ class _RenewalTile extends StatelessWidget {
       trailing: PopupMenuButton<_Action>(
         tooltip: 'More',
         onSelected: (a) => switch (a) {
+          _Action.renewed => renew(context, r),
           _Action.edit => openRenewal(context, renewal: r),
           _Action.delete => _delete(context),
         },
         itemBuilder: (context) => [
+          if (r.repeats) menuItem(context, _Action.renewed, Icons.event_available_outlined, 'Renewed'),
           menuItem(context, _Action.edit, Icons.edit_outlined, 'Edit'),
-          menuItem(context, _Action.delete, Icons.delete_outline, 'Delete', destructive: true),
+          r.repeats
+              ? menuItem(context, _Action.delete, Icons.delete_outline, 'Delete', destructive: true)
+              : menuItem(context, _Action.delete, Icons.check_circle_outline, 'Remove', destructive: true),
         ],
       ),
     );

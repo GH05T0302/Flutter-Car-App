@@ -11,6 +11,7 @@ import 'package:ggt_assignment/features/log/log_entry.dart';
 import 'package:ggt_assignment/features/log/log_math.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/receipt_store.dart';
+import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
@@ -142,6 +143,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     final log = context.read<LogProvider>();
     final cars = context.read<VehicleProvider>();
     final settings = context.read<SettingsProvider>();
+    final renewals = context.read<RenewalProvider>();
     setState(() => _saving = true);
     LogEntry saved;
     try {
@@ -155,6 +157,12 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
         saved = await log.add(LogEntry(
             vehicleId: e.vehicleId, kind: e.kind, date: next, amount: e.amount, odometer: e.odometer,
             category: e.category, note: e.note, repeatEvery: e.repeatEvery, repeatUntil: e.repeatUntil));
+        // A renewal that keeps this bill priced follows it to the new row.
+        try {
+          await renewals.relinkBill(old.id!, saved.id!);
+        } catch (err) {
+          debugPrint('Renewal relink failed: $err');
+        }
       } else if (_editing) {
         await log.update(e);
         saved = e;

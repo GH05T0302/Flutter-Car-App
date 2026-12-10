@@ -342,6 +342,86 @@ void main() {
     expect(find.byType(RenewalFormScreen), findsOneWidget);
     expect(find.text("Couldn't save, try again."), findsOneWidget);
   });
+  group('renewed', () {
+    Future<void> renew(WidgetTester t, String title, {String? price, String? paid}) async {
+      await t.tap(find.descendant(of: find.widgetWithText(ListTile, title), matching: find.byTooltip('More')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Renewed'));
+      await t.pumpAndSettle();
+      if (price != null) await t.enterText(find.widgetWithText(TextField, 'What did it cost?'), price);
+      if (paid != null) await t.tap(find.text(paid));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    }
+
+    final today = DateTime(_now.year, _now.month, _now.day);
+
+    testWidgets('with no price only moves the date', (t) async {
+      final rs = _Renewals(_renewals), log = _Entries(_entries);
+      await _shoot(t, 'renewed-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'MOT'));
+      expect(rs.updated.single.dueDate, nextDue(_in(23), 12));
+      expect(log.added, isEmpty);
+    });
+
+    testWidgets('paid yearly adds a one-off bill', (t) async {
+      final rs = _Renewals([Renewal(id: 'r5', vehicleId: 'c1', title: 'Road tax', dueDate: _in(10), everyMonths: 12)]);
+      final log = _Entries(_entries);
+      await _shoot(t, 'renewedyear-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Road tax', price: '190', paid: 'Yearly'));
+      final e = log.added.single;
+      expect([e.kind, e.amount, e.category, e.repeatEvery], [LogKind.bill, 190.0, 'Road tax', null]);
+      expect(DateTime(e.date.year, e.date.month, e.date.day), today);
+    });
+
+    testWidgets('with a linked bill changes its price', (t) async {
+      final rs = _Renewals(_renewals), log = _Entries(_entries);
+      await _shoot(t, 'renewedlinked-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Insurance', price: '45'));
+      final added = log.added.single;
+      expect([added.amount, added.repeatEvery], [45.0, Repeat.month]);
+      expect(added.date.day, 1);
+      expect(added.date.isBefore(_in(-3)), isFalse);
+      final ended = log.updated.single;
+      expect(ended.id, 'ins');
+      expect(ended.repeatUntil, DateTime(added.date.year, added.date.month, added.date.day - 1));
+      expect(rs.relinked, [('ins', 'new')]);
+    });
+
+    testWidgets('paid monthly with no bill creates and links one', (t) async {
+      final rs = _Renewals(
+          [Renewal(id: 'r6', vehicleId: 'c1', title: 'Breakdown cover', dueDate: _in(5), everyMonths: 12)]);
+      final log = _Entries(_entries);
+      await _shoot(t, 'renewedmonth-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Breakdown cover', price: '8', paid: 'Monthly'));
+      final e = log.added.single;
+      expect([e.amount, e.repeatEvery, e.date], [8.0, Repeat.month, _in(5)]);
+      expect(rs.updated.last.billId, 'new');
+    });
+
+    testWidgets('a personal renewal never asks the price', (t) async {
+      await _shoot(t, 'renewedyou-light', const Dashboard(initialIndex: 4), renewals: _renewals, act: (t) async {
+        await t.tap(find.descendant(
+            of: find.widgetWithText(ListTile, 'Driving licence'), matching: find.byTooltip('More')));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Renewed'));
+      });
+      expect(find.text('What did it cost?'), findsNothing);
+      expect(find.text('Save'), findsOneWidget);
+    });
+
+    testWidgets('a renewal that does not repeat offers Remove, not Renewed', (t) async {
+      await _shoot(t, 'renewalremove-light', const Dashboard(initialIndex: 4),
+          renewals: [Renewal(id: 'r7', vehicleId: 'c1', title: 'Warranty', dueDate: _in(90))], act: (t) async {
+        await t.tap(find.byTooltip('More'));
+      });
+      expect(find.text('Remove'), findsOneWidget);
+      expect(find.text('Renewed'), findsNothing);
+    });
+  });
+
   testWidgets('new job', (t) => _shoot(t, 'newjob-light', const AddEditTaskScreen()));
   testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));
   testWidgets('settings dark', (t) => _shoot(t, 'settings-dark', const SettingsScreen(), mode: ThemeMode.dark));
@@ -364,8 +444,8 @@ void main() {
 
   testWidgets('a new price for a repeating bill starts at its next payment', (t) async {
     final ins = _entries.firstWhere((e) => e.id == 'ins');
-    final log = _Entries(_entries);
-    await _shoot(t, 'logprice-light', LogEntryScreen(entry: ins), logRepo: log, act: (t) async {
+    final log = _Entries(_entries), rs = _Renewals(_renewals);
+    await _shoot(t, 'logprice-light', LogEntryScreen(entry: ins), logRepo: log, renewalRepo: rs, act: (t) async {
       await t.enterText(find.widgetWithText(TextFormField, 'Total'), '45.00');
       await t.ensureVisible(find.text('Save'));
       await t.pumpAndSettle();
@@ -379,6 +459,7 @@ void main() {
     final ended = log.updated.single;
     expect(ended.amount, 41.40);
     expect(ended.repeatUntil, DateTime(added.date.year, added.date.month, added.date.day - 1));
+    expect(rs.relinked, [('ins', 'new')]); // log price change moves the renewal link
   });
 
   testWidgets('log fuel', (t) => _shoot(t, 'logfuel-light', const LogEntryScreen(vehicleId: 'c1')));

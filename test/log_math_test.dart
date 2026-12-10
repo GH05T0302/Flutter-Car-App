@@ -18,6 +18,14 @@ ServiceLog _service(DateTime done, double? cost, {String car = 'c1'}) => Service
     task: 'Oil change', vehicleId: car, vehicleName: 'X', mileage: 0, dueDate: done, completedDate: done, cost: cost);
 
 void main() {
+  test('renewal price starts at the first payment on or after the old expiry', () {
+    final bill = LogEntry(vehicleId: 'c1', kind: LogKind.bill, date: DateTime(2026, 1, 1), amount: 40,
+        repeatEvery: Repeat.month);
+    expect(renewalPriceStart(bill, DateTime(2026, 6, 10)), DateTime(2026, 7, 1));
+    expect(renewalPriceStart(bill, DateTime(2026, 6, 1)), DateTime(2026, 6, 1));
+    expect(renewalPriceStart(bill.copyWith(repeatUntil: DateTime(2026, 5, 31)), DateTime(2026, 6, 1)), isNull);
+  });
+
   group('occurrences', () {
     test('monthly from the 31st lands on the last day of shorter months', () {
       expect(occurrences(_bill(DateTime(2026, 1, 31), Repeat.month), DateTime(2026, 1, 1), DateTime(2026, 5, 1)),
