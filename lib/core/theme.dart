@@ -12,6 +12,9 @@ TextStyle archivo(double size, int weight, {double width = 100, double? height, 
     fontFamily: _family,
     fontSize: size,
     height: height,
+    // Material's split. The text engine's layout cache ignores this setting, so mixing
+    // proportional and even styles made the same words sit at different heights run to run.
+    leadingDistribution: TextLeadingDistribution.even,
     letterSpacing: spacing,
     fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
     fontFeatures: const [FontFeature.tabularFigures()], // numbers line up in every list
