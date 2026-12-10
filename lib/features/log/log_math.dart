@@ -36,6 +36,14 @@ List<DateTime> occurrences(LogEntry e, DateTime from, DateTime to) {
   return out;
 }
 
+/// The first payment of a repeating entry after [now] (the entry's own date if that's later).
+DateTime nextOccurrence(LogEntry e, DateTime now) {
+  for (var k = 0;; k++) {
+    final d = _nth(e, k);
+    if (d.isAfter(now)) return d;
+  }
+}
+
 /// Spend in [from, to): entries (each occurrence) plus service costs, for one car or all.
 double totalFor({
   required List<LogEntry> entries,

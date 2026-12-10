@@ -33,6 +33,7 @@ import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/log_repository.dart';
 import 'package:ggt_assignment/features/log/log_entry_screen.dart';
 import 'package:ggt_assignment/features/log/log_screen.dart';
+import 'package:ggt_assignment/features/log/repeating_costs_screen.dart';
 
 // Sample data, test-only.
 final _now = DateTime.now();
@@ -132,7 +133,10 @@ class _Entries extends LogRepository {
   final List<LogEntry> e;
   final bool fail;
   final added = <LogEntry>[];
+  final updated = <LogEntry>[];
   _Entries(this.e, {this.fail = false});
+  @override
+  Future<void> update(LogEntry e) async => updated.add(e);
   @override
   Stream<List<LogEntry>> watch() => Stream.value(e);
   @override
@@ -275,6 +279,29 @@ void main() {
         await g.moveBy(const Offset(160, 0));
         await t.pump();
       }));
+
+  testWidgets('settings with log options', (t) => _shoot(t, 'settings-log-light', const SettingsScreen(),
+      act: (t) => t.drag(find.byType(CustomScrollView), const Offset(0, -500))));
+  testWidgets('repeating costs', (t) => _shoot(t, 'repeating-light', const RepeatingCostsScreen(), entries: _entries));
+
+  testWidgets('a new price for a repeating bill starts at its next payment', (t) async {
+    final ins = _entries.firstWhere((e) => e.id == 'ins');
+    final log = _Entries(_entries);
+    await _shoot(t, 'logprice-light', LogEntryScreen(entry: ins), logRepo: log, act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Total'), '45.00');
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    final added = log.added.single;
+    expect(added.amount, 45.0);
+    expect(added.repeatEvery, Repeat.month);
+    expect(added.date.isAfter(_now), isTrue);
+    expect(added.date.day, 1);
+    final ended = log.updated.single;
+    expect(ended.amount, 41.40);
+    expect(ended.repeatUntil, DateTime(added.date.year, added.date.month, added.date.day - 1));
+  });
 
   testWidgets('log fuel', (t) => _shoot(t, 'logfuel-light', const LogEntryScreen(vehicleId: 'c1')));
   testWidgets('log bill', (t) => _shoot(t, 'logbill-light', const LogEntryScreen(vehicleId: 'c1'),

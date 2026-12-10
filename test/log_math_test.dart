@@ -86,4 +86,9 @@ void main() {
     expect(monthlyAverage(entries, [], 'c1', DateTime(2026, 11, 20), now), closeTo(150, 1e-9));
     expect(monthlyAverage(entries, [], 'c1', DateTime(2020, 1, 1), now), closeTo(25, 1e-9));
   });
+
+  test('the next payment of a monthly bill from the 31st', () {
+    expect(nextOccurrence(_bill(DateTime(2026, 1, 31), Repeat.month), DateTime(2026, 2, 10)), DateTime(2026, 2, 28));
+    expect(nextOccurrence(_bill(DateTime(2026, 1, 31), Repeat.month), DateTime(2026, 1, 5)), DateTime(2026, 1, 31));
+  });
 }

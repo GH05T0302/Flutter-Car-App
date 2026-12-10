@@ -8,6 +8,7 @@ import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/log/log_entry.dart';
+import 'package:ggt_assignment/features/log/log_math.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/receipt_store.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
@@ -137,7 +138,16 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     setState(() => _saving = true);
     LogEntry saved;
     try {
-      if (_editing) {
+      final old = _old;
+      final next = old?.repeatEvery == null ? null : nextOccurrence(old!, DateTime.now());
+      if (old != null && next != null && e.repeatEvery == old.repeatEvery &&
+          e.amount != old.amount && next != old.date) {
+        // A new price applies from the next payment: past months keep what was really paid.
+        await log.update(old.copyWith(repeatUntil: DateTime(next.year, next.month, next.day - 1)));
+        saved = await log.add(LogEntry(
+            vehicleId: e.vehicleId, kind: e.kind, date: next, amount: e.amount, odometer: e.odometer,
+            category: e.category, note: e.note, repeatEvery: e.repeatEvery, repeatUntil: e.repeatUntil));
+      } else if (_editing) {
         await log.update(e);
         saved = e;
       } else {

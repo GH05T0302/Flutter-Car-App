@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/receipt_store.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,7 @@ Future<void> exportMyData(BuildContext context) async {
     'cars': [for (final v in context.read<VehicleProvider>().vehicles) {'id': v.id, ...v.toMap()}],
     'jobs': [for (final t in context.read<MaintenanceProvider>().tasks) {'id': t.id, ...t.toMap()}],
     'history': [for (final l in context.read<ServiceProvider>().serviceLogs) {'id': l.id, ...l.toMap()}],
+    'log': [for (final e in context.read<LogProvider>().entries) {'id': e.id, ...e.toMap()}],
   };
   await Clipboard.setData(ClipboardData(text: const JsonEncoder.withIndent('  ').convert(data)));
   showToast(message: 'Your data is on the clipboard. Paste it into a note or email to keep it.');
