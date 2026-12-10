@@ -426,7 +426,7 @@ void main() {
   testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));
   testWidgets('settings dark', (t) => _shoot(t, 'settings-dark', const SettingsScreen(), mode: ThemeMode.dark));
   testWidgets('settings reminders off', (t) => _shoot(t, 'settings-off-light', const SettingsScreen(),
-      act: (t) => t.tap(find.byType(Switch))));
+      act: (t) => t.tap(find.byType(Switch).first)));
   testWidgets('add car', (t) => _shoot(t, 'addcar-light', const VehicleFormScreen()));
   testWidgets('edit car', (t) => _shoot(t, 'editcar-light', VehicleFormScreen(vehicle: _cars.first)));
   testWidgets('job menu', (t) => _shoot(t, 'jobmenu-light', const Dashboard(initialIndex: 2),

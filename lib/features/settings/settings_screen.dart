@@ -52,8 +52,8 @@ class SettingsScreen extends StatelessWidget {
               _Group(children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.notifications_outlined),
-                  title: const Text('Service reminders'),
-                  subtitle: const Text('A notification before each job is due'),
+                  title: const Text('Reminders'),
+                  subtitle: const Text('A notification before each job or renewal is due'),
                   value: s.remindersOn,
                   onChanged: s.setRemindersOn,
                 ),
@@ -89,6 +89,13 @@ class SettingsScreen extends StatelessWidget {
                     );
                     if (picked != null) s.setReminderHour(picked.hour);
                   },
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.speed_outlined),
+                  title: const Text('Monthly odometer check'),
+                  subtitle: const Text('Asks for your mileage once a month, unless you logged it lately'),
+                  value: s.odometerCheck && s.remindersOn,
+                  onChanged: s.remindersOn ? s.setOdometerCheck : null,
                 ),
               ]),
 

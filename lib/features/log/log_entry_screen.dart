@@ -178,6 +178,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     var note = _editing ? 'Saved' : 'Logged ${money(e.amount)}';
     if (!await _saveReceipt(log, saved)) note = "Saved, but the receipt didn't upload. Open the entry to try again.";
     await settings.setLastLogCar(e.vehicleId);
+    if (e.odometer != null) await settings.markReading(e.vehicleId);
     // A higher reading moves the car on; a lower one (typo, old receipt) never moves it back.
     final car = cars.vehicles.where((v) => v.id == e.vehicleId).firstOrNull;
     if (car != null && e.odometer != null && e.odometer! > car.mileage) {

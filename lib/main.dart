@@ -88,12 +88,22 @@ class MyApp extends StatelessWidget {
           update: (_, auth, p) => p!..bind(auth.user?.id),
         ),
         // Not lazy: nothing on screen reads it, but it schedules the notifications.
-        ChangeNotifierProxyProvider2<AuthProvider, SettingsProvider, ReminderProvider>(
+        ChangeNotifierProxyProvider4<AuthProvider, SettingsProvider, VehicleProvider, RenewalProvider,
+            ReminderProvider>(
           lazy: false,
           create: (_) => ReminderProvider(MaintenanceRepository()),
-          update: (_, auth, s, p) => p!
-            ..configure(on: s.remindersOn, leadDays: s.leadDays, hour: s.reminderHour)
-            ..bind(auth.user?.id),
+          update: (_, auth, s, cars, renewals, p) => p!
+            ..bind(auth.user?.id)
+            ..configure(
+              on: s.remindersOn,
+              leadDays: s.leadDays,
+              hour: s.reminderHour,
+              odometerOn: s.odometerCheck,
+              odometerDay: s.odometerDay,
+              renewals: renewals.renewals,
+              carNames: {for (final v in cars.vehicles) v.id!: v.nickname ?? v.displayName},
+              lastReadings: {for (final v in cars.vehicles) v.id!: s.lastReading(v.id!)},
+            ),
         ),
       ],
       child: MaterialApp(
