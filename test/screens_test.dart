@@ -470,6 +470,13 @@ void main() {
     });
   });
 
+  testWidgets('the delete account warning mentions renewals', (t) async {
+    await _shoot(t, 'deleteaccount-light', const SettingsScreen(), act: (t) async {
+      await t.scrollUntilVisible(find.text('Delete account'), 300);
+      await t.tap(find.text('Delete account'));
+    });
+    expect(find.textContaining('renewals'), findsOneWidget);
+  });
   testWidgets('new job', (t) => _shoot(t, 'newjob-light', const AddEditTaskScreen()));
   testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));
   testWidgets('settings dark', (t) => _shoot(t, 'settings-dark', const SettingsScreen(), mode: ThemeMode.dark));
