@@ -26,7 +26,27 @@ String relativeDue(DateTime due, {DateTime? now}) {
   return 'In $months months';
 }
 
-String longDate(DateTime d) => DateFormat('d MMM yyyy').format(d);
+enum Units { km, miles }
+
+/// Display preferences, set by SettingsProvider. shortcut: process-wide statics
+/// rather than threading context through every formatter; fine for one user per app.
+class Fmt {
+  static Units units = Units.km;
+  static String datePattern = 'd MMM yyyy';
+}
+
+const _kmPerMile = 1.609344;
+
+String get unitLabel => Fmt.units == Units.km ? 'km' : 'mi';
+
+/// Stored km -> the number shown in the user's unit.
+int toDisplay(int km) => Fmt.units == Units.km ? km : (km / _kmPerMile).round();
+
+/// A number typed in the user's unit -> km for storage.
+int fromDisplay(int value) => Fmt.units == Units.km ? value : (value * _kmPerMile).round();
+
+String longDate(DateTime d) => DateFormat(Fmt.datePattern).format(d);
 String dayNumber(DateTime d) => DateFormat('d').format(d);
 String monthShort(DateTime d) => DateFormat('MMM').format(d).toUpperCase();
-String km(int value) => '${NumberFormat.decimalPattern().format(value)} km';
+/// A stored km value, formatted in the user's unit: "85,000 km" / "52,817 mi".
+String distance(int km) => '${NumberFormat.decimalPattern().format(toDisplay(km))} $unitLabel';

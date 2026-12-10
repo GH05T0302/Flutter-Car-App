@@ -28,7 +28,9 @@ class AddEditTaskScreen extends StatefulWidget {
 class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
   final _form = GlobalKey<FormState>();
   late final _job = TextEditingController(text: widget.task?.task);
-  late final _mileage = TextEditingController(text: widget.task?.mileage.toString());
+  late final _mileage =
+      TextEditingController(text: widget.task == null ? null : '${toDisplay(widget.task!.mileage)}');
+  late final String _mileageShown = _mileage.text;
   late DateTime _due = widget.task?.dueDate ?? DateTime.now().add(const Duration(days: 30));
   late String? _vehicleId = widget.task?.vehicleId;
   bool _saving = false;
@@ -67,7 +69,10 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
     final task = MaintenanceTask(
       id: widget.task?.id,
       task: _job.text.trim(),
-      mileage: int.parse(_mileage.text),
+      // Convert only if edited, so km<->mi rounding never drifts the stored value.
+      mileage: widget.task != null && _mileage.text == _mileageShown
+          ? widget.task!.mileage
+          : fromDisplay(int.parse(_mileage.text)),
       dueDate: DateTime(_due.year, _due.month, _due.day),
       vehicleId: vehicle.id!,
       vehicleName: vehicle.displayName,
@@ -172,9 +177,9 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
                     controller: _mileage,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(hintText: 'Due at (km)', suffixText: 'km'),
+                    decoration: InputDecoration(hintText: 'Due at ($unitLabel)', suffixText: unitLabel),
                     validator: (v) =>
-                        int.tryParse(v ?? '') == null ? 'Enter the km it is due at' : null,
+                        int.tryParse(v ?? '') == null ? 'Enter the $unitLabel it is due at' : null,
                   ),
                 ),
               ],

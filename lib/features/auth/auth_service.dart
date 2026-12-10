@@ -23,10 +23,10 @@ class AuthService {
     return null;
   }
 
-  Future<void> signOut() async {
+  Future<void> signOut({bool quiet = false}) async {
     try {
       await db.auth.signOut();
-      showToast(message: 'Signed out');
+      if (!quiet) showToast(message: 'Signed out');
     } catch (e) {
       showToast(message: 'An error occurred while signing out: $e');
     }

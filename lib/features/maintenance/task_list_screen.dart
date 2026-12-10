@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
@@ -13,6 +14,7 @@ class TaskListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<SettingsProvider>(); // redraw when units or date format change
     final tasks = context.watch<MaintenanceProvider>().tasks;
     final hasCars = context.watch<VehicleProvider>().vehicles.isNotEmpty;
     final groups = <String, List<MaintenanceTask>>{

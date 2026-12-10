@@ -164,3 +164,20 @@ Future<bool> confirmDestructive(
   );
   return ok ?? false;
 }
+
+/// A menu row: icon and label, in red when it destroys something.
+PopupMenuItem<T> menuItem<T>(BuildContext context, T value, IconData icon, String label,
+    {bool destructive = false}) {
+  final c = Theme.of(context).colorScheme;
+  final ink = destructive ? c.error : c.onSurface;
+  return PopupMenuItem<T>(
+    value: value,
+    height: 48,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Row(children: [
+      Icon(icon, size: 20, color: destructive ? c.error : c.onSurfaceVariant),
+      const SizedBox(width: 14),
+      Text(label, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: ink)),
+    ]),
+  );
+}

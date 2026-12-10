@@ -39,6 +39,10 @@ dependencies:
   intl: ^0.19.0
   flutter_local_notifications: ^17.2.1+2
   supabase_flutter: ^2.18.4
+  # Already in the lock via supabase_flutter; declared because the app uses them directly.
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

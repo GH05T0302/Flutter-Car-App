@@ -37,5 +37,6 @@ void main() {
     expect(reminderTime(due, DateTime(2027, 1, 1)), DateTime(2027, 1, 16, 9));
     expect(reminderTime(due, DateTime(2027, 1, 20)), DateTime(2027, 1, 23, 9));
     expect(reminderTime(due, DateTime(2027, 1, 23, 10)), null);
+    expect(reminderTime(due, DateTime(2027, 1, 1), leadDays: 1, hour: 18), DateTime(2027, 1, 22, 18));
   });
 }

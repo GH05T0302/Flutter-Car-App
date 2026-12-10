@@ -16,7 +16,7 @@ import 'package:ggt_assignment/features/maintenance/maintenance_repository.dart'
 import 'package:ggt_assignment/features/service_history/service_repository.dart';
 import 'package:ggt_assignment/features/service_history/service_provider.dart';
 import 'package:ggt_assignment/features/reminders/reminder_provider.dart';
-import 'package:ggt_assignment/features/settings/theme_provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -38,11 +38,14 @@ Future<void> main() async {
       .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
       ?.requestNotificationsPermission(); // Android 13+
 
+  // Loaded before the first frame so the saved theme never flashes.
+  final settings = await SettingsProvider.load();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider.value(value: settings),
       ],
       child: const MyApp(),
     ),
@@ -54,7 +57,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
+    final settings = context.watch<SettingsProvider>();
 
     // Data providers live above MaterialApp so pushed routes can reach them;
     // bind() re-subscribes them when the signed-in user changes.
@@ -73,17 +76,19 @@ class MyApp extends StatelessWidget {
           update: (_, auth, p) => p!..bind(auth.user?.id),
         ),
         // Not lazy: nothing on screen reads it, but it schedules the notifications.
-        ChangeNotifierProxyProvider<AuthProvider, ReminderProvider>(
+        ChangeNotifierProxyProvider2<AuthProvider, SettingsProvider, ReminderProvider>(
           lazy: false,
           create: (_) => ReminderProvider(MaintenanceRepository()),
-          update: (_, auth, p) => p!..bind(auth.user?.id),
+          update: (_, auth, s, p) => p!
+            ..configure(on: s.remindersOn, leadDays: s.leadDays, hour: s.reminderHour)
+            ..bind(auth.user?.id),
         ),
       ],
       child: MaterialApp(
         title: 'I Am A Mechanic',
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: messengerKey,
-        themeMode: themeProvider.themeMode,
+        themeMode: settings.themeMode,
         theme: lightTheme,
         darkTheme: darkTheme,
         // Auth gate: signed in -> dashboard, otherwise login.

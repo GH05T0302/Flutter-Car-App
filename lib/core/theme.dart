@@ -177,6 +177,19 @@ ThemeData _build(ColorScheme c, StatusColors s) {
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
     ),
     dividerTheme: DividerThemeData(color: c.outlineVariant, space: 1, thickness: 1),
+    popupMenuTheme: PopupMenuThemeData(
+      color: c.surfaceContainerLowest,
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+      shadowColor: c.shadow.withValues(alpha: 0.35),
+      position: PopupMenuPosition.under,
+      menuPadding: const EdgeInsets.symmetric(vertical: 6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: c.outlineVariant.withValues(alpha: 0.7)),
+      ),
+      labelTextStyle: WidgetStatePropertyAll(text.bodyLarge),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.surfaceContainerLowest,

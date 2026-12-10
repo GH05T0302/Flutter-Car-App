@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:ggt_assignment/main.dart'; // Ensure you import main.dart to access flutterLocalNotificationsPlugin
+import 'package:ggt_assignment/core/format.dart';
+import 'package:ggt_assignment/main.dart'; // flutterLocalNotificationsPlugin
 import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_repository.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -32,25 +33,42 @@ class ReminderProvider with ChangeNotifier {
     _cancelAll();
     if (uid == null) return;
     _subscription = _repo.watch().listen((tasks) {
-      final now = DateTime.now();
-      _reminders = tasks.where((t) => !t.dueDate.isBefore(now)).toList();
+      _tasks = tasks;
+      _reschedule();
+    }, onError: (e) => debugPrint('Reminder stream error: $e'));
+  }
 
-      // 9am a week ahead, else 9am on the day. A fixed time, so rescheduling on
-      // every stream update never re-fires a reminder.
-      final ids = <int>{};
+  // Reminder settings; configure() is called whenever they change.
+  bool _on = true;
+  int _leadDays = 7, _hour = 9;
+  List<MaintenanceTask> _tasks = [];
+
+  void configure({required bool on, required int leadDays, required int hour}) {
+    if (on == _on && leadDays == _leadDays && hour == _hour) return;
+    _on = on;
+    _leadDays = leadDays;
+    _hour = hour;
+    _reschedule();
+  }
+
+  void _reschedule() {
+    final now = DateTime.now();
+    _reminders = _tasks.where((t) => !t.dueDate.isBefore(now)).toList();
+    final ids = <int>{};
+    if (_on) {
       for (final reminder in _reminders) {
-        final when = reminderTime(reminder.dueDate, now);
+        final when = reminderTime(reminder.dueDate, now, leadDays: _leadDays, hour: _hour);
         if (when == null) continue;
         ids.add(_notificationId(reminder));
-        _scheduleNotification(reminder, when);
+        _scheduleNotification(reminder, when); // same id + time on every call, so it never re-fires
       }
-      // Cancel notifications for tasks that were completed, deleted or are now past.
-      for (final stale in _scheduledIds.difference(ids)) {
-        flutterLocalNotificationsPlugin.cancel(stale);
-      }
-      _scheduledIds = ids;
-      notifyListeners();
-    }, onError: (e) => debugPrint('Reminder stream error: $e'));
+    }
+    // Cancel reminders for jobs completed, deleted, past, or when reminders are off.
+    for (final stale in _scheduledIds.difference(ids)) {
+      flutterLocalNotificationsPlugin.cancel(stale);
+    }
+    _scheduledIds = ids;
+    notifyListeners();
   }
 
   void _cancelAll() {
@@ -81,8 +99,8 @@ class ReminderProvider with ChangeNotifier {
 
     await flutterLocalNotificationsPlugin.zonedSchedule(
       _notificationId(task),
-      'Service Reminder',
-      'Your task "${task.task}" is due on ${task.dueDate.toIso8601String().split('T').first}.',
+      '${task.task} · ${relativeDue(task.dueDate)}',
+      '${task.vehicleName} · ${longDate(task.dueDate)}. Mark it done in I Am A Mechanic.',
       tz.TZDateTime.from(scheduledDate, tz.local),
       platformChannelSpecifics,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -96,11 +114,11 @@ class ReminderProvider with ChangeNotifier {
   Future<void> completeReminder(MaintenanceTask task) => _repo.complete(task);
 }
 
-/// When to remind about a job due on [due]: 9am a week before, or 9am on the
-/// day if that has passed; null once both have passed.
-DateTime? reminderTime(DateTime due, DateTime now) {
-  final day = DateTime(due.year, due.month, due.day, 9);
-  for (final t in [day.subtract(const Duration(days: 7)), day]) {
+/// When to remind about a job due on [due]: [hour] o'clock [leadDays] days
+/// before, or on the day if that has passed; null once both have passed.
+DateTime? reminderTime(DateTime due, DateTime now, {int leadDays = 7, int hour = 9}) {
+  final day = DateTime(due.year, due.month, due.day, hour);
+  for (final t in [day.subtract(Duration(days: leadDays)), day]) {
     if (t.isAfter(now)) return t;
   }
   return null;

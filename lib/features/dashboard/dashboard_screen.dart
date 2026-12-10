@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/core/widgets/service_sticker.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
@@ -7,6 +8,7 @@ import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/service_history/service_log_screen.dart';
 import 'package:ggt_assignment/features/settings/settings_screen.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_list_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
@@ -64,6 +66,7 @@ class HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<SettingsProvider>(); // redraw when units or date format change
     final tasks = context.watch<MaintenanceProvider>().tasks;
     final hasCars = context.watch<VehicleProvider>().vehicles.isNotEmpty;
     final next = tasks.isEmpty ? null : tasks.first;
@@ -101,7 +104,7 @@ class HomeTab extends StatelessWidget {
                   emptyTitle: 'Add your first car',
                   emptyBody: "Tell me what you drive and I'll keep its service sticker for you.",
                   emptyAction: 'Add a car',
-                  onBook: () => showVehicleSheet(context),
+                  onBook: () => openCarForm(context),
                 ),
               ),
             )

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/service_history/service_log.dart';
@@ -19,6 +20,7 @@ class _ServiceLogScreenState extends State<ServiceLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<SettingsProvider>(); // redraw when units or date format change
     final cars = context.watch<VehicleProvider>().vehicles;
     if (_vehicleId != null && !cars.any((v) => v.id == _vehicleId)) _vehicleId = null;
     final logs = context
@@ -106,7 +108,7 @@ class _LogTile extends StatelessWidget {
               children: [
                 Text(log.task, style: t.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
-                Text('${log.vehicleName} · ${km(log.mileage)}',
+                Text('${log.vehicleName} · ${distance(log.mileage)}',
                     style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),

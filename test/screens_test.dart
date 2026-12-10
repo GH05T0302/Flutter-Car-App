@@ -11,7 +11,12 @@ import 'package:provider/provider.dart';
 
 import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/core/toast.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ggt_assignment/features/auth/auth_provider.dart';
 import 'package:ggt_assignment/features/auth/login_screen.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/features/settings/settings_screen.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
 import 'package:ggt_assignment/features/dashboard/dashboard_screen.dart';
 import 'package:ggt_assignment/features/maintenance/add_edit_task_screen.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
@@ -29,7 +34,17 @@ final _now = DateTime.now();
 DateTime _in(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
 
 const _cars = [
-  Vehicle(id: 'c1', make: 'Toyota', model: 'Corolla', year: 2019, mileage: 84200),
+  Vehicle(
+      id: 'c1',
+      make: 'Toyota',
+      model: 'Corolla',
+      year: 2019,
+      mileage: 84200,
+      nickname: 'Daily',
+      trim: '1.8 GLi',
+      fuel: 'Petrol',
+      gearbox: 'CVT',
+      plate: 'AB 123 CD'),
   Vehicle(id: 'c2', make: 'Honda', model: 'Jazz', year: 2015, mileage: 121450),
 ];
 
@@ -106,13 +121,18 @@ Future<void> _shoot(
   List<Vehicle> cars = _cars,
   List<MaintenanceTask>? tasks,
   double textScale = 1,
+  Future<void> Function(WidgetTester)? act,
 }) async {
+  SharedPreferences.setMockInitialValues({});
+  final settings = await SettingsProvider.load();
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
   final app = MultiProvider(
     providers: [
+      ChangeNotifierProvider<AuthProvider>(create: (_) => _Auth()),
+      ChangeNotifierProvider.value(value: settings),
       ChangeNotifierProvider(create: (_) => VehicleProvider(_Cars(cars))..bind('u')),
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
       ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs())..bind('u')),
@@ -140,6 +160,10 @@ Future<void> _shoot(
     await precacheImage(const AssetImage('assets/brand/mark.png'), tester.element(find.byType(Scaffold).first));
   });
   await tester.pumpAndSettle();
+  if (act != null) {
+    await act(tester);
+    await tester.pumpAndSettle();
+  }
 
   final dir = Directory('build/screens')..createSync(recursive: true);
   await tester.runAsync(() async {
@@ -170,4 +194,22 @@ void main() {
   testWidgets('history', (t) => _shoot(t, 'history-light', const Dashboard(initialIndex: 3)));
   testWidgets('history dark', (t) => _shoot(t, 'history-dark', const Dashboard(initialIndex: 3), mode: ThemeMode.dark));
   testWidgets('new job', (t) => _shoot(t, 'newjob-light', const AddEditTaskScreen()));
+  testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));
+  testWidgets('settings dark', (t) => _shoot(t, 'settings-dark', const SettingsScreen(), mode: ThemeMode.dark));
+  testWidgets('add car', (t) => _shoot(t, 'addcar-light', const VehicleFormScreen()));
+  testWidgets('edit car', (t) => _shoot(t, 'editcar-light', VehicleFormScreen(vehicle: _cars.first)));
+  testWidgets('job menu', (t) => _shoot(t, 'jobmenu-light', const Dashboard(initialIndex: 2),
+      act: (t) => t.tap(find.byTooltip('Job actions').first)));
+  testWidgets('swipe done', (t) => _shoot(t, 'swipe-light', const Dashboard(initialIndex: 2),
+      act: (t) async {
+        final g = await t.startGesture(t.getCenter(find.text('Oil change').first));
+        await g.moveBy(const Offset(160, 0));
+        await t.pump();
+      }));
+}
+
+class _Auth extends AuthProvider {
+  _Auth() : super.forTest();
+  @override
+  String? get email => 'sam@example.com';
 }

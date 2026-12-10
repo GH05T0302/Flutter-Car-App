@@ -112,7 +112,7 @@ class ServiceSticker extends StatelessWidget {
                   const SizedBox(height: 14),
                   RuledField(label: 'VEHICLE', value: task.vehicleName, rule: rule),
                   RuledField(label: 'JOB', value: task.task, rule: rule),
-                  RuledField(label: 'DUE AT', value: km(task.mileage), rule: rule),
+                  RuledField(label: 'DUE AT', value: distance(task.mileage), rule: rule),
                 ],
               ),
             ),
