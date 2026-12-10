@@ -134,6 +134,14 @@ flutter test
 ```
 
 The screenshot tests save every main screen, in light and dark, to `build/screens/`. Handy for checking a design change at a glance.
+
+The database's row-level security has its own tests. With Docker Desktop running:
+
+```powershell
+.\tool\test_db.ps1
+```
+
+It applies every migration to a throwaway local Supabase Postgres and checks that one user can't read, change, delete or point at another user's rows and photos. The hosted project is never touched.
 </details>
 
 <details>
