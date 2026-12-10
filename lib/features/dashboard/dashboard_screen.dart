@@ -7,12 +7,17 @@ import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
 import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/log/log_screen.dart';
+import 'package:ggt_assignment/features/reminders/notification_taps.dart';
+import 'package:ggt_assignment/features/renewals/renewal_form_screen.dart';
+import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
+import 'package:ggt_assignment/features/renewals/renewals_screen.dart';
+import 'package:ggt_assignment/features/vehicles/odometer_sheet.dart';
 import 'package:ggt_assignment/features/settings/settings_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_list_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
-/// Signed-in shell: Home, Cars, Schedule, Log.
+/// Signed-in shell: Home, Cars, Schedule, Log, Renewals.
 class Dashboard extends StatefulWidget {
   final int initialIndex;
   const Dashboard({super.key, this.initialIndex = 0});
@@ -27,6 +32,41 @@ class _DashboardState extends State<Dashboard> {
   void _go(int i) => setState(() => _index = i);
 
   @override
+  void initState() {
+    super.initState();
+    notificationTaps.addListener(_openTap);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openTap()); // tapped before sign-in or launch
+  }
+
+  @override
+  void dispose() {
+    notificationTaps.removeListener(_openTap);
+    super.dispose();
+  }
+
+  /// Opens what a tapped notification is about, once.
+  Future<void> _openTap() async {
+    final p = notificationTaps.value;
+    if (p == null || !mounted) return;
+    notificationTaps.value = null;
+    if (p.startsWith('job:')) {
+      _go(2);
+    } else if (p == 'odometer') {
+      await showOdometerSheet(context);
+    } else if (p.startsWith('renewal:')) {
+      _go(4);
+      final renewals = context.read<RenewalProvider>();
+      await WidgetsBinding.instance.endOfFrame; // let the tab switch draw before pushing over it
+      // At a cold start the renewals may still be on their way.
+      for (var i = 0; i < 20 && !renewals.renewals.any((r) => r.id == p.substring(8)); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      final r = renewals.renewals.where((r) => r.id == p.substring(8)).firstOrNull;
+      if (r != null && mounted) openRenewal(context, renewal: r);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
@@ -36,6 +76,7 @@ class _DashboardState extends State<Dashboard> {
           const VehicleListScreen(),
           const TaskListScreen(),
           const LogScreen(),
+          const RenewalsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -54,6 +95,8 @@ class _DashboardState extends State<Dashboard> {
               label: 'Schedule'),
           NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Log'),
+          NavigationDestination(
+              icon: Icon(Icons.event_repeat_outlined), selectedIcon: Icon(Icons.event_repeat), label: 'Renewals'),
         ],
       ),
     );
@@ -76,6 +119,7 @@ class HomeTab extends StatelessWidget {
     return Scaffold(
       floatingActionButton: hasCars && next != null
           ? FloatingActionButton.extended(
+              heroTag: 'home-fab',
               onPressed: () => openTaskEditor(context),
               icon: const Icon(Icons.add_rounded),
               label: const Text('New job'),

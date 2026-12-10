@@ -7,6 +7,7 @@ import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vpic.dart';
 
 /// Add or edit a car.
@@ -121,6 +122,9 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       () => _editing ? p.updateVehicle(v) : p.addVehicle(v),
       done: _editing ? 'Saved ${v.displayName}' : 'Added ${v.displayName}',
     );
+    if (!mounted) return;
+    // A changed mileage counts as this month's reading for the odometer check.
+    if (ok && _editing && v.mileage != _v!.mileage) await context.read<SettingsProvider>().markReading(v.id!);
     if (!mounted) return;
     ok ? Navigator.pop(context) : setState(() => _saving = false);
   }

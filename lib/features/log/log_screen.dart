@@ -82,6 +82,7 @@ class _LogScreenState extends State<LogScreen> {
       floatingActionButton: cars.isEmpty
           ? null
           : FloatingActionButton.extended(
+              heroTag: 'log-fab', // the dashboard's tabs are all built at once: tags must differ
               onPressed: () => openLogEntry(context, vehicleId: car),
               icon: const Icon(Icons.add_rounded),
               label: const Text('Log'),

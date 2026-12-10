@@ -57,6 +57,11 @@ DateTime? priceChangeStart(LogEntry e, DateTime now) {
   return first;
 }
 
+/// Where a renewal's new price starts on its linked bill: the bill's first payment on or after
+/// the old expiry date, so renewing early or late doesn't move it. Null once the bill has ended.
+DateTime? renewalPriceStart(LogEntry bill, DateTime oldDue) =>
+    nextOccurrence(bill, oldDue.subtract(const Duration(microseconds: 1)));
+
 /// Spend in [from, to): entries (each occurrence) plus service costs, for one car or all.
 double totalFor({
   required List<LogEntry> entries,

@@ -31,7 +31,8 @@ Remember the little sticker in the corner of your windscreen that tells you when
 | 🚗 **Your cars** | Type in a VIN and the app fills in the rest, or pick the make and model from a list. Add a nickname so you know which is which. |
 | 🔧 **Your jobs** | Book an oil change, brake check or anything else by date and odometer reading. |
 | 👉 **Swipe it done** | Swipe a job right when it's done, or left to push it back a week. Changed your mind? Tap Undo. |
-| 🔔 **Reminders** | Get a notification a day, a week or two weeks before, at the time you pick. |
+| 📅 **Renewals** | MOT, insurance, road tax, your licence: everything with an expiry date, with a photo of the certificate. Mark one renewed and the date rolls on, and the cost goes in the Log. |
+| 🔔 **Reminders** | Get a notification a day, a week or two weeks before a job or renewal, at the time you pick. Once a month the app asks for your mileage, unless you logged it lately. |
 | 🧾 **The Log** | Fill-ups, charging and bills like insurance in one place, with what each car costs a month, per mile and per gallon. Add a photo of the receipt if you like. |
 | 📖 **History** | Every finished job lands in the Log too, marked on time or late, with what it cost. |
 | ⚙️ **Your way** | Light or dark, kilometres or miles, litres or gallons, your currency and the date format you're used to. |
@@ -68,6 +69,14 @@ Enter a 17-character VIN and tap <i>Look up</i>. The year, make, model, trim, en
 Tap <i>Log</i> after a fill-up, a charge or a bill. Bills like insurance can repeat every month or year, so you enter them once. Pick a car to see its fuel economy, cost per mile and monthly average.
 <br><br>
 <img src="docs/screenshots/log-light.png" width="260" alt="Log screen"> <img src="docs/screenshots/logfuel-light.png" width="260" alt="Logging a fill-up">
+</details>
+
+<details>
+<summary><b>Renewals</b>: never miss an expiry date</summary>
+<br>
+Add your MOT, insurance, road tax or licence and when it runs out. When you renew, tap <i>Renewed</i>: the date moves on a year (or ten, for a licence), and what you paid goes straight into the Log.
+<br><br>
+<img src="docs/screenshots/renewals-light.png" width="260" alt="Renewals screen"> <img src="docs/screenshots/renewalform-light.png" width="260" alt="Adding a renewal">
 </details>
 
 <details>
@@ -151,7 +160,7 @@ If you get `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the installed copy was signed o
 
 ```
 lib/core/       Supabase client, theme, formatting, shared widgets
-lib/features/   auth, vehicles, maintenance, service_history, log, reminders, settings, dashboard
+lib/features/   auth, vehicles, maintenance, service_history, log, renewals, reminders, settings, dashboard
                 (each has its own model, repository, provider and screens)
 supabase/       database migrations
 test/           unit tests and screenshot tests

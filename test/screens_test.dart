@@ -34,6 +34,11 @@ import 'package:ggt_assignment/features/log/log_repository.dart';
 import 'package:ggt_assignment/features/log/log_entry_screen.dart';
 import 'package:ggt_assignment/features/log/log_screen.dart';
 import 'package:ggt_assignment/features/log/repeating_costs_screen.dart';
+import 'package:ggt_assignment/features/reminders/notification_taps.dart';
+import 'package:ggt_assignment/features/renewals/renewal.dart';
+import 'package:ggt_assignment/features/renewals/renewal_form_screen.dart';
+import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
+import 'package:ggt_assignment/features/renewals/renewal_repository.dart';
 
 // Sample data, test-only.
 final _now = DateTime.now();
@@ -115,6 +120,13 @@ class _Cars extends VehicleRepository {
   Future<void> update(Vehicle v) async => updated.add(v);
 }
 
+/// Cars that arrive late, as after a cold start.
+class _SlowCars extends _Cars {
+  _SlowCars(super.v);
+  @override
+  Stream<List<Vehicle>> watch() => Stream.fromFuture(Future.delayed(const Duration(milliseconds: 500), () => v));
+}
+
 class _Jobs extends MaintenanceRepository {
   final List<MaintenanceTask> t;
   _Jobs(this.t);
@@ -151,6 +163,42 @@ class _Entries extends LogRepository {
   }
 }
 
+final _renewals = [
+  Renewal(id: 'r1', vehicleId: 'c1', title: 'MOT', dueDate: _in(23), everyMonths: 12),
+  Renewal(id: 'r2', vehicleId: 'c1', title: 'Insurance', dueDate: _in(-3), everyMonths: 12, billId: 'ins'),
+  Renewal(id: 'r3', title: 'Driving licence', dueDate: _in(400), everyMonths: 120),
+  Renewal(id: 'r4', vehicleId: 'gone', title: 'Road tax', dueDate: _in(40), everyMonths: 12),
+];
+
+class _Renewals extends RenewalRepository {
+  final List<Renewal> r;
+  final bool fail, failRelink;
+  final added = <Renewal>[];
+  final updated = <Renewal>[];
+  final relinked = <(String, String)>[];
+  _Renewals(this.r, {this.fail = false, this.failRelink = false});
+  @override
+  Stream<List<Renewal>> watch() => Stream.value(r);
+  @override
+  Future<Renewal> add(Renewal x) async {
+    if (fail) throw Exception('offline');
+    added.add(x);
+    return x.copyWith(id: 'rnew');
+  }
+
+  @override
+  Future<void> update(Renewal x) async {
+    if (fail) throw Exception('offline');
+    updated.add(x);
+  }
+
+  @override
+  Future<void> relinkBill(String oldBillId, String newBillId) async {
+    if (failRelink) throw Exception('offline');
+    relinked.add((oldBillId, newBillId));
+  }
+}
+
 Future<void> _loadFonts() async {
   final archivo = FontLoader('Archivo')..addFont(rootBundle.load('assets/fonts/Archivo.ttf'));
   await archivo.load();
@@ -175,6 +223,8 @@ Future<void> _shoot(
   List<LogEntry> entries = const [],
   _Entries? logRepo,
   _Cars? carRepo,
+  List<Renewal> renewals = const [],
+  _Renewals? renewalRepo,
   List<ServiceLog>? services,
   double textScale = 1,
   Future<void> Function(WidgetTester)? act,
@@ -193,6 +243,7 @@ Future<void> _shoot(
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
       ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs(services))..bind('u')),
       ChangeNotifierProvider(create: (_) => LogProvider(logRepo ?? _Entries(entries))..bind('u')),
+      ChangeNotifierProvider(create: (_) => RenewalProvider(renewalRepo ?? _Renewals(renewals))..bind('u')),
     ],
     child: RepaintBoundary(
       key: _boundary,
@@ -268,11 +319,226 @@ void main() {
     expect(find.textContaining('L/100 km'), findsOneWidget);
     expect(find.textContaining('km/kWh'), findsOneWidget);
   });
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('renewals ${mode.name}', (t) async {
+      await _shoot(t, 'renewals-${mode.name}', const Dashboard(initialIndex: 4), renewals: _renewals, mode: mode);
+      expect(find.text('Overdue'), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
+      expect(find.text('Later'), findsOneWidget);
+      expect(find.textContaining('You ·'), findsOneWidget);
+      expect(find.text('Road tax'), findsNothing); // renewal for a missing car is hidden
+    });
+  }
+  testWidgets('renewals empty', (t) async {
+    await _shoot(t, 'renewals-empty-light', const Dashboard(initialIndex: 4));
+    expect(find.text('No renewals yet'), findsOneWidget);
+  });
+  testWidgets('renewal form', (t) async {
+    await _shoot(t, 'renewalform-light', const RenewalFormScreen(), act: (t) async {
+      await t.tap(find.widgetWithText(ActionChip, 'Insurance'));
+    });
+    expect(find.text('Every year'), findsOneWidget);
+  });
+  testWidgets('a new renewal starts on the first car once cars load', (t) async {
+    await _shoot(t, 'renewalcar-light', const RenewalFormScreen());
+    expect(find.text('Daily'), findsOneWidget);
+  });
+  testWidgets('saving a renewal keeps its bill link while the Log is still loading', (t) async {
+    final rs = _Renewals(_renewals);
+    await _shoot(t, 'renewalkeeplink-light', RenewalFormScreen(renewal: _renewals[1]), renewalRepo: rs, act: (t) async {
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    expect(rs.updated.single.billId, 'ins');
+  });
+  testWidgets('renewal save keeps values on failure', (t) async {
+    await _shoot(t, 'renewalfail-light', const RenewalFormScreen(), renewalRepo: _Renewals([], fail: true),
+        act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Name'), 'Parking permit');
+      await t.tap(find.text('Save'));
+    });
+    expect(find.text('Parking permit'), findsWidgets);
+    expect(find.byType(RenewalFormScreen), findsOneWidget);
+    expect(find.text("Couldn't save, try again."), findsOneWidget);
+  });
+  group('renewed', () {
+    Future<void> renew(WidgetTester t, String title, {String? price, String? paid}) async {
+      await t.tap(find.descendant(of: find.widgetWithText(ListTile, title), matching: find.byTooltip('More')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Renewed'));
+      await t.pumpAndSettle();
+      if (price != null) await t.enterText(find.byType(TextField), price);
+      if (paid != null) await t.tap(find.text(paid));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    }
+
+    final today = DateTime(_now.year, _now.month, _now.day);
+
+    testWidgets('with no price only moves the date', (t) async {
+      final rs = _Renewals(_renewals), log = _Entries(_entries);
+      await _shoot(t, 'renewed-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'MOT'));
+      expect(rs.updated.single.dueDate, nextDue(_in(23), 12));
+      expect(log.added, isEmpty);
+    });
+
+    testWidgets('paid yearly adds a one-off bill', (t) async {
+      final rs = _Renewals([Renewal(id: 'r5', vehicleId: 'c1', title: 'Road tax', dueDate: _in(10), everyMonths: 12)]);
+      final log = _Entries(_entries);
+      await _shoot(t, 'renewedyear-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Road tax', price: '190', paid: 'Yearly'));
+      final e = log.added.single;
+      expect([e.kind, e.amount, e.category, e.repeatEvery], [LogKind.bill, 190.0, 'Road tax', null]);
+      expect(DateTime(e.date.year, e.date.month, e.date.day), today);
+    });
+
+    testWidgets('with a linked bill changes its price', (t) async {
+      final rs = _Renewals(_renewals), log = _Entries(_entries);
+      await _shoot(t, 'renewedlinked-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Insurance', price: '45'));
+      final added = log.added.single;
+      expect([added.amount, added.repeatEvery], [45.0, Repeat.month]);
+      expect(added.date.day, 1);
+      expect(added.date.isBefore(_in(-3)), isFalse);
+      final ended = log.updated.single;
+      expect(ended.id, 'ins');
+      expect(ended.repeatUntil, DateTime(added.date.year, added.date.month, added.date.day - 1));
+      expect(rs.relinked, [('ins', 'new')]);
+    });
+
+    testWidgets('paid monthly with no bill creates and links one', (t) async {
+      final rs = _Renewals(
+          [Renewal(id: 'r6', vehicleId: 'c1', title: 'Breakdown cover', dueDate: _in(5), everyMonths: 12)]);
+      final log = _Entries(_entries);
+      await _shoot(t, 'renewedmonth-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Breakdown cover', price: '8', paid: 'Monthly'));
+      final e = log.added.single;
+      expect([e.amount, e.repeatEvery, e.date], [8.0, Repeat.month, _in(5)]);
+      expect(rs.updated.last.billId, 'new');
+    });
+
+    testWidgets('on an ended bill it asks how it was paid and adds a one-off', (t) async {
+      final ended = LogEntry(id: 'old', vehicleId: 'c1', kind: LogKind.bill, date: DateTime(_now.year - 1, 1, 5),
+          amount: 40, category: 'Insurance', repeatEvery: Repeat.month, repeatUntil: _in(-60));
+      final rs = _Renewals(
+          [Renewal(id: 'r8', vehicleId: 'c1', title: 'Insurance', dueDate: _in(5), everyMonths: 12, billId: 'old')]);
+      final log = _Entries([..._entries, ended]);
+      await _shoot(t, 'renewedended-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Insurance', price: '450', paid: 'Yearly'));
+      expect([log.added.single.amount, log.added.single.repeatEvery], [450.0, null]);
+      expect(log.updated, isEmpty);
+    });
+
+    testWidgets('says the cost is logged when only the link failed', (t) async {
+      final rs = _Renewals(_renewals, failRelink: true), log = _Entries(_entries);
+      await _shoot(t, 'renewedlinkfail-light', const Dashboard(initialIndex: 4), renewalRepo: rs, logRepo: log,
+          act: (t) => renew(t, 'Insurance', price: '45'));
+      expect(log.added, hasLength(1));
+      expect(find.text("Renewed and the cost is in the Log, but it isn't linked to this renewal."), findsOneWidget);
+    });
+
+    testWidgets('a linked monthly bill asks the price a month', (t) async {
+      await _shoot(t, 'renewedlabel-light', const Dashboard(initialIndex: 4), renewals: _renewals, entries: _entries,
+          act: (t) async {
+        await t.tap(find.descendant(of: find.widgetWithText(ListTile, 'Insurance'), matching: find.byTooltip('More')));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Renewed'));
+      });
+      expect(find.text('New price a month'), findsOneWidget);
+    });
+
+    testWidgets('a personal renewal never asks the price', (t) async {
+      await _shoot(t, 'renewedyou-light', const Dashboard(initialIndex: 4), renewals: _renewals, act: (t) async {
+        await t.tap(find.descendant(
+            of: find.widgetWithText(ListTile, 'Driving licence'), matching: find.byTooltip('More')));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Renewed'));
+      });
+      expect(find.text('What did it cost?'), findsNothing);
+      expect(find.text('Save'), findsOneWidget);
+    });
+
+    testWidgets('a renewal that does not repeat offers Remove, not Renewed', (t) async {
+      await _shoot(t, 'renewalremove-light', const Dashboard(initialIndex: 4),
+          renewals: [Renewal(id: 'r7', vehicleId: 'c1', title: 'Warranty', dueDate: _in(90))], act: (t) async {
+        await t.tap(find.byTooltip('More'));
+      });
+      expect(find.text('Remove'), findsOneWidget);
+      expect(find.text('Renewed'), findsNothing);
+    });
+  });
+
+  group('notification taps', () {
+    Future<void> tap(WidgetTester t, String payload) async {
+      notificationTaps.value = payload;
+      addTearDown(() => notificationTaps.value = null);
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('the odometer nudge opens the check-in with each car prefilled', (t) async {
+      await _shoot(t, 'odometer-light', const Dashboard(), act: (t) => tap(t, 'odometer'));
+      expect(find.text('84200'), findsOneWidget);
+      expect(find.text('121450'), findsOneWidget);
+      expect(notificationTaps.value, isNull);
+    });
+
+    testWidgets('the odometer nudge tapped from a closed app waits for the cars', (t) async {
+      notificationTaps.value = 'odometer'; // set at launch, before the dashboard exists
+      addTearDown(() => notificationTaps.value = null);
+      await _shoot(t, 'odometercold-light', const Dashboard(), carRepo: _SlowCars(_cars),
+          act: (t) => t.pump(const Duration(seconds: 1)));
+      expect(find.text('84200'), findsOneWidget);
+    });
+
+    testWidgets('the check-in saves a higher reading', (t) async {
+      final cars = _Cars(_cars);
+      await _shoot(t, 'odometersave-light', const Dashboard(), carRepo: cars, act: (t) async {
+        await tap(t, 'odometer');
+        await t.enterText(find.widgetWithText(TextFormField, 'Daily'), '85000');
+        await t.tap(find.text('Save'));
+      });
+      expect(cars.updated.single.mileage, 85000);
+    });
+
+    testWidgets('the check-in refuses a lower reading', (t) async {
+      final cars = _Cars(_cars);
+      await _shoot(t, 'odometerlow-light', const Dashboard(), carRepo: cars, act: (t) async {
+        await tap(t, 'odometer');
+        await t.enterText(find.widgetWithText(TextFormField, 'Daily'), '80000');
+        await t.tap(find.text('Save'));
+      });
+      expect(find.text("That's lower than the 84,200 km already recorded"), findsOneWidget);
+      expect(cars.updated, isEmpty);
+    });
+
+    testWidgets('a renewal reminder opens that renewal', (t) async {
+      await _shoot(t, 'taprenewal-light', const Dashboard(), renewals: _renewals, act: (t) => tap(t, 'renewal:r1'));
+      expect(find.byType(RenewalFormScreen), findsOneWidget);
+      expect(find.text('MOT'), findsWidgets);
+    });
+
+    testWidgets('a job reminder opens the schedule', (t) async {
+      await _shoot(t, 'tapjob-light', const Dashboard(), act: (t) => tap(t, 'job:t1'));
+      expect(t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 2);
+    });
+  });
+
+  testWidgets('the delete account warning mentions renewals', (t) async {
+    await _shoot(t, 'deleteaccount-light', const SettingsScreen(), act: (t) async {
+      await t.scrollUntilVisible(find.text('Delete account'), 300);
+      await t.tap(find.text('Delete account'));
+    });
+    expect(find.textContaining('renewals'), findsOneWidget);
+  });
   testWidgets('new job', (t) => _shoot(t, 'newjob-light', const AddEditTaskScreen()));
   testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));
   testWidgets('settings dark', (t) => _shoot(t, 'settings-dark', const SettingsScreen(), mode: ThemeMode.dark));
   testWidgets('settings reminders off', (t) => _shoot(t, 'settings-off-light', const SettingsScreen(),
-      act: (t) => t.tap(find.byType(Switch))));
+      act: (t) => t.tap(find.byType(Switch).first)));
   testWidgets('add car', (t) => _shoot(t, 'addcar-light', const VehicleFormScreen()));
   testWidgets('edit car', (t) => _shoot(t, 'editcar-light', VehicleFormScreen(vehicle: _cars.first)));
   testWidgets('job menu', (t) => _shoot(t, 'jobmenu-light', const Dashboard(initialIndex: 2),
@@ -290,8 +556,8 @@ void main() {
 
   testWidgets('a new price for a repeating bill starts at its next payment', (t) async {
     final ins = _entries.firstWhere((e) => e.id == 'ins');
-    final log = _Entries(_entries);
-    await _shoot(t, 'logprice-light', LogEntryScreen(entry: ins), logRepo: log, act: (t) async {
+    final log = _Entries(_entries), rs = _Renewals(_renewals);
+    await _shoot(t, 'logprice-light', LogEntryScreen(entry: ins), logRepo: log, renewalRepo: rs, act: (t) async {
       await t.enterText(find.widgetWithText(TextFormField, 'Total'), '45.00');
       await t.ensureVisible(find.text('Save'));
       await t.pumpAndSettle();
@@ -305,6 +571,7 @@ void main() {
     final ended = log.updated.single;
     expect(ended.amount, 41.40);
     expect(ended.repeatUntil, DateTime(added.date.year, added.date.month, added.date.day - 1));
+    expect(rs.relinked, [('ins', 'new')]); // log price change moves the renewal link
   });
 
   testWidgets('log fuel', (t) => _shoot(t, 'logfuel-light', const LogEntryScreen(vehicleId: 'c1')));

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
@@ -11,6 +11,7 @@ import 'package:ggt_assignment/features/log/log_entry.dart';
 import 'package:ggt_assignment/features/log/log_math.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/receipt_store.dart';
+import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
@@ -142,6 +143,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     final log = context.read<LogProvider>();
     final cars = context.read<VehicleProvider>();
     final settings = context.read<SettingsProvider>();
+    final renewals = context.read<RenewalProvider>();
     setState(() => _saving = true);
     LogEntry saved;
     try {
@@ -155,6 +157,12 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
         saved = await log.add(LogEntry(
             vehicleId: e.vehicleId, kind: e.kind, date: next, amount: e.amount, odometer: e.odometer,
             category: e.category, note: e.note, repeatEvery: e.repeatEvery, repeatUntil: e.repeatUntil));
+        // A renewal that keeps this bill priced follows it to the new row.
+        try {
+          await renewals.relinkBill(old.id!, saved.id!);
+        } catch (err) {
+          debugPrint('Renewal relink failed: $err');
+        }
       } else if (_editing) {
         await log.update(e);
         saved = e;
@@ -170,6 +178,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     var note = _editing ? 'Saved' : 'Logged ${money(e.amount)}';
     if (!await _saveReceipt(log, saved)) note = "Saved, but the receipt didn't upload. Open the entry to try again.";
     await settings.setLastLogCar(e.vehicleId);
+    if (e.odometer != null) await settings.markReading(e.vehicleId);
     // A higher reading moves the car on; a lower one (typo, old receipt) never moves it back.
     final car = cars.vehicles.where((v) => v.id == e.vehicleId).firstOrNull;
     if (car != null && e.odometer != null && e.odometer! > car.mileage) {
@@ -201,44 +210,11 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
   }
 
   Future<void> _addReceipt() async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take photo'),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera)),
-          ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
-        ]),
-      ),
-    );
-    if (source == null) return;
-    try {
-      final photo = await ReceiptStore.pick(source);
-      if (photo != null) setState(() => _photo = photo);
-    } catch (err) {
-      debugPrint('Photo pick failed: $err');
-      showToast(message: "Couldn't open the ${source == ImageSource.camera ? 'camera' : 'gallery'}.");
-    }
+    final photo = await choosePhoto(context);
+    if (photo != null) setState(() => _photo = photo);
   }
 
-  Future<void> _viewReceipt(String path) async {
-    try {
-      final url = await context.read<LogProvider>().receipts.signedUrl(path);
-      if (!mounted) return;
-      await showDialog<void>(
-          context: context,
-          builder: (ctx) => Dialog(child: InteractiveViewer(child: Image.network(url, fit: BoxFit.contain))));
-    } catch (err) {
-      debugPrint('Receipt view failed: $err');
-      showToast(message: "Couldn't load the receipt. Check your connection.");
-    }
-  }
+  Future<void> _viewReceipt(String path) => viewPhoto(context, context.read<LogProvider>().receipts, path, 'receipt');
 
   Widget _receipt(BuildContext context) {
     final existing = _dropReceipt ? null : _old?.receiptPath;

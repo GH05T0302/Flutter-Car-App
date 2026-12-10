@@ -26,4 +26,23 @@ void main() {
     expect((Fmt.currency, Fmt.volume), ('€', Volume.litres));
     expect((await SharedPreferences.getInstance()).getString('volume'), 'litres');
   });
+
+  test("the odometer day is fixed the first time it's read", () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await SettingsProvider.load();
+    expect(s.odometerDay, DateTime.now().day);
+    expect((await SharedPreferences.getInstance()).getInt('odometerDay'), DateTime.now().day);
+    SharedPreferences.setMockInitialValues({'odometerDay': 3});
+    expect((await SettingsProvider.load()).odometerDay, 3);
+  });
+
+  test('markReading stores when a car was last read, and the odometer check is on by default', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await SettingsProvider.load();
+    expect(s.odometerCheck, isTrue);
+    expect(s.lastReading('c1'), isNull);
+    final before = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch); // stored to the ms
+    await s.markReading('c1');
+    expect(s.lastReading('c1')!.isBefore(before), isFalse);
+  });
 }

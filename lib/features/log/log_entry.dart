@@ -73,12 +73,12 @@ class LogEntry {
         repeatUntil: m['repeat_until'] == null ? null : DateTime.parse(m['repeat_until']),
       );
 
-  LogEntry copyWith({String? id, DateTime? repeatUntil, String? receiptPath}) => LogEntry(
+  LogEntry copyWith({String? id, DateTime? repeatUntil, String? receiptPath, double? amount}) => LogEntry(
         id: id ?? this.id,
         vehicleId: vehicleId,
         kind: kind,
         date: date,
-        amount: amount,
+        amount: amount ?? this.amount,
         quantity: quantity,
         odometer: odometer,
         fullTank: fullTank,

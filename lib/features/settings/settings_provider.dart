@@ -31,6 +31,24 @@ class SettingsProvider extends ChangeNotifier {
   bool get remindersOn => _p.getBool('remindersOn') ?? true;
   int get leadDays => _p.getInt('leadDays') ?? 7;
   int get reminderHour => _p.getInt('reminderHour') ?? 9;
+  bool get odometerCheck => _p.getBool('odometerCheck') ?? true;
+  /// The day of the month for the odometer check: the day it was first asked for, then fixed.
+  int get odometerDay {
+    final d = _p.getInt('odometerDay');
+    if (d != null) return d;
+    final today = DateTime.now().day;
+    _p.setInt('odometerDay', today);
+    return today;
+  }
+
+  /// When this phone last saw a reading for [carId] (Log entry, car form or check-in).
+  DateTime? lastReading(String carId) {
+    final ms = _p.getInt('reading.$carId');
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> markReading(String carId) =>
+      _set(() => _p.setInt('reading.$carId', DateTime.now().millisecondsSinceEpoch));
 
   Future<void> setThemeMode(ThemeMode v) => _set(() => _p.setString('theme', v.name));
   Future<void> setUnits(Units v) => _set(() => _p.setString('units', v.name));
@@ -44,6 +62,7 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> setRemindersOn(bool v) => _set(() => _p.setBool('remindersOn', v));
   Future<void> setLeadDays(int v) => _set(() => _p.setInt('leadDays', v));
   Future<void> setReminderHour(int v) => _set(() => _p.setInt('reminderHour', v));
+  Future<void> setOdometerCheck(bool v) => _set(() => _p.setBool('odometerCheck', v));
 
   Future<void> _set(Future<bool> Function() write) async {
     await write();
