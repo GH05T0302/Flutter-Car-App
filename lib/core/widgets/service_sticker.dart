@@ -14,7 +14,8 @@ class ServiceSticker extends StatelessWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onBook;
   // Blank-sticker variant: what to say and offer when nothing is booked.
-  final String emptyTitle, emptyBody, emptyAction;
+  final String emptyTitle, emptyAction;
+  final String? emptyBody;
 
   const ServiceSticker({
     super.key,
@@ -24,7 +25,7 @@ class ServiceSticker extends StatelessWidget {
     this.onOpen,
     this.onBook,
     this.emptyTitle = 'Nothing booked',
-    this.emptyBody = "Add the next job and I'll remind you a week before it's due.",
+    this.emptyBody, // defaults to the reminder promise
     this.emptyAction = 'New job',
   });
 
@@ -155,7 +156,7 @@ class ServiceSticker extends StatelessWidget {
             children: [
               Text(emptyTitle, style: t.headlineMedium),
               const SizedBox(height: 6),
-              Text(emptyBody, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+              Text(emptyBody ?? 'Add the next job. ${reminderNote()}', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
               const SizedBox(height: 10),
               for (final f in const ['VEHICLE', 'JOB', 'DUE AT'])
                 RuledField(label: f, value: '', rule: context.status.stickerRule),

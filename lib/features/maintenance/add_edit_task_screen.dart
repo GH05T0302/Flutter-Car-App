@@ -185,7 +185,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            Text("I'll remind you a week before the due date.",
+            Text(reminderNote(),
                 style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
             const SizedBox(height: 32),
             FilledButton(

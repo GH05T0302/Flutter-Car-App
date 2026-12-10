@@ -42,6 +42,8 @@ class SettingsProvider extends ChangeNotifier {
   void _apply() {
     Fmt.units = units;
     Fmt.datePattern = datePattern;
+    Fmt.reminders = remindersOn;
+    Fmt.leadDays = leadDays;
   }
 
   T _enum<T extends Enum>(List<T> values, String key, T fallback) {

@@ -19,7 +19,7 @@ class ReminderProvider with ChangeNotifier {
   List<MaintenanceTask> _reminders = [];
   List<MaintenanceTask> get reminders => _reminders;
   String? _boundUid;
-  Set<int> _scheduledIds = {};
+  Future<void> _queue = Future.value();
 
   // Positive 32-bit id derived from the task id (notification ids must fit an int32).
   int _notificationId(MaintenanceTask t) => t.id.hashCode & 0x7fffffff;
@@ -29,8 +29,8 @@ class ReminderProvider with ChangeNotifier {
     if (uid == _boundUid) return;
     _boundUid = uid;
     _subscription?.cancel();
-    _reminders = [];
-    _cancelAll();
+    _tasks = [];
+    _reschedule(); // clears the previous user's reminders
     if (uid == null) return;
     _subscription = _repo.watch().listen((tasks) {
       _tasks = tasks;
@@ -54,28 +54,28 @@ class ReminderProvider with ChangeNotifier {
   void _reschedule() {
     final now = DateTime.now();
     _reminders = _tasks.where((t) => !t.dueDate.isBefore(now)).toList();
-    final ids = <int>{};
+    final plan = <MaintenanceTask, DateTime>{};
     if (_on) {
       for (final reminder in _reminders) {
         final when = reminderTime(reminder.dueDate, now, leadDays: _leadDays, hour: _hour);
-        if (when == null) continue;
-        ids.add(_notificationId(reminder));
-        _scheduleNotification(reminder, when); // same id + time on every call, so it never re-fires
+        if (when != null) plan[reminder] = when;
       }
     }
-    // Cancel reminders for jobs completed, deleted, past, or when reminders are off.
-    for (final stale in _scheduledIds.difference(ids)) {
-      flutterLocalNotificationsPlugin.cancel(stale);
-    }
-    _scheduledIds = ids;
     notifyListeners();
+    // One sync at a time, so an older run can't cancel or re-add what a newer one decided.
+    _queue = _queue.then((_) => _sync(plan)).catchError((Object e) => debugPrint('Reminder sync failed: $e'));
   }
 
-  void _cancelAll() {
-    for (final id in _scheduledIds) {
-      flutterLocalNotificationsPlugin.cancel(id);
+  Future<void> _sync(Map<MaintenanceTask, DateTime> plan) async {
+    for (final e in plan.entries) {
+      await _scheduleNotification(e.key, e.value); // same id + time every call, so it never re-fires
     }
-    _scheduledIds = {};
+    // Cancel everything else pending on the phone: jobs done, deleted or past, reminders off,
+    // and alarms left by an earlier run of the app.
+    final keep = plan.keys.map(_notificationId).toSet();
+    for (final p in await flutterLocalNotificationsPlugin.pendingNotificationRequests()) {
+      if (!keep.contains(p.id)) await flutterLocalNotificationsPlugin.cancel(p.id);
+    }
   }
 
   @override

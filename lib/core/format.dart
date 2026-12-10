@@ -33,6 +33,15 @@ enum Units { km, miles }
 class Fmt {
   static Units units = Units.km;
   static String datePattern = 'd MMM yyyy';
+  static bool reminders = true;
+  static int leadDays = 7;
+}
+
+/// What the app promises about reminders, following the Settings.
+String reminderNote() {
+  if (!Fmt.reminders) return 'Reminders are off in Settings.';
+  final lead = switch (Fmt.leadDays) { 1 => 'a day', 7 => 'a week', 14 => '2 weeks', final d => '$d days' };
+  return "I'll remind you $lead before it's due.";
 }
 
 const _kmPerMile = 1.609344;

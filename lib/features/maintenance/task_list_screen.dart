@@ -41,7 +41,7 @@ class TaskListScreen extends StatelessWidget {
                 child: EmptyState(
                   title: 'Nothing booked',
                   body: hasCars
-                      ? 'Book a job and I\'ll remind you a week before it\'s due.'
+                      ? 'Book a job. ${reminderNote()}'
                       : 'Add a car on the Cars tab first, then book its jobs here.',
                   actionLabel: hasCars ? 'New job' : null,
                   onAction: hasCars ? () => openTaskEditor(context) : null,

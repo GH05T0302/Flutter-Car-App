@@ -75,7 +75,7 @@ class SettingsScreen extends StatelessWidget {
                   enabled: s.remindersOn,
                   leading: const Icon(Icons.schedule_outlined),
                   title: const Text('At'),
-                  subtitle: const Text('Before the due date, and again on the day'),
+                  subtitle: const Text('On the day you chose, or on the due day if that has passed'),
                   trailing: Text(hour, style: t.titleMedium?.copyWith(color: c.primary)),
                   onTap: () async {
                     final picked = await showTimePicker(

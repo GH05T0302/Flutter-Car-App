@@ -4,7 +4,19 @@ import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/vehicles/vpic.dart';
 
 void main() {
-  tearDown(() => Fmt.units = Units.km);
+  tearDown(() {
+    Fmt.units = Units.km;
+    Fmt.reminders = true;
+    Fmt.leadDays = 7;
+  });
+
+  test('reminder wording follows the settings', () {
+    expect(reminderNote(), "I'll remind you a week before it's due.");
+    Fmt.leadDays = 1;
+    expect(reminderNote(), "I'll remind you a day before it's due.");
+    Fmt.reminders = false;
+    expect(reminderNote(), 'Reminders are off in Settings.');
+  });
 
   test('distance shows stored km in the chosen unit and converts input back', () {
     expect(distance(85000), '85,000 km');
