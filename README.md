@@ -79,7 +79,7 @@ You'll need [Flutter](https://docs.flutter.dev/get-started/install) and a free [
   cd Flutter-Car-App
   flutter pub get
   ```
-  On Windows, turn on Developer Mode first.
+  On Windows, turn on Developer Mode first. If you can't, see <i>Building an APK</i> below.
 
 - [ ] **2. Set up the database.** In your Supabase project's SQL editor, run each file in [`supabase/migrations/`](supabase/migrations) in order.
 
@@ -116,6 +116,24 @@ flutter build apk --debug
 ```
 
 You'll find it at `build/app/outputs/flutter-apk/app-debug.apk`. There's no CI, so run the tests before you push.
+
+**Can't turn on Developer Mode?** On a managed Windows laptop, `flutter build apk` stops and asks for Developer Mode. You can build with Gradle directly instead. In PowerShell, from the project folder:
+
+```powershell
+C:\src\flutter\bin\dart.bat pub get
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+.\android\gradlew.bat -p android assembleDebug
+```
+
+Change the paths if Flutter or Android Studio are installed somewhere else. The first build takes several minutes; the APK ends up in the same place.
+
+To install it on a phone or emulator:
+
+```powershell
+adb install -r build\app\outputs\flutter-apk\app-debug.apk
+```
+
+If you get `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the installed copy was signed on another machine. Uninstall it first with `adb uninstall com.example.ggt_assignment`.
 </details>
 
 <details>
