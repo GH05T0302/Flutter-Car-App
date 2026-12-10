@@ -30,7 +30,9 @@ alter publication supabase_realtime add table public.log_entries;
 alter table public.service_logs add column cost numeric(10,2) check (cost >= 0);
 
 -- Receipt photos: private bucket, files at {user_id}/{entry_id}.jpg, each user only their own folder.
-insert into storage.buckets (id, name, public) values ('receipts', 'receipts', false);
+-- Photos are shrunk to 1600px JPEGs on the phone; the limits stop anything else being stored.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('receipts', 'receipts', false, 5242880, array['image/jpeg']);
 
 create policy "read own receipts" on storage.objects for select to authenticated
   using (bucket_id = 'receipts' and (storage.foldername(name))[1] = (select auth.uid())::text);
