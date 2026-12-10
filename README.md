@@ -32,8 +32,9 @@ Remember the little sticker in the corner of your windscreen that tells you when
 | 🔧 **Your jobs** | Book an oil change, brake check or anything else by date and odometer reading. |
 | 👉 **Swipe it done** | Swipe a job right when it's done, or left to push it back a week. Changed your mind? Tap Undo. |
 | 🔔 **Reminders** | Get a notification a day, a week or two weeks before, at the time you pick. |
-| 📖 **History** | Every finished job is logged, marked on time or late. |
-| ⚙️ **Your way** | Light or dark, kilometres or miles, and the date format you're used to. |
+| 🧾 **The Log** | Fill-ups, charging and bills like insurance in one place, with what each car costs a month, per mile and per gallon. Add a photo of the receipt if you like. |
+| 📖 **History** | Every finished job lands in the Log too, marked on time or late, with what it cost. |
+| ⚙️ **Your way** | Light or dark, kilometres or miles, litres or gallons, your currency and the date format you're used to. |
 
 ## 📸 Take a tour
 
@@ -59,6 +60,14 @@ Jobs are grouped into <i>Overdue</i>, <i>This week</i> and <i>Later</i>. Swipe r
 Enter a 17-character VIN and tap <i>Look up</i>. The year, make, model, trim, engine, fuel and gearbox fill themselves in. No VIN handy? Start typing the make and model and pick from the suggestions.
 <br><br>
 <img src="docs/screenshots/addcar-light.png" width="260" alt="Add a car screen">
+</details>
+
+<details>
+<summary><b>Log</b>: what your car really costs</summary>
+<br>
+Tap <i>Log</i> after a fill-up, a charge or a bill. Bills like insurance can repeat every month or year, so you enter them once. Pick a car to see its fuel economy, cost per mile and monthly average.
+<br><br>
+<img src="docs/screenshots/log-light.png" width="260" alt="Log screen"> <img src="docs/screenshots/logfuel-light.png" width="260" alt="Logging a fill-up">
 </details>
 
 <details>
@@ -142,7 +151,7 @@ If you get `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the installed copy was signed o
 
 ```
 lib/core/       Supabase client, theme, formatting, shared widgets
-lib/features/   auth, vehicles, maintenance, service_history, reminders, settings, dashboard
+lib/features/   auth, vehicles, maintenance, service_history, log, reminders, settings, dashboard
                 (each has its own model, repository, provider and screens)
 supabase/       database migrations
 test/           unit tests and screenshot tests
