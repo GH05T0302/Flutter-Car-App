@@ -127,7 +127,11 @@ class _Logs extends ServiceRepository {
   _Logs([List<ServiceLog>? l]) : l = l ?? _logs;
   @override
   Stream<List<ServiceLog>> watch() => Stream.value(l);
+  @override
+  Future<void> setCost(String id, double? cost) async => _costsSet.add(cost);
 }
+
+final _costsSet = <double?>[];
 
 class _Entries extends LogRepository {
   final List<LogEntry> e;
@@ -378,6 +382,19 @@ void main() {
     });
     final picker = t.widget<DatePickerDialog>(find.byType(DatePickerDialog));
     expect(picker.lastDate.isAfter(DateTime.now()), isFalse);
+  });
+
+  testWidgets('a service cost typed as 1,250 saves 1250 and closes cleanly', (t) async {
+    _costsSet.clear();
+    await _shoot(t, 'logcost-light', const LogScreen(), act: (t) async {
+      await t.tap(find.text('Add cost').first);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).last, '1,250');
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+    });
+    expect(_costsSet, [1250]);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }
 

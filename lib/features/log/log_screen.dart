@@ -379,7 +379,7 @@ class _ServiceTile extends StatelessWidget {
         ],
       ),
     );
-    ctl.dispose();
+    // Not disposed here: the dialog's TextField still uses it while closing. It has no listeners to leak.
     if (value == null || !context.mounted) return;
     if (value.isNaN) return showToast(message: 'Enter a number, like 69.00');
     try {
