@@ -1,0 +1,822 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T05:52:18.982531+00:00",
+  "title": "Design System: I Am A Mechanic",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Print Blue",
+        "canonical": "#1E5BD8",
+        "tonalRamp": [
+          "#091C43",
+          "#103174",
+          "#1746A6",
+          "#1E5BD7",
+          "#477BE5",
+          "#799FEC",
+          "#AEC5F4",
+          "#E9EFFC"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Primary",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#969696",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "primary-container": {
+        "role": "primary",
+        "displayName": "Primary Container",
+        "canonical": "#DCE6FB",
+        "tonalRamp": [
+          "#081B45",
+          "#0E3077",
+          "#1344A9",
+          "#1958DC",
+          "#4379EA",
+          "#769DEF",
+          "#ADC4F6",
+          "#E8EFFC"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Windscreen Navy",
+        "canonical": "#0F1B2D",
+        "tonalRamp": [
+          "#132239",
+          "#213C63",
+          "#2F558E",
+          "#3D6EB8",
+          "#628CCB",
+          "#8CABD9",
+          "#BACDE8",
+          "#ECF1F9"
+        ]
+      },
+      "secondary-container": {
+        "role": "secondary",
+        "displayName": "Secondary Container",
+        "canonical": "#DDE4EE",
+        "tonalRamp": [
+          "#1A2433",
+          "#2C3E58",
+          "#3F597E",
+          "#5273A3",
+          "#7490B9",
+          "#99AECC",
+          "#C2CEE0",
+          "#EEF2F6"
+        ]
+      },
+      "tertiary": {
+        "role": "tertiary",
+        "displayName": "Workshop Amber",
+        "canonical": "#8A5A00",
+        "tonalRamp": [
+          "#4C3200",
+          "#855600",
+          "#BD7B00",
+          "#F5A000",
+          "#FFB62E",
+          "#FFCA66",
+          "#FFDFA3",
+          "#FFF6E5"
+        ]
+      },
+      "tertiary-container": {
+        "role": "tertiary",
+        "displayName": "Tertiary Container",
+        "canonical": "#FCEBC7",
+        "tonalRamp": [
+          "#493304",
+          "#7E5807",
+          "#B37D0A",
+          "#E8A20C",
+          "#F4B839",
+          "#F7CB6E",
+          "#FAE0A8",
+          "#FEF6E7"
+        ]
+      },
+      "on-tertiary-container": {
+        "role": "tertiary",
+        "displayName": "On Tertiary Container",
+        "canonical": "#3D2700",
+        "tonalRamp": [
+          "#4C3100",
+          "#855500",
+          "#BD7900",
+          "#F59D00",
+          "#FFB42E",
+          "#FFC866",
+          "#FFDEA3",
+          "#FFF6E5"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Overdue Red",
+        "canonical": "#C8372A",
+        "tonalRamp": [
+          "#3F110D",
+          "#6E1E17",
+          "#9C2B21",
+          "#CA382A",
+          "#DB5D52",
+          "#E48981",
+          "#EFB8B3",
+          "#FBEBEA"
+        ]
+      },
+      "error-container": {
+        "role": "error",
+        "displayName": "Error Container",
+        "canonical": "#FBE1DD",
+        "tonalRamp": [
+          "#441008",
+          "#771C0E",
+          "#A92814",
+          "#DB341A",
+          "#E95A44",
+          "#EF8676",
+          "#F5B7AD",
+          "#FCEBE8"
+        ]
+      },
+      "on-error-container": {
+        "role": "error",
+        "displayName": "On Error Container",
+        "canonical": "#5C120A",
+        "tonalRamp": [
+          "#450D08",
+          "#78170D",
+          "#AA2113",
+          "#DD2B18",
+          "#EA5342",
+          "#F08175",
+          "#F6B3AC",
+          "#FDEAE8"
+        ]
+      },
+      "band-blue": {
+        "role": "primary",
+        "displayName": "Band Blue",
+        "canonical": "#1E5BD8",
+        "tonalRamp": [
+          "#091C43",
+          "#103174",
+          "#1746A6",
+          "#1E5BD7",
+          "#477BE5",
+          "#799FEC",
+          "#AEC5F4",
+          "#E9EFFC"
+        ]
+      },
+      "band-red": {
+        "role": "error",
+        "displayName": "Band Red",
+        "canonical": "#C8372A",
+        "tonalRamp": [
+          "#3F110D",
+          "#6E1E17",
+          "#9C2B21",
+          "#CA382A",
+          "#DB5D52",
+          "#E48981",
+          "#EFB8B3",
+          "#FBEBEA"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Glass White",
+        "canonical": "#F4F6F8",
+        "tonalRamp": [
+          "#1E262F",
+          "#344251",
+          "#495E73",
+          "#5F7A96",
+          "#7F96AE",
+          "#A2B2C3",
+          "#C7D1DB",
+          "#EFF2F5"
+        ]
+      },
+      "on-surface": {
+        "role": "neutral",
+        "displayName": "On Surface",
+        "canonical": "#0F1B2D",
+        "tonalRamp": [
+          "#132239",
+          "#213C63",
+          "#2F558E",
+          "#3D6EB8",
+          "#628CCB",
+          "#8CABD9",
+          "#BACDE8",
+          "#ECF1F9"
+        ]
+      },
+      "on-surface-variant": {
+        "role": "neutral",
+        "displayName": "Steel Grey Text",
+        "canonical": "#4B5A70",
+        "tonalRamp": [
+          "#1F252E",
+          "#35404F",
+          "#4C5B71",
+          "#627693",
+          "#8293AB",
+          "#A3B0C2",
+          "#C8CFDA",
+          "#F0F2F5"
+        ]
+      },
+      "surface-container-lowest": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#969696",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "surface-container-low": {
+        "role": "neutral",
+        "displayName": "Surface Container Low",
+        "canonical": "#EEF1F5",
+        "tonalRamp": [
+          "#1C2530",
+          "#314053",
+          "#465B77",
+          "#5B769A",
+          "#7B93B2",
+          "#9FB0C6",
+          "#C5CFDD",
+          "#EFF2F6"
+        ]
+      },
+      "surface-container-high": {
+        "role": "neutral",
+        "displayName": "Surface Container High",
+        "canonical": "#E1E6ED",
+        "tonalRamp": [
+          "#1D2530",
+          "#324053",
+          "#475A76",
+          "#5C7599",
+          "#7C92B1",
+          "#9FAFC6",
+          "#C6CFDD",
+          "#EFF2F5"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#8592A6",
+        "tonalRamp": [
+          "#20252C",
+          "#38404D",
+          "#505B6D",
+          "#67768E",
+          "#8693A7",
+          "#A7B0BE",
+          "#CAD0D8",
+          "#F0F2F4"
+        ]
+      },
+      "outline-variant": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#D3DAE4",
+        "tonalRamp": [
+          "#1D252F",
+          "#323F52",
+          "#485A75",
+          "#5D7598",
+          "#7D92AF",
+          "#A0AFC5",
+          "#C6CFDC",
+          "#EFF2F5"
+        ]
+      },
+      "sticker-face": {
+        "role": "neutral",
+        "displayName": "Sticker Face",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#969696",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "sticker-rule": {
+        "role": "neutral",
+        "displayName": "Sticker Rule",
+        "canonical": "#C7D3EA",
+        "tonalRamp": [
+          "#152138",
+          "#243960",
+          "#335189",
+          "#4369B2",
+          "#6788C6",
+          "#90A8D5",
+          "#BCCBE6",
+          "#ECF0F8"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Lifted Blue",
+        "canonical": "#7AA2FF",
+        "tonalRamp": [
+          "#00174C",
+          "#002885",
+          "#0039BD",
+          "#004AF5",
+          "#2E6DFF",
+          "#6694FF",
+          "#A3BFFF",
+          "#E5EDFF"
+        ],
+        "mode": "dark"
+      },
+      "on-primary-dark": {
+        "role": "primary",
+        "displayName": "On Primary Dark",
+        "canonical": "#08245F",
+        "tonalRamp": [
+          "#061B47",
+          "#0A2E7A",
+          "#0F42AE",
+          "#1356E2",
+          "#3E77EF",
+          "#729BF3",
+          "#AAC3F8",
+          "#E7EEFD"
+        ],
+        "mode": "dark"
+      },
+      "secondary-container-dark": {
+        "role": "secondary",
+        "displayName": "Secondary Container Dark",
+        "canonical": "#26334D",
+        "tonalRamp": [
+          "#192233",
+          "#2C3B59",
+          "#3E547E",
+          "#516DA4",
+          "#738BBA",
+          "#99AACC",
+          "#C2CCE1",
+          "#EEF1F7"
+        ],
+        "mode": "dark"
+      },
+      "tertiary-dark": {
+        "role": "tertiary",
+        "displayName": "Tertiary Dark",
+        "canonical": "#F2B544",
+        "tonalRamp": [
+          "#483005",
+          "#7C5409",
+          "#B0770C",
+          "#E59A10",
+          "#F1B23B",
+          "#F5C670",
+          "#F9DDA9",
+          "#FDF6E7"
+        ],
+        "mode": "dark"
+      },
+      "tertiary-container-dark": {
+        "role": "tertiary",
+        "displayName": "Tertiary Container Dark",
+        "canonical": "#4A3300",
+        "tonalRamp": [
+          "#4C3500",
+          "#855B00",
+          "#BD8200",
+          "#F5A900",
+          "#FFBE2E",
+          "#FFCF66",
+          "#FFE2A3",
+          "#FFF7E5"
+        ],
+        "mode": "dark"
+      },
+      "error-dark": {
+        "role": "error",
+        "displayName": "Error Dark",
+        "canonical": "#FF8A7E",
+        "tonalRamp": [
+          "#4C0700",
+          "#850C00",
+          "#BD1200",
+          "#F51700",
+          "#FF412E",
+          "#FF7466",
+          "#FFACA3",
+          "#FFE8E5"
+        ],
+        "mode": "dark"
+      },
+      "error-container-dark": {
+        "role": "error",
+        "displayName": "Error Container Dark",
+        "canonical": "#6B1A12",
+        "tonalRamp": [
+          "#41100B",
+          "#721C13",
+          "#A2271B",
+          "#D23323",
+          "#E1594C",
+          "#E9867C",
+          "#F2B6B0",
+          "#FBEBE9"
+        ],
+        "mode": "dark"
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Night Windscreen",
+        "canonical": "#0B1220",
+        "tonalRamp": [
+          "#142039",
+          "#223863",
+          "#304F8C",
+          "#3F66B6",
+          "#6385CA",
+          "#8DA6D8",
+          "#BBCAE8",
+          "#ECF0F8"
+        ],
+        "mode": "dark"
+      },
+      "on-surface-dark": {
+        "role": "neutral",
+        "displayName": "On Surface Dark",
+        "canonical": "#E8EDF5",
+        "tonalRamp": [
+          "#172335",
+          "#283C5C",
+          "#395684",
+          "#4A6FAB",
+          "#6D8DC0",
+          "#94ACD1",
+          "#BFCDE3",
+          "#EDF1F7"
+        ],
+        "mode": "dark"
+      },
+      "on-surface-variant-dark": {
+        "role": "neutral",
+        "displayName": "On Surface Variant Dark",
+        "canonical": "#A7B3C6",
+        "tonalRamp": [
+          "#1E242E",
+          "#343F50",
+          "#4A5A73",
+          "#607495",
+          "#8091AD",
+          "#A2AFC3",
+          "#C7CFDB",
+          "#F0F2F5"
+        ],
+        "mode": "dark"
+      },
+      "surface-container-lowest-dark": {
+        "role": "neutral",
+        "displayName": "Surface Container Lowest Dark",
+        "canonical": "#070C17",
+        "tonalRamp": [
+          "#121F3B",
+          "#1F3566",
+          "#2C4B91",
+          "#3962BC",
+          "#5F82CE",
+          "#8AA3DB",
+          "#B9C8EA",
+          "#EBF0F9"
+        ],
+        "mode": "dark"
+      },
+      "surface-container-low-dark": {
+        "role": "neutral",
+        "displayName": "Surface Container Low Dark",
+        "canonical": "#101828",
+        "tonalRamp": [
+          "#162137",
+          "#26395F",
+          "#365187",
+          "#4669AF",
+          "#6A88C3",
+          "#92A8D3",
+          "#BDCBE5",
+          "#EDF0F8"
+        ],
+        "mode": "dark"
+      },
+      "surface-container-high-dark": {
+        "role": "neutral",
+        "displayName": "Surface Container High Dark",
+        "canonical": "#1B2740",
+        "tonalRamp": [
+          "#172136",
+          "#27395D",
+          "#385185",
+          "#4969AC",
+          "#6C88C1",
+          "#93A8D2",
+          "#BECBE4",
+          "#EDF0F7"
+        ],
+        "mode": "dark"
+      },
+      "outline-variant-dark": {
+        "role": "neutral",
+        "displayName": "Outline Variant Dark",
+        "canonical": "#2A3650",
+        "tonalRamp": [
+          "#1A2232",
+          "#2E3B57",
+          "#41547C",
+          "#546CA1",
+          "#768AB7",
+          "#9BAACA",
+          "#C3CCDF",
+          "#EEF1F6"
+        ],
+        "mode": "dark"
+      },
+      "sticker-face-dark": {
+        "role": "neutral",
+        "displayName": "Night Sticker Face",
+        "canonical": "#16213A",
+        "tonalRamp": [
+          "#152037",
+          "#243760",
+          "#344E89",
+          "#4365B1",
+          "#6784C5",
+          "#90A5D5",
+          "#BCC9E6",
+          "#EDF0F8"
+        ],
+        "mode": "dark"
+      },
+      "sticker-rule-dark": {
+        "role": "neutral",
+        "displayName": "Sticker Rule Dark",
+        "canonical": "#2E3D5E",
+        "tonalRamp": [
+          "#192133",
+          "#2C3A59",
+          "#3E527F",
+          "#506BA4",
+          "#7389BA",
+          "#98A9CD",
+          "#C1CBE1",
+          "#EEF1F7"
+        ],
+        "mode": "dark"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Due date on the sticker only."
+      },
+      "headline-large": {
+        "displayName": "Headline Large",
+        "purpose": "Large app bar titles, sign-in brand header."
+      },
+      "headline-medium": {
+        "displayName": "Headline Medium",
+        "purpose": "Blank sticker title."
+      },
+      "headline-small": {
+        "displayName": "Headline Small",
+        "purpose": "Car names on cards, dialog titles."
+      },
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "Section headers."
+      },
+      "title-medium": {
+        "displayName": "Title Medium",
+        "purpose": "List titles, ruled-field values."
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "Input text, supporting copy."
+      },
+      "body-medium": {
+        "displayName": "Body Medium",
+        "purpose": "List subtitles, body copy."
+      },
+      "label-large": {
+        "displayName": "Label Large",
+        "purpose": "Buttons (15px on filled/outlined/FAB), chips."
+      },
+      "label-medium": {
+        "displayName": "Label Medium",
+        "purpose": "Badges, NavigationBar labels."
+      },
+      "print-label": {
+        "displayName": "Print Label",
+        "purpose": "Uppercase printed field and group names; 12px in the sticker band."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sticker-rest",
+        "value": "0 4px 14px rgba(15,27,45,0.10)",
+        "purpose": "The applied service sticker; the only content surface with a shadow. Dark mode uses black at the same alpha."
+      },
+      {
+        "name": "sticker-lifted",
+        "value": "0 14px 32px rgba(15,27,45,0.18)",
+        "purpose": "First frame of the apply motion, easing to sticker-rest."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sticker-apply",
+        "value": "420ms cubic-bezier(0.33, 1, 0.68, 1)",
+        "purpose": "Sticker settles from scale 1.03 + lifted shadow to rest on first paint (Curves.easeOutCubic)."
+      },
+      {
+        "name": "sticker-peel",
+        "value": "320ms cubic-bezier(0.32, 0, 0.67, 0)",
+        "purpose": "Mark done: sticker pivots at its top-right, rises 90dp, rotates ~0.22 rad in plane and tips back ~0.5 rad while fading (Curves.easeInCubic out); next sticker fades in with easeOutCubic."
+      },
+      {
+        "name": "reduce-motion",
+        "value": "150ms crossfade",
+        "purpose": "Replaces apply and peel when the OS disables animations."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sticker-actions-stack",
+        "value": "320px",
+        "purpose": "Below this width, or when 16sp scales above 18 (1.125x text), sticker actions stack."
+      }
+    ],
+    "tilt": {
+      "value": "-0.75deg",
+      "purpose": "Service sticker only; contract said -1deg, eased for legibility at 1.3x text."
+    },
+    "brandMark": {
+      "description": "Launcher icon is the service sticker (rotated white sticker, print-blue band, three ruled fields with label stubs, folded bottom-right corner) on #0F1B2D. Also 64dp sign-in header mark (16dp radius), native splash on #F4F6F8 / #0B1220, adaptive monochrome layer, notification icon ic_stat_mark.",
+      "provenance": "Every shipping raster under android/app/src/main/res, ios/Runner/Assets.xcassets and assets/brand (42 PNGs) is authored in code by the PIL script brand.py and carries a 'provenance' tEXt chunk. Regenerate from the script; do not hand-edit."
+    }
+  },
+  "components": [
+    {
+      "name": "Service Sticker",
+      "kind": "custom",
+      "refersTo": "service-sticker",
+      "description": "Signature: the next job as a tilted die-cut windscreen sticker with a printed band, display date, due badge, ruled fields and actions.",
+      "html": "<div class=\"ds-sticker\"><div class=\"ds-sticker-band\">NEXT SERVICE DUE</div><div class=\"ds-sticker-body\"><div class=\"ds-sticker-date\">15 Dec 2026</div><span class=\"ds-badge ds-badge-soon\">In 5 days</span><div class=\"ds-ruled\"><span>VEHICLE</span><b>Toyota Corolla</b></div><div class=\"ds-ruled\"><span>JOB</span><b>Oil change</b></div><div class=\"ds-ruled\"><span>DUE AT</span><b>85,000 km</b></div></div><div class=\"ds-sticker-actions\"><button class=\"ds-s-done\">&#10003; Mark done</button><button class=\"ds-s-snooze\">Snooze a week</button></div></div>",
+      "css": ".ds-sticker { font-family: Archivo, system-ui, sans-serif; position: relative; width: 340px; background: #FFFFFF; color: #0F1B2D; border: 1px solid #C7D3EA; border-radius: 10px; overflow: hidden; transform: rotate(-0.75deg); box-shadow: 0 4px 14px rgba(15,27,45,0.10); animation: ds-apply 420ms cubic-bezier(0.33,1,0.68,1); } .ds-sticker::after { content: \"\"; position: absolute; inset: 5px; border: 1px solid rgba(199,211,234,0.7); border-radius: 6px; pointer-events: none; } @keyframes ds-apply { from { transform: rotate(-0.75deg) scale(1.03); box-shadow: 0 14px 32px rgba(15,27,45,0.18); } } .ds-sticker-band { background: #1E5BD8; color: #FFFFFF; padding: 11px 18px 10px; font-size: 12px; font-weight: 650; font-stretch: 78%; letter-spacing: 1.4px; } .ds-sticker-body { padding: 18px 18px 4px; } .ds-sticker-date { font-size: 40px; font-weight: 800; font-stretch: 88%; line-height: 1.05; letter-spacing: -0.8px; margin-bottom: 10px; } .ds-badge { display: inline-block; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; margin-bottom: 14px; } .ds-badge-soon { background: #FCEBC7; color: #3D2700; } .ds-ruled { display: flex; align-items: baseline; padding: 9px 0; border-bottom: 1px solid #C7D3EA; } .ds-ruled span { width: 76px; font-size: 11px; font-weight: 650; font-stretch: 78%; letter-spacing: 1.4px; color: #4B5A70; } .ds-ruled b { font-size: 16px; font-weight: 600; } .ds-sticker-actions { display: flex; gap: 10px; padding: 14px 18px 18px; } .ds-s-done, .ds-s-snooze { font-family: Archivo, system-ui, sans-serif; height: 52px; padding: 0 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; } .ds-s-done { flex: 1; background: #1E5BD8; color: #FFFFFF; border: none; } .ds-s-snooze { background: transparent; color: #1E5BD8; border: 1px solid #8592A6; } .ds-s-done:focus-visible, .ds-s-snooze:focus-visible { outline: 2px solid #1E5BD8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled print-blue pill for the one main action on a surface.",
+      "html": "<button class=\"ds-btn-primary\">Book job</button>",
+      "css": ".ds-btn-primary { font-family: Archivo, system-ui, sans-serif; height: 52px; min-width: 64px; padding: 0 24px; border: none; border-radius: 9999px; background: #1E5BD8; color: #FFFFFF; font-size: 15px; font-weight: 600; letter-spacing: 0.2px; cursor: pointer; transition: background 150ms; } .ds-btn-primary:hover { background: #1A50BF; } .ds-btn-primary:focus-visible { outline: 2px solid #1E5BD8; outline-offset: 2px; } .ds-btn-primary:active { background: #174AAF; }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Secondary action beside a filled button (Snooze a week).",
+      "html": "<button class=\"ds-btn-outlined\">Snooze a week</button>",
+      "css": ".ds-btn-outlined { font-family: Archivo, system-ui, sans-serif; height: 52px; padding: 0 24px; border: 1px solid #8592A6; border-radius: 9999px; background: transparent; color: #1E5BD8; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 150ms; } .ds-btn-outlined:hover { background: rgba(30,91,216,0.08); } .ds-btn-outlined:focus-visible { outline: 2px solid #1E5BD8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Filled white field with hairline border, 12dp radius, 2dp print-blue focus.",
+      "html": "<label class=\"ds-field-wrap\"><span class=\"ds-print\">JOB</span><input class=\"ds-input\" placeholder=\"What needs doing?\"></label>",
+      "css": ".ds-field-wrap { display: flex; flex-direction: column; gap: 8px; width: 300px; } .ds-print { font-family: Archivo, system-ui, sans-serif; font-size: 11px; font-weight: 650; font-stretch: 78%; letter-spacing: 1.4px; color: #4B5A70; } .ds-input { font-family: Archivo, system-ui, sans-serif; height: 56px; padding: 0 16px; background: #FFFFFF; color: #0F1B2D; border: 1px solid #D3DAE4; border-radius: 12px; font-size: 16px; } .ds-input::placeholder { color: #4B5A70; } .ds-input:hover { border-color: #8592A6; } .ds-input:focus-visible { outline: none; border: 2px solid #1E5BD8; padding: 0 15px; }"
+    },
+    {
+      "name": "Due Badge",
+      "kind": "chip",
+      "refersTo": "due-badge-overdue",
+      "description": "Plain-language urgency pill: red overdue, amber within 7 days, grey later.",
+      "html": "<span class=\"ds-due ds-due-over\">3 days overdue</span> <span class=\"ds-due ds-due-soon\">In 5 days</span> <span class=\"ds-due ds-due-later\">In 26 days</span>",
+      "css": ".ds-due { font-family: Archivo, system-ui, sans-serif; display: inline-block; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; } .ds-due-over { background: #FBE1DD; color: #5C120A; } .ds-due-soon { background: #FCEBC7; color: #3D2700; } .ds-due-later { background: #E1E6ED; color: #4B5A70; }"
+    },
+    {
+      "name": "Job Row",
+      "kind": "card",
+      "refersTo": "date-block",
+      "description": "List row: tear-off date block, job, car and mileage, due badge.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-date\"><span>DEC</span><b>15</b></div><div class=\"ds-row-text\"><b>Oil change</b><span>Toyota Corolla &middot; 85,000 km</span></div></div>",
+      "css": ".ds-row { font-family: Archivo, system-ui, sans-serif; display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #F4F6F8; color: #0F1B2D; width: 340px; } .ds-row:hover { background: #EEF1F5; } .ds-date { width: 52px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; background: #FFFFFF; border: 1px solid #D3DAE4; border-radius: 10px; } .ds-date span { font-size: 11px; font-weight: 650; font-stretch: 78%; letter-spacing: 1.4px; color: #1E5BD8; } .ds-date b { font-size: 22px; font-weight: 750; font-stretch: 90%; line-height: 1.1; } .ds-row-text { display: flex; flex-direction: column; gap: 2px; } .ds-row-text b { font-size: 16px; font-weight: 600; } .ds-row-text span { font-size: 14px; color: #4B5A70; }"
+    },
+    {
+      "name": "Car Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat white card, 16dp radius, hairline border, print-labelled stats.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Toyota Corolla</div><div class=\"ds-stats\"><div><span>YEAR</span><b>2018</b></div><div><span>ODOMETER</span><b>82,400 km</b></div></div></div>",
+      "css": ".ds-card { font-family: Archivo, system-ui, sans-serif; width: 320px; padding: 16px 8px 18px 20px; background: #FFFFFF; color: #0F1B2D; border: 1px solid #D3DAE4; border-radius: 16px; } .ds-card:hover { background: #F7F9FB; } .ds-card-title { font-size: 24px; font-weight: 700; letter-spacing: -0.2px; margin-bottom: 12px; } .ds-stats { display: flex; gap: 24px; } .ds-stats span { display: block; font-size: 11px; font-weight: 650; font-stretch: 78%; letter-spacing: 1.4px; color: #4B5A70; margin-bottom: 2px; } .ds-stats b { font-size: 16px; font-weight: 600; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "navigation-bar",
+      "description": "M3 bottom NavigationBar, 72dp, navy-tinted selection pill.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-on\" href=\"#\"><i></i>Home</a><a class=\"ds-nav-item\" href=\"#\"><i></i>Cars</a><a class=\"ds-nav-item\" href=\"#\"><i></i>Schedule</a><a class=\"ds-nav-item\" href=\"#\"><i></i>History</a></nav>",
+      "css": ".ds-nav { font-family: Archivo, system-ui, sans-serif; display: flex; height: 72px; width: 360px; background: #EEF1F5; } .ds-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; color: #4B5A70; text-decoration: none; } .ds-nav-item i { width: 56px; height: 28px; border-radius: 9999px; } .ds-nav-item.ds-on { color: #0F1B2D; } .ds-nav-item.ds-on i { background: #DDE4EE; } .ds-nav-item:hover i { background: rgba(15,27,45,0.06); } .ds-nav-item:focus-visible { outline: 2px solid #1E5BD8; outline-offset: -2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Windscreen Sticker",
+    "overview": "**Creative North Star: \"The Windscreen Sticker\"**\n\nThe app is the \"next service due\" sticker a mechanic leaves on the windscreen. Home leads with one physical-feeling sticker that holds the single next job; everything else (Cars, Schedule, History) is plain, quiet Material 3 on a cool glass-white ground, so the one printed object carries all the character. The voice of the surface is a capable garage's job card: printed caps field labels, ruled fill-in lines, a reversed ink band, a tear-off date.\n\nDensity is calm and one-handed: 20dp gutters, generous 52dp buttons, list rows with a date block on the left and one urgency badge. Colour is almost entirely navy ink on glass-white with print blue as the only brand colour; red and amber appear only to say something is late or close. Dark mode is a night windscreen: deep navy ground, lifted blue, and a navy sticker face so nothing glares in a car at night, while the sticker's printed band inks stay physically the same.\n\nThe one shared design ships unchanged on Android and iOS (Material 3, no Cupertino adaptation). This system was recorded from the shipped build after the finish-review fixes (commit a9c91e9); the descriptive language comes from the direction contract, not from a separate user confirmation round.",
+    "keyCharacteristics": [
+      "One signature object: the tilted, die-cut service sticker on Home, applied once and peeled away when done.",
+      "Archivo variable everywhere; width axis does the work of a second family (wdth 78 for printed labels, 88-92 for display and headlines).",
+      "Flat outlined surfaces; the sticker is the only content surface that casts a shadow.",
+      "Print blue is the only brand colour; red means overdue, amber means due within 7 days, nothing else.",
+      "Light and dark both finished; printed band inks are constant across modes."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink Rule",
+        "body": "Print blue is the only brand colour. Red and amber are status inks, not accents: if it is not overdue or due within 7 days, it is not red or amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Constant Print Rule",
+        "body": "Band inks (`band-blue`, `band-red`) with white caps are the sticker's physical print and do not change with the theme; only the sticker face and rule colours switch for night.",
+        "section": "colors"
+      },
+      {
+        "name": "The Explicit Axes Rule",
+        "body": "Archivo's default instance is SemiBold, so every style sets `wght` and `wdth` explicitly through the `archivo()` helper. Never set a FontWeight alone.",
+        "section": "typography"
+      },
+      {
+        "name": "The Printed Label Rule",
+        "body": "Caps print labels only name a value or a group of fields (VEHICLE, JOB, DUE AT, ODOMETER, CAR, ACCOUNT, the month on a date block). Never as a standalone line above a headline or as decoration.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper On Glass Rule",
+        "body": "Only the sticker lifts off the windscreen. Cards, tiles and fields stay flat with a hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** lead Home with one sticker holding the single next job; everything else goes below it or a tab away.",
+      "**Do** set both `wght` and `wdth` on every Archivo style through `archivo()`.",
+      "**Do** keep the 20dp gutter, 52dp buttons and a 76dp print-label column on ruled fields.",
+      "**Do** use red only for overdue and amber only for due within 7 days, in both modes.",
+      "**Do** keep band inks and white band text identical in light and dark; switch only the sticker face and rule.",
+      "**Do** offer Undo on Mark done and Snooze; confirm only irreversible deletes.",
+      "**Do** stack sticker actions above 1.125x text or below 320dp width rather than truncating labels.",
+      "**Do** give every motion a reduce-motion crossfade."
+    ],
+    "donts": [
+      "**Don't** add a second brand colour or use red and amber decoratively.",
+      "**Don't** tilt, shadow or band anything other than the service sticker; cards stay flat with a hairline.",
+      "**Don't** use a print label as an eyebrow above a headline or as decoration; it names a field or group.",
+      "**Don't** put a white sticker face on the dark ground.",
+      "**Don't** mix floating labels and print labels inside one form.",
+      "**Don't** use racing or sporty cues, greeting headers, stat rows or same-size card grids on Home."
+    ]
+  }
+}

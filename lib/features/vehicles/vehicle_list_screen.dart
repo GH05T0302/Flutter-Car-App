@@ -1,279 +1,169 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/format.dart';
+import 'package:ggt_assignment/core/theme.dart';
+import 'package:ggt_assignment/core/widgets/parts.dart';
+import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
+import 'package:ggt_assignment/features/maintenance/task_tile.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
-import 'package:ggt_assignment/features/auth/auth_provider.dart';
-
 class VehicleListScreen extends StatelessWidget {
-  final bool showBackButton;
-
-  const VehicleListScreen({Key? key, this.showBackButton = false}) : super(key: key);
+  const VehicleListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
-    final user = authProvider.user; // Get the user from AuthProvider
-
-    if (user == null) {
-      return Scaffold(
-        body: Center(child: Text('User not logged in')),
-      );
-    }
-
+    context.watch<SettingsProvider>(); // redraw when units or date format change
+    final vehicles = context.watch<VehicleProvider>().vehicles;
     return Scaffold(
-        appBar: AppBar(
-          title: Text('Vehicle List'),
-          automaticallyImplyLeading: showBackButton,
-          leading: showBackButton 
-              ? IconButton(
-                  icon: Icon(Icons.arrow_back),
-                  onPressed: () => Navigator.pop(context),
-                )
-              : null,
-          actions: [
-            IconButton(
-              icon: Icon(Icons.add),
-              onPressed: () {
-                _showAddVehicleDialog(context);
-              },
+      floatingActionButton: vehicles.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => openCarForm(context),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add car'),
             ),
-          ],
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Consumer<VehicleProvider>(
-            builder: (context, vehicleProvider, child) {
-              return vehicleProvider.vehicles.isEmpty
-                        ? Center(child: Text('No vehicles added'))
-                        : ListView.builder(
-                            itemCount: vehicleProvider.vehicles.length,
-                            itemBuilder: (context, index) {
-                              final vehicle = vehicleProvider.vehicles[index];
-                              return Card(
-                                child: ListTile(
-                                  title:
-                                      Text('${vehicle.make} ${vehicle.model}'),
-                                  subtitle: Text(
-                                      'Year: ${vehicle.year}, Mileage: ${vehicle.mileage}'),
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: Icon(Icons.edit),
-                                        onPressed: () {
-                                          _showEditVehicleDialog(
-                                              context, vehicle);
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: Icon(Icons.delete),
-                                        onPressed: () {
-                                          vehicleProvider
-                                              .removeVehicle(vehicle);
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-            },
+      body: CustomScrollView(
+        slivers: [
+          const SliverAppBar.large(title: Text('Cars')),
+          if (vehicles.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: EmptyState(
+                  title: 'No cars yet',
+                  body: 'Add a car to start booking its services.',
+                  actionLabel: 'Add a car',
+                  onAction: () => openCarForm(context),
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+              sliver: SliverList.separated(
+                itemCount: vehicles.length,
+                itemBuilder: (_, i) => _VehicleCard(vehicles[i]),
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _CarAct { edit, delete }
+
+class _VehicleCard extends StatelessWidget {
+  final Vehicle vehicle;
+  const _VehicleCard(this.vehicle);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final jobs =
+        context.watch<MaintenanceProvider>().tasks.where((x) => x.vehicleId == vehicle.id).toList();
+    final next = jobs.isEmpty ? null : jobs.first;
+    final specs = [vehicle.trim, vehicle.fuel, vehicle.gearbox, vehicle.plate]
+        .where((x) => (x ?? '').isNotEmpty)
+        .join(' · ');
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openCarForm(context, vehicle: vehicle),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 8, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if ((vehicle.nickname ?? '').isNotEmpty)
+                          Text(vehicle.nickname!.toUpperCase(), style: printLabel(context, color: c.primary)),
+                        Text(vehicle.displayName, style: t.headlineSmall),
+                        if (specs.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(specs, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+                          ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<_CarAct>(
+                    tooltip: 'Car actions',
+                    onSelected: (a) => a == _CarAct.edit
+                        ? openCarForm(context, vehicle: vehicle)
+                        : _delete(context),
+                    itemBuilder: (ctx) => [
+                      menuItem(ctx, _CarAct.edit, Icons.edit_outlined, 'Edit car'),
+                      const PopupMenuDivider(),
+                      menuItem(ctx, _CarAct.delete, Icons.delete_outline, 'Delete car', destructive: true),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 24,
+                runSpacing: 8,
+                children: [
+                  _Stat(label: 'YEAR', value: '${vehicle.year}'),
+                  _Stat(label: 'ODOMETER', value: distance(vehicle.mileage)),
+                  _Stat(label: 'BOOKED JOBS', value: '${jobs.length}'),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (next == null)
+                Text('No jobs booked', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant))
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('Next: ${next.task}',
+                          style: t.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                    const SizedBox(width: 8),
+                    DueBadge(next.dueDate),
+                    const SizedBox(width: 12),
+                  ],
+                ),
+            ],
           ),
         ),
+      ),
     );
   }
 
-  void _showAddVehicleDialog(BuildContext context) {
-  final _formKey = GlobalKey<FormState>();
-  String? _make, _model, _year, _mileage;
-
-  showDialog(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: Text('Add Vehicle'),
-        content: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Make'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter make';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _make = value,
-              ),
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Model'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter model';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _model = value,
-              ),
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Year'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter year';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _year = value,
-              ),
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Mileage'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter mileage';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _mileage = value,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _formKey.currentState!.save();
-                print('Make: $_make, Model: $_model, Year: $_year, Mileage: $_mileage'); // Debug statement
-                Provider.of<VehicleProvider>(context, listen: false)
-                    .addVehicle(
-                  Vehicle(
-                    make: _make!,
-                    model: _model!,
-                    year: int.parse(_year!),
-                    mileage: int.parse(_mileage!),
-                  ),
-                );
-                Navigator.of(context).pop();
-              }
-            },
-            child: Text('Add'),
-          ),
-        ],
-      );
-    },
-  );
+  Future<void> _delete(BuildContext context) async {
+    final p = context.read<VehicleProvider>();
+    final ok = await confirmDestructive(context,
+        title: 'Delete ${vehicle.displayName}?',
+        body: 'Its booked jobs and its whole service history will be deleted too. This can\'t be undone.',
+        action: 'Delete car');
+    if (ok) await runAction(() => p.removeVehicle(vehicle), done: '${vehicle.displayName} deleted');
+  }
 }
 
-  
-  void _showEditVehicleDialog(BuildContext context, Vehicle vehicle) {
-  final _formKey = GlobalKey<FormState>();
-  String? _make = vehicle.make;
-  String? _model = vehicle.model;
-  String? _year = vehicle.year.toString();
-  String? _mileage = vehicle.mileage.toString();
+class _Stat extends StatelessWidget {
+  final String label, value;
+  const _Stat({required this.label, required this.value});
 
-  showDialog(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: Text('Edit Vehicle'),
-        content: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                initialValue: _make,
-                decoration: InputDecoration(labelText: 'Make'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter make';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _make = value,
-              ),
-              TextFormField(
-                initialValue: _model,
-                decoration: InputDecoration(labelText: 'Model'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter model';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _model = value,
-              ),
-              TextFormField(
-                initialValue: _year,
-                decoration: InputDecoration(labelText: 'Year'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter year';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _year = value,
-              ),
-              TextFormField(
-                initialValue: _mileage,
-                decoration: InputDecoration(labelText: 'Mileage'),
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return 'Please enter mileage';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _mileage = value,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _formKey.currentState!.save();
-                print('Form saved with: make=$_make, model=$_model, year=$_year, mileage=$_mileage');
-                
-                final updatedVehicle = Vehicle(
-                  id: vehicle.id,
-                  make: _make!,
-                  model: _model!,
-                  year: int.parse(_year!),
-                  mileage: int.parse(_mileage!),
-                );
-
-                // Call the updateVehicle function with old and new vehicle details
-                Provider.of<VehicleProvider>(context, listen: false)
-                    .updateVehicle(updatedVehicle);
-                Navigator.of(context).pop();
-              }
-            },
-            child: Text('Save'),
-          ),
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: printLabel(context)),
+          const SizedBox(height: 2),
+          Text(value, style: Theme.of(context).textTheme.titleMedium),
         ],
       );
-    },
-  );
-}
-
-
-
 }

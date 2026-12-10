@@ -6,5 +6,7 @@ class ServiceRepository {
       .from('service_logs')
       .stream(primaryKey: ['id'])
       .order('completed_date', ascending: false)
-      .map((rows) => rows.map((r) => ServiceLog.fromMap(r, r['id'])).toList());
+      // .order only sorts the first load; realtime inserts arrive unsorted.
+      .map((rows) => rows.map((r) => ServiceLog.fromMap(r, r['id'])).toList()
+        ..sort((a, b) => b.completedDate.compareTo(a.completedDate)));
 }

@@ -1,9 +1,8 @@
-import 'package:ggt_assignment/core/supabase.dart';
 import 'package:flutter/material.dart';
-import 'package:ggt_assignment/features/auth/auth_service.dart';
-import 'package:ggt_assignment/core/widgets/container_widget.dart';
+import 'package:ggt_assignment/core/supabase.dart';
 import 'package:ggt_assignment/core/toast.dart';
-import 'package:ggt_assignment/core/widgets/custom_text_style.dart';
+import 'package:ggt_assignment/features/auth/auth_service.dart';
+import 'package:ggt_assignment/features/auth/auth_widgets.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -13,147 +12,89 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
-  final AuthService _auth = AuthService();
-
-  TextEditingController _usernameController = TextEditingController();
-  TextEditingController _emailController = TextEditingController();
-  TextEditingController _passwordController = TextEditingController();
-
-  bool isSigningUp = false;
+  final _auth = AuthService();
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
 
   @override
   void dispose() {
-    _usernameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
+  }
+
+  Future<void> _signUp() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final user = await _auth.signUpWithEmailAndPassword(_email.text.trim(), _password.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (user == null) return;
+    // With email confirmation off there is a session and the auth gate shows the
+    // dashboard; pop this screen so the gate is visible.
+    if (db.auth.currentSession != null) {
+      showToast(message: 'Welcome aboard');
+      Navigator.popUntil(context, (route) => route.isFirst);
+    } else {
+      showToast(message: 'Check your email to confirm your account.');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = getCustomTextStyle(context);
-    final buttonTextStyle = TextStyle(color: Theme.of(context).colorScheme.onPrimary);
-    final buttonBackgroundColor = Theme.of(context).colorScheme.primary;
-    final linkTextStyle = TextStyle(color: Theme.of(context).colorScheme.primary);
-    final titleTextStyle = Theme.of(context).textTheme.headlineSmall?.copyWith(color: Theme.of(context).colorScheme.onSurface);
-
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text("SignUp"),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                "Sign Up",
-                style: titleTextStyle,
-              ),
-              const SizedBox(
-                height: 30,
-              ),
-              FormContainerWidget(
-                controller: _usernameController,
-                hintText: "Username",
-                isPasswordField: false,
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              FormContainerWidget(
-                controller: _emailController,
-                hintText: "Email",
-                isPasswordField: false,
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              FormContainerWidget(
-                controller: _passwordController,
-                hintText: "Password",
-                isPasswordField: true,
-              ),
-              const SizedBox(
-                height: 30,
-              ),
-              GestureDetector(
-                onTap: () {
-                  _signUp();
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 45,
-                  decoration: BoxDecoration(
-                    color: buttonBackgroundColor,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Center(
-                    child: isSigningUp
-                        ? const CircularProgressIndicator(
-                            color: Colors.white,
-                          )
-                        : Text(
-                            "Sign Up",
-                            style: buttonTextStyle,
-                          ),
+      appBar: AppBar(),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: AutofillGroup(
+                child: Form(
+                  key: _form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const BrandHeader(line: 'Create an account to keep every car\'s services in one place.'),
+                      const SizedBox(height: 40),
+                      TextFormField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        decoration: const InputDecoration(labelText: 'Email'),
+                        validator: emailCheck,
+                      ),
+                      const SizedBox(height: 12),
+                      PasswordField(
+                        controller: _password,
+                        isNew: true,
+                        onSubmitted: (_) => _signUp(),
+                        validator: (v) =>
+                            (v ?? '').length < 6 ? 'Use at least 6 characters' : null,
+                      ),
+                      const SizedBox(height: 24),
+                      BusyButton(label: 'Create account', busy: _busy, onPressed: _signUp),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('Already have an account?', style: Theme.of(context).textTheme.bodyMedium),
+                          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Sign in')),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(
-                height: 20,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text("Already have an account?", style: textStyle),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      "Login",
-                      style: linkTextStyle.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              )
-            ],
+            ),
           ),
         ),
       ),
     );
-  }
-
-  void _signUp() async {
-    setState(() {
-      isSigningUp = true;
-    });
-
-    String username = _usernameController.text;
-    String email = _emailController.text;
-    String password = _passwordController.text;
-
-    final user = await _auth.signUpWithEmailAndPassword(email, password);
-    if (!mounted) return;
-
-    setState(() {
-      isSigningUp = false;
-    });
-    if (user != null) {
-      // With email confirmation off there is a session and the auth gate shows
-      // the dashboard; pop this screen so the gate is visible.
-      if (db.auth.currentSession != null) {
-        showToast(message: "User is successfully created");
-        Navigator.popUntil(context, (route) => route.isFirst);
-      } else {
-        showToast(message: "Check your email to confirm your account.");
-      }
-    }
   }
 }

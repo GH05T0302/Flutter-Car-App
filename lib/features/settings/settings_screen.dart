@@ -1,63 +1,246 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:ggt_assignment/core/format.dart';
+import 'package:ggt_assignment/core/theme.dart';
+import 'package:ggt_assignment/features/auth/auth_provider.dart';
 import 'package:ggt_assignment/features/auth/auth_service.dart';
 import 'package:ggt_assignment/features/auth/change_password_screen.dart';
-import 'package:ggt_assignment/features/settings/theme_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:ggt_assignment/features/settings/account_tools.dart';
+import 'package:ggt_assignment/features/settings/profile_screen.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
 
 class SettingsScreen extends StatelessWidget {
-  final AuthService _authService = AuthService();
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
+    final s = context.watch<SettingsProvider>();
+    final email = context.watch<AuthProvider>().email ?? '';
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final hour = TimeOfDay(hour: s.reminderHour, minute: 0).format(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Settings'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            ListTile(
-              title: Text('Dark Mode'),
-              trailing: Switch(
-                value: themeProvider.isDarkMode,
-                onChanged: (value) {
-                  final provider = Provider.of<ThemeProvider>(context, listen: false);
-                  provider.toggleTheme(value);
-                },
-              ),
-            ),
-            ListTile(
-              title: Text('Change Password'),
-              trailing: Icon(Icons.lock),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => ChangePasswordScreen(),
+      body: CustomScrollView(
+        slivers: [
+          const SliverAppBar.large(title: Text('Settings')),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+            sliver: SliverList.list(children: [
+              // Who is signed in, and the way into their profile.
+              _Group(children: [
+                ListTile(
+                  contentPadding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                  leading: CircleAvatar(
+                    radius: 22,
+                    backgroundColor: c.primaryContainer,
+                    foregroundColor: c.onPrimaryContainer,
+                    child: Text(email.isEmpty ? '?' : email[0].toUpperCase(),
+                        style: t.titleMedium?.copyWith(color: c.onPrimaryContainer)),
                   ),
-                );
-              },
-            ),
-            ListTile(
-              title: Text('Logout'),
-              trailing: Icon(Icons.logout),
-              onTap: () async {
-                await _logout(context);
-              },
-            ),
-          ],
-        ),
+                  title: Text(email, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: const Text('Your profile'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
+                ),
+              ]),
+
+              _label(context, 'REMINDERS'),
+              _Group(children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.notifications_outlined),
+                  title: const Text('Service reminders'),
+                  subtitle: const Text('A notification before each job is due'),
+                  value: s.remindersOn,
+                  onChanged: s.setRemindersOn,
+                ),
+                _Row(
+                  icon: Icons.event_outlined,
+                  title: 'Remind me',
+                  enabled: s.remindersOn,
+                  child: SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: 1, label: Text('1 day')),
+                      ButtonSegment(value: 7, label: Text('1 week')),
+                      ButtonSegment(value: 14, label: Text('2 weeks')),
+                    ],
+                    selected: {s.leadDays},
+                    onSelectionChanged: s.remindersOn ? (v) => s.setLeadDays(v.first) : null,
+                  ),
+                ),
+                ListTile(
+                  enabled: s.remindersOn,
+                  leading: const Icon(Icons.schedule_outlined),
+                  title: const Text('At'),
+                  subtitle: const Text('On the day you chose, or on the due day if that has passed'),
+                  trailing: Text(hour, style: t.titleMedium?.copyWith(color: c.primary)),
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay(hour: s.reminderHour, minute: 0),
+                      helpText: 'Remind me at',
+                      initialEntryMode: TimePickerEntryMode.dialOnly,
+                    );
+                    if (picked != null) s.setReminderHour(picked.hour);
+                  },
+                ),
+              ]),
+
+              _label(context, 'DISPLAY'),
+              _Group(children: [
+                _Row(
+                  icon: Icons.contrast_rounded,
+                  title: 'Theme',
+                  child: SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
+                      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                    ],
+                    selected: {s.themeMode},
+                    onSelectionChanged: (v) => s.setThemeMode(v.first),
+                  ),
+                ),
+                _Row(
+                  icon: Icons.speed_rounded,
+                  title: 'Distance',
+                  child: SegmentedButton<Units>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: Units.km, label: Text('Kilometres')),
+                      ButtonSegment(value: Units.miles, label: Text('Miles')),
+                    ],
+                    selected: {s.units},
+                    onSelectionChanged: (v) => s.setUnits(v.first),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.calendar_today_outlined),
+                  title: const Text('Date format'),
+                  trailing: DropdownButton<String>(
+                    value: s.datePattern,
+                    underline: const SizedBox.shrink(),
+                    borderRadius: BorderRadius.circular(12),
+                    items: [
+                      for (final p in SettingsProvider.datePatterns)
+                        DropdownMenuItem(value: p, child: Text(DateFormat(p).format(DateTime.now()))),
+                    ],
+                    onChanged: (p) => p == null ? null : s.setDatePattern(p),
+                  ),
+                ),
+              ]),
+
+              _label(context, 'ACCOUNT'),
+              _Group(children: [
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: const Text('Change password'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.file_download_outlined),
+                  title: const Text('Export my data'),
+                  subtitle: const Text('Copies your cars, jobs and history as JSON'),
+                  onTap: () => exportMyData(context),
+                ),
+                ListTile(
+                  leading: Icon(Icons.logout_rounded, color: c.error),
+                  title: Text('Sign out', style: TextStyle(color: c.error)),
+                  onTap: () async {
+                    await AuthService().signOut();
+                    // The auth gate shows the sign-in screen once the session is gone.
+                    if (context.mounted) Navigator.popUntil(context, (route) => route.isFirst);
+                  },
+                ),
+              ]),
+              const SizedBox(height: 12),
+              _Group(children: [
+                ListTile(
+                  leading: Icon(Icons.delete_forever_outlined, color: c.error),
+                  title: Text('Delete account', style: TextStyle(color: c.error)),
+                  subtitle: const Text('Removes your account and everything in it'),
+                  onTap: () => deleteMyAccount(context),
+                ),
+              ]),
+
+              const SizedBox(height: 28),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('Version $appVersion', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                  Text('  ·  ', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+                  TextButton(onPressed: openSupport, child: const Text('Get help')),
+                ],
+              ),
+            ]),
+          ),
+        ],
       ),
     );
   }
 
-  Future<void> _logout(BuildContext context) async {
-    // Sign out
-    await _authService.signOut();
+  Widget _label(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 28, 4, 10),
+        child: Text(text, style: printLabel(context)),
+      );
+}
 
-    // The auth gate shows the login page once the session is gone.
-    if (context.mounted) Navigator.popUntil(context, (route) => route.isFirst);
+/// A card of settings rows separated by hairlines.
+class _Group extends StatelessWidget {
+  final List<Widget> children;
+  const _Group({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      color: c.surfaceContainerLowest,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) Divider(height: 1, indent: 56, color: c.outlineVariant.withValues(alpha: 0.6)),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// An icon and title over a full-width control (segmented buttons need the room).
+class _Row extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Widget child;
+  final bool enabled;
+  const _Row({required this.icon, required this.title, required this.child, this.enabled = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final muted = enabled ? null : c.onSurface.withValues(alpha: 0.38);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Icon(icon, color: muted ?? c.onSurfaceVariant),
+            const SizedBox(width: 16),
+            Text(title, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: muted)),
+          ]),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
   }
 }

@@ -56,3 +56,5 @@ android/.gradle/
 **/generated_plugins.cmake
 ios/Flutter/ephemeral/
 macos/Flutter/ephemeral/
+.impeccable/questions/
+.impeccable/review/

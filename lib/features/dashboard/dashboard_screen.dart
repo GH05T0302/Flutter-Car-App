@@ -1,311 +1,173 @@
 import 'package:flutter/material.dart';
-import 'package:ggt_assignment/features/settings/settings_screen.dart';
-import 'package:ggt_assignment/core/widgets/custom_text_style.dart';
 import 'package:provider/provider.dart';
-import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
-import 'package:ggt_assignment/features/vehicles/vehicle_list_screen.dart';
-import 'package:ggt_assignment/features/service_history/service_log_screen.dart';
-import 'package:ggt_assignment/features/reminders/reminder_screen.dart';
-import 'package:ggt_assignment/features/settings/profile_screen.dart';
-import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/widgets/parts.dart';
+import 'package:ggt_assignment/core/widgets/service_sticker.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
-import 'package:intl/intl.dart';
+import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
+import 'package:ggt_assignment/features/maintenance/task_tile.dart';
+import 'package:ggt_assignment/features/service_history/service_log_screen.dart';
+import 'package:ggt_assignment/features/settings/settings_screen.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_form_screen.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_list_screen.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
+/// Signed-in shell: Home, Cars, Schedule, History.
 class Dashboard extends StatefulWidget {
+  final int initialIndex;
+  const Dashboard({super.key, this.initialIndex = 0});
+
   @override
-  _DashboardState createState() => _DashboardState();
+  State<Dashboard> createState() => _DashboardState();
 }
 
 class _DashboardState extends State<Dashboard> {
-  int _selectedIndex = 0;
+  late int _index = widget.initialIndex;
 
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
+  void _go(int i) => setState(() => _index = i);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
-        index: _selectedIndex,
+        index: _index,
         children: [
-          DashboardContent(),
-          VehicleListScreen(showBackButton: false), // Handle back button dynamically
-          ReminderScreen(showBackButton: false),
+          HomeTab(onSeeSchedule: () => _go(2)),
+          const VehicleListScreen(),
+          const TaskListScreen(),
+          const ServiceLogScreen(),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.directions_car),
-            label: 'My Cars',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.notifications),
-            label: 'Alerts',
-          ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _go,
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
+          NavigationDestination(
+              icon: Icon(Icons.directions_car_outlined),
+              selectedIcon: Icon(Icons.directions_car_rounded),
+              label: 'Cars'),
+          NavigationDestination(
+              icon: Icon(Icons.event_note_outlined),
+              selectedIcon: Icon(Icons.event_note_rounded),
+              label: 'Schedule'),
+          NavigationDestination(
+              icon: Icon(Icons.history_rounded), selectedIcon: Icon(Icons.history_rounded), label: 'History'),
         ],
-        currentIndex: _selectedIndex,
-        selectedItemColor: Colors.blue,
-        onTap: _onItemTapped,
       ),
     );
   }
 }
 
-class DashboardContent extends StatelessWidget {
+class HomeTab extends StatelessWidget {
+  final VoidCallback onSeeSchedule;
+  const HomeTab({super.key, required this.onSeeSchedule});
+
   @override
   Widget build(BuildContext context) {
-    final vehicleProvider = Provider.of<VehicleProvider>(context);
-    final maintenanceProvider = Provider.of<MaintenanceProvider>(context);
+    context.watch<SettingsProvider>(); // redraw when units or date format change
+    final tasks = context.watch<MaintenanceProvider>().tasks;
+    final hasCars = context.watch<VehicleProvider>().vehicles.isNotEmpty;
+    final next = tasks.isEmpty ? null : tasks.first;
+    final rest = tasks.skip(1).take(4).toList();
+    final reduce = MediaQuery.of(context).disableAnimations;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Dashboard'),
-        automaticallyImplyLeading: false,
-        actions: [
-          PopupMenuButton<int>(
-            icon: Icon(Icons.account_circle),
-            onSelected: (item) => onSelected(context, item),
-            itemBuilder: (context) => [
-              PopupMenuItem<int>(value: 0, child: Text('Profile')),
-              PopupMenuItem<int>(value: 1, child: Text('Settings')),
+      floatingActionButton: hasCars && next != null
+          ? FloatingActionButton.extended(
+              onPressed: () => openTaskEditor(context),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('New job'),
+            )
+          : null,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.large(
+            title: const Text('I Am A Mechanic'),
+            actions: [
+              IconButton(
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+              ),
+              const SizedBox(width: 4),
             ],
           ),
-        ],
-      ),
-      body: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(height: 20),
-              VehicleSummary(vehicleProvider: vehicleProvider),
-              SizedBox(height: 20),
-              UpcomingMaintenanceTasks(maintenanceProvider: maintenanceProvider),
-              SizedBox(height: 20),
-              QuickAccessFeatures(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void onSelected(BuildContext context, int item) {
-    switch (item) {
-      case 0:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => ProfileScreen(),
-          ),
-        );
-        break;
-      case 1:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => SettingsScreen(),
-          ),
-        );
-        break;
-    }
-  }
-}
-
-class VehicleSummary extends StatelessWidget {
-  final VehicleProvider vehicleProvider;
-
-  VehicleSummary({required this.vehicleProvider});
-
-  @override
-  Widget build(BuildContext context) {
-    final textStyle = getCustomTextStyle(context);
-
-    // Check if there are any vehicles
-    if (vehicleProvider.vehicles.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Text(
-            'No vehicles found. Please add your vehicles.',
-            style: textStyle,
-          ),
-        ),
-      );
-    }
-
-    // Display the details of the first vehicle (or change this logic as needed)
-    final vehicle = vehicleProvider.vehicles.first;
-
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Main Vehicle Summary',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+          if (!hasCars)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: ServiceSticker(
+                  task: null,
+                  emptyTitle: 'Add your first car',
+                  emptyBody: "Tell me what you drive and I'll keep its service sticker for you.",
+                  emptyAction: 'Add a car',
+                  onBook: () => openCarForm(context),
+                ),
+              ),
+            )
+          else ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: AnimatedSwitcher(
+                  duration: Duration(milliseconds: reduce ? 150 : 320),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  // Marking a job done peels the sticker up and away; the next one settles in.
+                  transitionBuilder: (child, anim) {
+                    final leaving = child.key != ValueKey(next?.id);
+                    if (reduce || !leaving) return FadeTransition(opacity: anim, child: child);
+                    // Peel: lifts from the top-right corner, curling up and away.
+                    return AnimatedBuilder(
+                      animation: anim,
+                      child: child,
+                      builder: (context, child) {
+                        final p = 1 - anim.value;
+                        return Opacity(
+                          opacity: (1 - p * 1.4).clamp(0.0, 1.0),
+                          child: Transform(
+                            alignment: Alignment.topRight,
+                            transform: Matrix4.identity()
+                              ..translateByDouble(0, -90 * p, 0, 1)
+                              ..rotateZ(0.22 * p)
+                              ..rotateX(-0.5 * p),
+                            child: child,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  child: ServiceSticker(
+                    key: ValueKey(next?.id),
+                    task: next,
+                    onOpen: next == null ? null : () => openTaskEditor(context, task: next),
+                    onDone: next == null ? null : () => markDone(context, next),
+                    onSnooze: next == null ? null : () => snoozeWeek(context, next),
+                    onBook: () => openTaskEditor(context),
+                  ),
+                ),
+              ),
             ),
-            SizedBox(height: 10),
-            Text('Make: ${vehicle.make}', style: textStyle),
-            Text('Model: ${vehicle.model}', style: textStyle),
-            Text('Year: ${vehicle.year}', style: textStyle),
-            Text('Mileage: ${vehicle.mileage} km', style: textStyle),
+            if (rest.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: SectionHeader(
+                  'Coming up',
+                  trailing: TextButton(onPressed: onSeeSchedule, child: const Text('See schedule')),
+                ),
+              ),
+              SliverList.separated(
+                itemCount: rest.length,
+                itemBuilder: (_, i) => TaskTile(rest[i]),
+                separatorBuilder: (_, __) => const Divider(indent: 88),
+              ),
+            ],
+            const SliverToBoxAdapter(child: SizedBox(height: 96)),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class UpcomingMaintenanceTasks extends StatelessWidget {
-  final MaintenanceProvider maintenanceProvider;
-
-  UpcomingMaintenanceTasks({required this.maintenanceProvider});
-
-  @override
-  Widget build(BuildContext context) {
-    final textStyle = getCustomTextStyle(context);
-
-    if (maintenanceProvider.tasks.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Text(
-            'No upcoming maintenance tasks found.',
-            style: textStyle,
-          ),
-        ),
-      );
-    }
-
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Upcoming Maintenance Tasks',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface),
-            ),
-            SizedBox(height: 10),
-            Column(
-              children: maintenanceProvider.tasks.map((task) {
-                return MaintenanceTaskItem(
-                  task: task.task,
-                  dueDate: DateFormat('yyyy-MM-dd').format(task.dueDate),
-                  mileage: task.mileage,
-                  textStyle: textStyle,
-                );
-              }).toList(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class MaintenanceTaskItem extends StatelessWidget {
-  final String task;
-  final String dueDate;
-  final int mileage;
-  final TextStyle textStyle;
-
-  MaintenanceTaskItem({
-    required this.task,
-    required this.dueDate,
-    required this.mileage,
-    required this.textStyle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(task, style: textStyle),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text('Due Date: $dueDate', style: textStyle),
-              Text('Mileage: $mileage km', style: textStyle),
-            ],
-          ),
         ],
       ),
     );
   }
 }
-
-class QuickAccessFeatures extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        QuickAccessButton(
-          icon: Icons.newspaper_rounded,
-          label: 'Maintenance schedule',
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => TaskListScreen(),
-              ),
-            );
-          },
-        ),
-        QuickAccessButton(
-          icon: Icons.build,
-          label: 'Service Log',
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => ServiceLogScreen(),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class QuickAccessButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  QuickAccessButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
-      child: ElevatedButton(
-        onPressed: onPressed,
-        child: Column(
-          children: [
-            Icon(icon),
-            Text(label),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-

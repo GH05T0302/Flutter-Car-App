@@ -8,6 +8,8 @@ class MaintenanceProvider with ChangeNotifier {
   StreamSubscription<List<MaintenanceTask>>? _sub;
   String? _boundUid;
   List<MaintenanceTask> _tasks = [];
+  // Jobs marked done whose save waits for the Undo window to close.
+  final Set<String> _held = {};
 
   MaintenanceProvider(this._repo);
 
@@ -24,11 +26,17 @@ class MaintenanceProvider with ChangeNotifier {
     }, onError: (e) => debugPrint('Task stream error: $e'));
   }
 
-  List<MaintenanceTask> get tasks => _tasks;
+  List<MaintenanceTask> get tasks => _tasks.where((t) => !_held.contains(t.id)).toList();
+
+  void hold(String id, bool held) {
+    held ? _held.add(id) : _held.remove(id);
+    notifyListeners();
+  }
 
   Future<void> addTask(MaintenanceTask t) => _repo.add(t);
   Future<void> updateTask(MaintenanceTask t) => _repo.update(t);
   Future<void> completeTask(MaintenanceTask t) => _repo.complete(t);
+  Future<void> snoozeTask(MaintenanceTask t, Duration by) => _repo.snooze(t, by);
   Future<void> removeTask(String id) => _repo.remove(id);
 
   @override
