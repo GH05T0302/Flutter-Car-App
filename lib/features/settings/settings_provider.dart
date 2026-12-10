@@ -34,6 +34,10 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> setThemeMode(ThemeMode v) => _set(() => _p.setString('theme', v.name));
   Future<void> setUnits(Units v) => _set(() => _p.setString('units', v.name));
+  /// The car the last log entry was for, so the next one starts there.
+  String? get lastLogCar => _p.getString('lastLogCar');
+  Future<void> setLastLogCar(String id) => _p.setString('lastLogCar', id);
+
   Future<void> setCurrency(String v) => _set(() => _p.setString('currency', v));
   Future<void> setVolume(Volume v) => _set(() => _p.setString('volume', v.name));
   Future<void> setDatePattern(String v) => _set(() => _p.setString('datePattern', v));

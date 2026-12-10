@@ -1,0 +1,322 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:ggt_assignment/core/format.dart';
+import 'package:ggt_assignment/core/theme.dart';
+import 'package:ggt_assignment/core/toast.dart';
+import 'package:ggt_assignment/core/widgets/parts.dart';
+import 'package:ggt_assignment/features/log/log_entry.dart';
+import 'package:ggt_assignment/features/log/log_provider.dart';
+import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
+
+void openLogEntry(BuildContext context, {LogEntry? entry, LogKind kind = LogKind.fuel, String? vehicleId}) {
+  Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => LogEntryScreen(entry: entry, kind: kind, vehicleId: vehicleId)));
+}
+
+/// Log a fill-up, a charge or a bill. Only car and total are required.
+class LogEntryScreen extends StatefulWidget {
+  final LogEntry? entry;
+  final LogKind kind;
+  final String? vehicleId;
+  const LogEntryScreen({super.key, this.entry, this.kind = LogKind.fuel, this.vehicleId});
+
+  @override
+  State<LogEntryScreen> createState() => _LogEntryScreenState();
+}
+
+String _num(double v) => v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+double? _parse(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
+
+class _LogEntryScreenState extends State<LogEntryScreen> {
+  final _form = GlobalKey<FormState>();
+  LogEntry? get _old => widget.entry;
+  bool get _editing => _old != null;
+
+  late LogKind _kind = _old?.kind ?? widget.kind;
+  late String? _vehicleId = _old?.vehicleId ?? widget.vehicleId;
+  late DateTime _date = _old?.date ?? DateTime.now();
+  late final _total = TextEditingController(text: _old?.amount.toStringAsFixed(2));
+  late final _qty = TextEditingController(
+      text: _old?.quantity == null
+          ? null
+          : _num(_old!.kind == LogKind.fuel ? volumeToDisplay(_old!.quantity!) : _old!.quantity!));
+  late final String _qtyShown = _qty.text;
+  final _odo = TextEditingController();
+  String _odoShown = '';
+  late bool _full = _old?.fullTank ?? true;
+  late String _category = _old?.category ?? billCategories.first;
+  late Repeat? _repeat = _old?.repeatEvery;
+  late DateTime? _until = _old?.repeatUntil;
+  late final _note = TextEditingController(text: _old?.note);
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final cars = context.read<VehicleProvider>().vehicles;
+    _vehicleId ??= context.read<SettingsProvider>().lastLogCar;
+    // Cars may still be loading; only drop a remembered car we know is gone.
+    if (cars.isNotEmpty && !cars.any((v) => v.id == _vehicleId)) _vehicleId = cars.length == 1 ? cars.first.id : null;
+    final km = _old?.odometer ?? cars.where((v) => v.id == _vehicleId).firstOrNull?.mileage;
+    if (km != null) _odo.text = _odoShown = '${toDisplay(km)}';
+    _total.addListener(_refresh);
+    _qty.addListener(_refresh);
+  }
+
+  void _refresh() => setState(() {});
+
+  @override
+  void dispose() {
+    for (final c in [_total, _qty, _odo, _note]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String get _qtyLabel => switch (_kind) {
+        LogKind.charge => 'kWh',
+        _ => Fmt.volume == Volume.litres ? 'Litres' : 'Gallons',
+      };
+
+  /// "£1.42 per litre" while typing.
+  String? get _unitPrice {
+    final total = _parse(_total.text), q = _parse(_qty.text);
+    if (total == null || q == null || q <= 0) return null;
+    final unit = _kind == LogKind.charge ? 'kWh' : (Fmt.volume == Volume.litres ? 'litre' : 'gallon');
+    return '${money(total / q)} per $unit';
+  }
+
+  Future<DateTime?> _pick(DateTime initial, String help) => showDatePicker(
+      context: context, initialDate: initial, firstDate: DateTime(2000), lastDate: DateTime(2101), helpText: help);
+
+  LogEntry _build() {
+    final cars = context.read<VehicleProvider>().vehicles;
+    int? odometer;
+    if (_odo.text.trim().isNotEmpty) {
+      // Convert only if edited, so km<->mi rounding never drifts the stored value.
+      final car = cars.firstWhere((v) => v.id == _vehicleId);
+      odometer = _odo.text == _odoShown ? (_old?.odometer ?? car.mileage) : fromDisplay(int.parse(_odo.text));
+    }
+    double? qty;
+    if (_kind != LogKind.bill && _qty.text.trim().isNotEmpty) {
+      qty = _qty.text == _qtyShown && _old?.kind == _kind
+          ? _old!.quantity
+          : (_kind == LogKind.fuel ? volumeFromDisplay(_parse(_qty.text)!) : _parse(_qty.text));
+    }
+    final bill = _kind == LogKind.bill;
+    return LogEntry(
+      id: _old?.id,
+      vehicleId: _vehicleId!,
+      kind: _kind,
+      date: _date,
+      amount: _parse(_total.text)!,
+      quantity: qty,
+      odometer: odometer,
+      fullTank: _kind == LogKind.fuel && _full,
+      category: bill ? _category : null,
+      note: _note.text,
+      receiptPath: _old?.receiptPath,
+      repeatEvery: bill ? _repeat : null,
+      repeatUntil: bill && _repeat != null ? _until : null,
+    );
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    final e = _build();
+    final log = context.read<LogProvider>();
+    final cars = context.read<VehicleProvider>();
+    final settings = context.read<SettingsProvider>();
+    setState(() => _saving = true);
+    try {
+      if (_editing) {
+        await log.update(e);
+      } else {
+        await log.add(e);
+      }
+    } catch (err) {
+      debugPrint('Log save failed: $err');
+      showToast(message: "Couldn't save, try again.");
+      if (mounted) setState(() => _saving = false);
+      return;
+    }
+    await settings.setLastLogCar(e.vehicleId);
+    // A higher reading moves the car on; a lower one (typo, old receipt) never moves it back.
+    final car = cars.vehicles.where((v) => v.id == e.vehicleId).firstOrNull;
+    if (car != null && e.odometer != null && e.odometer! > car.mileage) {
+      try {
+        await cars.updateVehicle(car.copyWith(mileage: e.odometer));
+      } catch (err) {
+        debugPrint('Odometer update failed: $err');
+      }
+    }
+    showToast(message: _editing ? 'Saved' : 'Logged ${money(e.amount)}');
+    if (mounted) Navigator.maybePop(context);
+  }
+
+  Future<void> _delete() async {
+    final ok = await confirmDestructive(context,
+        title: 'Delete this entry?', body: 'It will be removed from the Log and your totals.', action: 'Delete');
+    if (!ok || !mounted) return;
+    try {
+      await context.read<LogProvider>().remove(_old!.id!);
+      if (mounted) Navigator.maybePop(context);
+    } catch (err) {
+      debugPrint('Log delete failed: $err');
+      showToast(message: "Couldn't delete, try again.");
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = Theme.of(context).colorScheme;
+    final cars = context.watch<VehicleProvider>().vehicles;
+    // Cars can arrive after the form opens: prefill the reading once they do.
+    final car = cars.where((v) => v.id == _vehicleId).firstOrNull;
+    if (!_editing && _odoShown.isEmpty && _odo.text.isEmpty && car != null) {
+      _odo.text = _odoShown = '${toDisplay(car.mileage)}';
+    }
+    const gap = SizedBox(height: 16);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_editing ? 'Edit entry' : 'Log'),
+        actions: [
+          if (_editing) IconButton(tooltip: 'Delete entry', icon: const Icon(Icons.delete_outline), onPressed: _delete),
+        ],
+      ),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            SegmentedButton<LogKind>(
+              segments: const [
+                ButtonSegment(value: LogKind.fuel, label: Text('Fuel'), icon: Icon(Icons.local_gas_station_outlined)),
+                ButtonSegment(value: LogKind.charge, label: Text('Charge'), icon: Icon(Icons.bolt_outlined)),
+                ButtonSegment(value: LogKind.bill, label: Text('Bill'), icon: Icon(Icons.receipt_long_outlined)),
+              ],
+              selected: {_kind},
+              onSelectionChanged: (s) => setState(() => _kind = s.first),
+            ),
+            const SizedBox(height: 24),
+            DropdownButtonFormField<String>(
+              initialValue: _vehicleId,
+              decoration: const InputDecoration(labelText: 'Car'),
+              items: [for (final v in cars) DropdownMenuItem(value: v.id, child: Text(v.nickname ?? v.displayName))],
+              onChanged: (v) => setState(() {
+                _vehicleId = v;
+                final km = cars.firstWhere((c) => c.id == v).mileage;
+                if (!_editing) _odo.text = _odoShown = '${toDisplay(km)}';
+              }),
+              validator: (v) => v == null ? 'Choose which car this is for' : null,
+            ),
+            gap,
+            InkWell(
+              onTap: () async {
+                final d = await _pick(_date, 'Date');
+                if (d != null) setState(() => _date = DateTime(d.year, d.month, d.day, _date.hour, _date.minute));
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: InputDecorator(
+                decoration: const InputDecoration(labelText: 'Date', suffixIcon: Icon(Icons.calendar_today_outlined)),
+                child: Text(longDate(_date), style: t.bodyLarge),
+              ),
+            ),
+            gap,
+            TextFormField(
+              controller: _total,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              decoration: InputDecoration(labelText: 'Total', prefixText: Fmt.currency),
+              validator: (v) => (_parse(v ?? '') ?? -1) < 0 ? 'Enter what you paid' : null,
+            ),
+            if (_kind != LogKind.bill) ...[
+              gap,
+              TextFormField(
+                controller: _qty,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                decoration: InputDecoration(labelText: _qtyLabel, helperText: _unitPrice),
+                validator: (v) => (v ?? '').trim().isEmpty || (_parse(v!) ?? -1) >= 0 ? null : 'Enter a number',
+              ),
+            ],
+            gap,
+            TextFormField(
+              controller: _odo,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(labelText: 'Odometer', suffixText: unitLabel),
+            ),
+            if (_kind == LogKind.fuel)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Filled the tank'),
+                subtitle: const Text('Needed for accurate fuel economy'),
+                value: _full,
+                onChanged: (v) => setState(() => _full = v),
+              ),
+            if (_kind == LogKind.bill) ...[
+              gap,
+              DropdownButtonFormField<String>(
+                initialValue: billCategories.contains(_category) ? _category : 'Other',
+                decoration: const InputDecoration(labelText: 'Category'),
+                items: [for (final b in billCategories) DropdownMenuItem(value: b, child: Text(b))],
+                onChanged: (v) => setState(() => _category = v!),
+              ),
+              const SizedBox(height: 24),
+              Text('REPEATS', style: printLabel(context)),
+              const SizedBox(height: 8),
+              SegmentedButton<Repeat?>(
+                segments: const [
+                  ButtonSegment(value: null, label: Text('No')),
+                  ButtonSegment(value: Repeat.month, label: Text('Every month')),
+                  ButtonSegment(value: Repeat.year, label: Text('Every year')),
+                ],
+                selected: {_repeat},
+                onSelectionChanged: (s) => setState(() => _repeat = s.first),
+              ),
+              if (_repeat != null) ...[
+                gap,
+                InkWell(
+                  onTap: () async {
+                    final d = await _pick(_until ?? _date.add(const Duration(days: 365)), 'Until');
+                    if (d != null) setState(() => _until = d);
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: 'Until (optional)',
+                      suffixIcon: _until == null
+                          ? const Icon(Icons.calendar_today_outlined)
+                          : IconButton(
+                              tooltip: 'No end date',
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(() => _until = null)),
+                    ),
+                    child: Text(_until == null ? 'Keeps repeating' : longDate(_until!), style: t.bodyLarge),
+                  ),
+                ),
+              ],
+            ],
+            gap,
+            TextFormField(
+              controller: _note,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'Shell, M4'),
+            ),
+            const SizedBox(height: 32),
+            FilledButton(onPressed: _saving ? null : _save, child: const Text('Save')),
+            if (cars.isEmpty) ...[
+              const SizedBox(height: 12),
+              Text('Add a car first.', style: t.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

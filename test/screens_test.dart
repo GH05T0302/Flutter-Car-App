@@ -31,6 +31,7 @@ import 'package:ggt_assignment/features/vehicles/vehicle_repository.dart';
 import 'package:ggt_assignment/features/log/log_entry.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/log_repository.dart';
+import 'package:ggt_assignment/features/log/log_entry_screen.dart';
 
 // Sample data, test-only.
 final _now = DateTime.now();
@@ -85,9 +86,12 @@ final _logs = [
 
 class _Cars extends VehicleRepository {
   final List<Vehicle> v;
+  final updated = <Vehicle>[];
   _Cars(this.v);
   @override
   Stream<List<Vehicle>> watch() => Stream.value(v);
+  @override
+  Future<void> update(Vehicle v) async => updated.add(v);
 }
 
 class _Jobs extends MaintenanceRepository {
@@ -104,9 +108,17 @@ class _Logs extends ServiceRepository {
 
 class _Entries extends LogRepository {
   final List<LogEntry> e;
-  _Entries(this.e);
+  final bool fail;
+  final added = <LogEntry>[];
+  _Entries(this.e, {this.fail = false});
   @override
   Stream<List<LogEntry>> watch() => Stream.value(e);
+  @override
+  Future<LogEntry> add(LogEntry e) async {
+    if (fail) throw Exception('offline');
+    added.add(e);
+    return e.copyWith(id: 'new');
+  }
 }
 
 Future<void> _loadFonts() async {
@@ -131,6 +143,8 @@ Future<void> _shoot(
   List<Vehicle> cars = _cars,
   List<MaintenanceTask>? tasks,
   List<LogEntry> entries = const [],
+  _Entries? logRepo,
+  _Cars? carRepo,
   double textScale = 1,
   Future<void> Function(WidgetTester)? act,
 }) async {
@@ -144,10 +158,10 @@ Future<void> _shoot(
     providers: [
       ChangeNotifierProvider<AuthProvider>(create: (_) => _Auth()),
       ChangeNotifierProvider.value(value: settings),
-      ChangeNotifierProvider(create: (_) => VehicleProvider(_Cars(cars))..bind('u')),
+      ChangeNotifierProvider(create: (_) => VehicleProvider(carRepo ?? _Cars(cars))..bind('u')),
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
       ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs())..bind('u')),
-      ChangeNotifierProvider(create: (_) => LogProvider(_Entries(entries))..bind('u')),
+      ChangeNotifierProvider(create: (_) => LogProvider(logRepo ?? _Entries(entries))..bind('u')),
     ],
     child: RepaintBoundary(
       key: _boundary,
@@ -220,6 +234,48 @@ void main() {
         await g.moveBy(const Offset(160, 0));
         await t.pump();
       }));
+
+  testWidgets('log fuel', (t) => _shoot(t, 'logfuel-light', const LogEntryScreen(vehicleId: 'c1')));
+  testWidgets('log bill', (t) => _shoot(t, 'logbill-light', const LogEntryScreen(vehicleId: 'c1'),
+      act: (t) => t.tap(find.text('Bill'))));
+  testWidgets('log charge dark', (t) => _shoot(t, 'logcharge-dark', const LogEntryScreen(vehicleId: 'c2'),
+      mode: ThemeMode.dark, act: (t) => t.tap(find.text('Charge'))));
+
+  testWidgets('save keeps typed values when the repository throws', (t) async {
+    await _shoot(t, 'logfail-light', const LogEntryScreen(vehicleId: 'c1'), logRepo: _Entries([], fail: true),
+        act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Total'), '54.10');
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    expect(find.text('54.10'), findsOneWidget);
+    expect(find.byType(LogEntryScreen), findsOneWidget);
+    expect(find.text("Couldn't save, try again."), findsOneWidget);
+  });
+
+  Future<_Cars> logAt(WidgetTester t, String km) async {
+    final cars = _Cars(_cars);
+    final log = _Entries([]);
+    await _shoot(t, 'logodo-light', const LogEntryScreen(vehicleId: 'c1'), carRepo: cars, logRepo: log,
+        act: (t) async {
+      await t.enterText(find.widgetWithText(TextFormField, 'Total'), '54.10');
+      await t.enterText(find.widgetWithText(TextFormField, 'Odometer'), km);
+      await t.ensureVisible(find.text('Save'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+    });
+    expect(log.added.single.odometer, int.parse(km));
+    return cars;
+  }
+
+  testWidgets('odometer never lowers the car', (t) async {
+    expect((await logAt(t, '84000')).updated, isEmpty); // car is at 84,200 km
+  });
+
+  testWidgets('a higher odometer reading updates the car', (t) async {
+    expect((await logAt(t, '85000')).updated.single.mileage, 85000);
+  });
 }
 
 class _Auth extends AuthProvider {
