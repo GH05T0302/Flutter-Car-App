@@ -31,7 +31,6 @@ class VehicleListScreen extends StatelessWidget {
               hasScrollBody: false,
               child: Center(
                 child: EmptyState(
-                  icon: Icons.directions_car_outlined,
                   title: 'No cars yet',
                   body: 'Add a car to start booking its services.',
                   actionLabel: 'Add a car',

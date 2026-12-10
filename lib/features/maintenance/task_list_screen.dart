@@ -37,7 +37,6 @@ class TaskListScreen extends StatelessWidget {
               hasScrollBody: false,
               child: Center(
                 child: EmptyState(
-                  icon: Icons.event_available_outlined,
                   title: 'Nothing booked',
                   body: hasCars
                       ? 'Book a job and I\'ll remind you a week before it\'s due.'

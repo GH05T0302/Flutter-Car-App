@@ -103,14 +103,12 @@ class SectionHeader extends StatelessWidget {
 
 /// Calm empty state: what is missing, why it matters, and the one action that fixes it.
 class EmptyState extends StatelessWidget {
-  final IconData icon;
   final String title;
   final String body;
   final String? actionLabel;
   final VoidCallback? onAction;
   const EmptyState({
     super.key,
-    required this.icon,
     required this.title,
     required this.body,
     this.actionLabel,
@@ -126,13 +124,6 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(color: c.primaryContainer, shape: BoxShape.circle),
-            child: Icon(icon, size: 30, color: c.onPrimaryContainer),
-          ),
-          const SizedBox(height: 20),
           Text(title, style: t.titleLarge, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(body,

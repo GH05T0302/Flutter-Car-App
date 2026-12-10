@@ -80,8 +80,7 @@ class HomeTab extends StatelessWidget {
           : null,
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
-            pinned: true,
+          SliverAppBar.large(
             title: const Text('I Am A Mechanic'),
             actions: [
               IconButton(
@@ -94,15 +93,15 @@ class HomeTab extends StatelessWidget {
             ],
           ),
           if (!hasCars)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: EmptyState(
-                  icon: Icons.directions_car_outlined,
-                  title: 'Add your first car',
-                  body: 'Tell me what you drive and I\'ll keep its service schedule for you.',
-                  actionLabel: 'Add a car',
-                  onAction: () => showVehicleSheet(context),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              sliver: SliverToBoxAdapter(
+                child: ServiceSticker(
+                  task: null,
+                  emptyTitle: 'Add your first car',
+                  emptyBody: "Tell me what you drive and I'll keep its service sticker for you.",
+                  emptyAction: 'Add a car',
+                  onBook: () => showVehicleSheet(context),
                 ),
               ),
             )
@@ -118,12 +117,24 @@ class HomeTab extends StatelessWidget {
                   transitionBuilder: (child, anim) {
                     final leaving = child.key != ValueKey(next?.id);
                     if (reduce || !leaving) return FadeTransition(opacity: anim, child: child);
-                    return FadeTransition(
-                      opacity: anim,
-                      child: SlideTransition(
-                        position: Tween(begin: const Offset(0.06, -0.18), end: Offset.zero).animate(anim),
-                        child: child,
-                      ),
+                    // Peel: lifts from the top-left corner, curling up and away.
+                    return AnimatedBuilder(
+                      animation: anim,
+                      child: child,
+                      builder: (context, child) {
+                        final p = 1 - anim.value;
+                        return Opacity(
+                          opacity: (1 - p * 1.4).clamp(0.0, 1.0),
+                          child: Transform(
+                            alignment: Alignment.topRight,
+                            transform: Matrix4.identity()
+                              ..translateByDouble(0, -90 * p, 0, 1)
+                              ..rotateZ(0.22 * p)
+                              ..rotateX(-0.5 * p),
+                            child: child,
+                          ),
+                        );
+                      },
                     );
                   },
                   child: ServiceSticker(

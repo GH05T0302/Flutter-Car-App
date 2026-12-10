@@ -27,15 +27,29 @@ void openTaskEditor(BuildContext context, {MaintenanceTask? task}) {
   );
 }
 
-Future<bool> markDone(BuildContext context, MaintenanceTask t) {
+/// Hides the job straight away and only writes it to History once the Undo
+/// snackbar closes. shortcut: if the app is killed in those seconds the job
+/// stays booked; move to a server-side undo if that ever matters.
+Future<bool> markDone(BuildContext context, MaintenanceTask t) async {
   final p = context.read<MaintenanceProvider>();
-  return runAction(() => p.completeTask(t), done: '${t.task} logged in History');
+  p.hold(t.id!, true);
+  if (await showUndo('${t.task} logged in History')) {
+    p.hold(t.id!, false);
+    return false;
+  }
+  final ok = await runAction(() => p.completeTask(t));
+  if (!ok) p.hold(t.id!, false);
+  return ok;
 }
 
-Future<bool> snoozeWeek(BuildContext context, MaintenanceTask t) {
+Future<bool> snoozeWeek(BuildContext context, MaintenanceTask t) async {
   final p = context.read<MaintenanceProvider>();
-  return runAction(() => p.snoozeTask(t, const Duration(days: 7)),
-      done: '${t.task} moved to ${longDate(t.dueDate.add(const Duration(days: 7)))}');
+  const week = Duration(days: 7);
+  if (!await runAction(() => p.snoozeTask(t, week))) return false;
+  if (await showUndo('${t.task} moved to ${longDate(t.dueDate.add(week))}')) {
+    await runAction(() => p.snoozeTask(t, -week));
+  }
+  return true;
 }
 
 Future<void> deleteTask(BuildContext context, MaintenanceTask t) async {

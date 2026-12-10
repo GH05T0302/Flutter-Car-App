@@ -85,9 +85,9 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
     }
   }
 
-  Future<void> _done() async {
-    final ok = await markDone(context, widget.task!);
-    if (ok && mounted) Navigator.pop(context);
+  void _done() {
+    markDone(context, widget.task!); // saves after the Undo window, so don't wait
+    Navigator.pop(context);
   }
 
   Future<void> _delete() async {
@@ -159,7 +159,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
                     borderRadius: BorderRadius.circular(12),
                     child: InputDecorator(
                       decoration: const InputDecoration(
-                        labelText: 'Due date',
+                        hintText: 'Due date',
                         suffixIcon: Icon(Icons.calendar_today_outlined),
                       ),
                       child: Text(longDate(_due), style: t.bodyLarge),
@@ -172,7 +172,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
                     controller: _mileage,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(labelText: 'Due at', suffixText: 'km'),
+                    decoration: const InputDecoration(hintText: 'Due at (km)', suffixText: 'km'),
                     validator: (v) =>
                         int.tryParse(v ?? '') == null ? 'Enter the odometer reading' : null,
                   ),

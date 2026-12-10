@@ -13,6 +13,8 @@ class ServiceSticker extends StatelessWidget {
   final VoidCallback? onSnooze;
   final VoidCallback? onOpen;
   final VoidCallback? onBook;
+  // Blank-sticker variant: what to say and offer when nothing is booked.
+  final String emptyTitle, emptyBody, emptyAction;
 
   const ServiceSticker({
     super.key,
@@ -21,6 +23,9 @@ class ServiceSticker extends StatelessWidget {
     this.onSnooze,
     this.onOpen,
     this.onBook,
+    this.emptyTitle = 'Nothing booked',
+    this.emptyBody = "Add the next job and I'll remind you a week before it's due.",
+    this.emptyAction = 'New job',
   });
 
   @override
@@ -44,7 +49,7 @@ class ServiceSticker extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: s.stickerFace,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: s.stickerRule),
         boxShadow: [
           BoxShadow(
@@ -55,7 +60,21 @@ class ServiceSticker extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: child,
+      child: Stack(children: [
+        child,
+        // Thin print rule just inside the die-cut edge.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Container(
+              margin: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: s.stickerRule.withValues(alpha: 0.7)),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -63,13 +82,7 @@ class ServiceSticker extends StatelessWidget {
     return Container(
       color: color,
       padding: const EdgeInsets.fromLTRB(18, 11, 18, 10),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: printLabel(context, color: onColor).copyWith(fontSize: 12))),
-          Text('I AM A MECHANIC',
-              style: printLabel(context, color: onColor.withValues(alpha: 0.72)).copyWith(fontSize: 9.5)),
-        ],
-      ),
+      child: Text(label, style: printLabel(context, color: onColor).copyWith(fontSize: 12)),
     );
   }
 
@@ -140,15 +153,17 @@ class ServiceSticker extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Nothing booked', style: t.headlineMedium),
+              Text(emptyTitle, style: t.headlineMedium),
               const SizedBox(height: 6),
-              Text("Add the next job and I'll remind you a week before it's due.",
-                  style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+              Text(emptyBody, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
+              const SizedBox(height: 10),
+              for (final f in const ['VEHICLE', 'JOB', 'DUE AT'])
+                RuledField(label: f, value: '', rule: context.status.stickerRule),
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: onBook,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('New job'),
+                label: Text(emptyAction),
               ),
             ],
           ),

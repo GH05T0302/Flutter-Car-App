@@ -26,3 +26,8 @@ FORM: Windscreen service sticker, position 1 on the ordered list; seed key d0a32
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 Also in scope: app icon (adaptive Android + iOS), native splash (light/dark), device app name "I Am A Mechanic".
+
+ADAPTATIONS (cited after finish review):
+- Overdue band ink is #C8372A, not #E5483B: white 12sp caps on #E5483B is ~3.9:1; #C8372A is ~5.2:1.
+- Dark mode sticker face is navy #16213A, not white: a white card on #0B1220 glares at night and breaks dark mode for drivers checking the app in a car. The printed band inks stay constant because they are the sticker's physical print.
+- Tilt is -0.75° (contract -1°): keeps the ruled rows legible at 1.3x text.

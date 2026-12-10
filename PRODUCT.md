@@ -45,4 +45,4 @@ No real users, testimonials, screenshots, logos or store assets exist. Do not fa
 2. Logging something takes seconds and few taps.
 3. Every vehicle's history is trustworthy and easy to read back later.
 4. Calm, not nagging: reminders inform without alarm.
-5. Premium and quiet: no racing or sporty clichés, no template look, not dense or techy, not playful (confirmed avoids).
+5. Premium and quiet: no racing or sporty clichÃ©s, no template look, not dense or techy, not playful (confirmed avoids).

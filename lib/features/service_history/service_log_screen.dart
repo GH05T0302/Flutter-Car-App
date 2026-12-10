@@ -54,7 +54,6 @@ class _ServiceLogScreenState extends State<ServiceLogScreen> {
               hasScrollBody: false,
               child: Center(
                 child: EmptyState(
-                  icon: Icons.history_rounded,
                   title: 'No services logged yet',
                   body: 'When you mark a job done, it lands here with its date and mileage.',
                 ),
