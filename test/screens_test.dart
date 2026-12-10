@@ -551,13 +551,24 @@ void main() {
       act: (t) => t.tap(find.byType(Switch).first)));
   testWidgets('add car', (t) => _shoot(t, 'addcar-light', const VehicleFormScreen()));
   testWidgets('edit car', (t) => _shoot(t, 'editcar-light', VehicleFormScreen(vehicle: _cars.first)));
+  testWidgets('choosing a paint keeps it for that car', (t) async {
+    await _shoot(t, 'editcar-light-paint', VehicleFormScreen(vehicle: _cars.first), act: (t) async {
+      await t.scrollUntilVisible(find.byTooltip('Moss'), 300, scrollable: find.byType(Scrollable).first);
+      await t.tap(find.byTooltip('Moss'));
+    });
+    expect((await SharedPreferences.getInstance()).getInt('paint.${_cars.first.id}'), 1);
+  });
   testWidgets('job menu', (t) => _shoot(t, 'jobmenu-light', const Dashboard(initialIndex: 2),
       act: (t) => t.tap(find.byTooltip('Job actions').first)));
   testWidgets('swipe done', (t) => _shoot(t, 'swipe-light', const Dashboard(initialIndex: 2),
       act: (t) async {
         final g = await t.startGesture(t.getCenter(find.text('Oil change').first));
-        await g.moveBy(const Offset(160, 0));
+        // First move only crosses the touch slop; the second actually drags the row.
+        await g.moveBy(const Offset(20, 0));
         await t.pump();
+        await g.moveBy(const Offset(140, 0));
+        await t.pump();
+        expect(find.text('Mark done'), findsWidgets);
       }));
 
   testWidgets('settings with log options', (t) => _shoot(t, 'settings-log-light', const SettingsScreen(),

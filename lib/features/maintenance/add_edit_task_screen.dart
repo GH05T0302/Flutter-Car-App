@@ -172,7 +172,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
               controller: _mileage,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(hintText: 'Due at ($unitLabel)', suffixText: unitLabel),
+              decoration: InputDecoration(labelText: 'Due at', suffixText: unitLabel),
               validator: (v) => int.tryParse(v ?? '') == null ? 'Enter the $unitLabel it is due at' : null,
             ),
             const SizedBox(height: 8),

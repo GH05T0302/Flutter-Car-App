@@ -52,7 +52,7 @@ class SettingsScreen extends StatelessWidget {
               _Group(children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.notifications_outlined),
-                  title: const Text('Reminders'),
+                  title: const Text('Job and renewal alerts'),
                   subtitle: const Text('A notification before each job or renewal is due'),
                   value: s.remindersOn,
                   onChanged: s.setRemindersOn,

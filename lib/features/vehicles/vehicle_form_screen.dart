@@ -228,7 +228,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               decoration: const InputDecoration(labelText: 'Trim / variant', hintText: 'e.g. 1.3 EX'),
             ),
 
-            label('Engine'),
+            label('Drivetrain'),
             TextFormField(
               controller: _engine,
               decoration: const InputDecoration(labelText: 'Engine', hintText: 'e.g. 1.3L 4-cyl'),
@@ -263,7 +263,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             TextFormField(
               controller: _colour,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Colour'),
+              decoration: const InputDecoration(labelText: 'Colour (as registered)'),
             ),
             if (_editing) ...[
               label('Paint in the app'),
@@ -285,7 +285,8 @@ class _PaintPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final chosen = settings.paintOf(carId, paints.length);
-    return Wrap(spacing: 6, runSpacing: 6, children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(spacing: 6, runSpacing: 6, children: [
       for (var i = 0; i < paints.length; i++)
         Tooltip(
           message: paints[i].name,
@@ -300,6 +301,9 @@ class _PaintPicker extends StatelessWidget {
             ),
           ),
         ),
+      ]),
+      const SizedBox(height: 4),
+      Text(paints[chosen].name, style: Theme.of(context).textTheme.bodyMedium),
     ]);
   }
 }

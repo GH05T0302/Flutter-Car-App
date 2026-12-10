@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
-import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/maintenance/add_edit_task_screen.dart';
@@ -76,14 +75,13 @@ class TaskTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final accent = dueState(task.dueDate) == DueState.overdue ? c.error : null;
-    final soon = context.status;
     // Swipe right to mark done, left to snooze; both offer Undo. Delete stays in the menu.
     return Dismissible(
       key: ValueKey('swipe-${task.id}'),
       background: _SwipeBg(Icons.check_rounded, 'Mark done', c.primary,
           c.onPrimary, Alignment.centerLeft),
       secondaryBackground: _SwipeBg(Icons.snooze_rounded, 'Snooze a week',
-          soon.soonContainer, soon.onSoonContainer, Alignment.centerRight),
+          c.surfaceContainerHigh, c.onSurface, Alignment.centerRight),
       confirmDismiss: (dir) async {
         if (dir == DismissDirection.startToEnd) {
           markDone(

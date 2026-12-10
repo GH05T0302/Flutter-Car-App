@@ -152,7 +152,11 @@ class _LogScreenState extends State<LogScreen> {
                 child: EmptyState(title: 'Nothing here yet', body: 'Try another filter or car.'),
               ),
             for (final m in byMonth.entries) ...[
-              SliverToBoxAdapter(child: SectionHeader(DateFormat('MMMM yyyy').format(m.key))),
+              // The stepper above already names the month it shows.
+              SliverToBoxAdapter(
+                  child: m.key == _month
+                      ? const SizedBox(height: 8)
+                      : SectionHeader(DateFormat('MMMM yyyy').format(m.key))),
               SliverToBoxAdapter(
                 child: Grouped(indent: 56, children: [
                   for (final r in m.value) _tile(context, r, cars, showCar: car == null),

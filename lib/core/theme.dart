@@ -190,11 +190,12 @@ ThemeData _build(ColorScheme c, StatusColors s) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.surfaceContainerLowest,
-      border: OutlineInputBorder(borderRadius: field, borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: field, borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(borderRadius: field, borderSide: BorderSide(color: c.primary, width: 1.5)),
-      errorBorder: OutlineInputBorder(borderRadius: field, borderSide: BorderSide(color: c.error)),
-      focusedErrorBorder: OutlineInputBorder(borderRadius: field, borderSide: BorderSide(color: c.error, width: 1.5)),
+      // Underline borders keep the floating label inside the filled field instead of on its edge.
+      border: UnderlineInputBorder(borderRadius: field, borderSide: BorderSide.none),
+      enabledBorder: UnderlineInputBorder(borderRadius: field, borderSide: BorderSide.none),
+      focusedBorder: UnderlineInputBorder(borderRadius: field, borderSide: BorderSide(color: c.primary, width: 1.5)),
+      errorBorder: UnderlineInputBorder(borderRadius: field, borderSide: BorderSide(color: c.error)),
+      focusedErrorBorder: UnderlineInputBorder(borderRadius: field, borderSide: BorderSide(color: c.error, width: 1.5)),
       labelStyle: text.bodyLarge?.copyWith(color: c.onSurfaceVariant),
       floatingLabelStyle: text.bodyMedium?.copyWith(color: c.onSurfaceVariant),
       hintStyle: text.bodyLarge?.copyWith(color: c.onSurfaceVariant),
