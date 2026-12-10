@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
@@ -7,6 +9,7 @@ import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/log/log_entry.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
+import 'package:ggt_assignment/features/log/receipt_store.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle_provider.dart';
 
@@ -50,6 +53,8 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
   late Repeat? _repeat = _old?.repeatEvery;
   late DateTime? _until = _old?.repeatUntil;
   late final _note = TextEditingController(text: _old?.note);
+  XFile? _photo; // a new photo, uploaded after the entry saves
+  bool _dropReceipt = false;
   bool _saving = false;
 
   @override
@@ -117,7 +122,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
       fullTank: _kind == LogKind.fuel && _full,
       category: bill ? _category : null,
       note: _note.text,
-      receiptPath: _old?.receiptPath,
+      receiptPath: _dropReceipt ? null : _old?.receiptPath,
       repeatEvery: bill ? _repeat : null,
       repeatUntil: bill && _repeat != null ? _until : null,
     );
@@ -130,11 +135,13 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
     final cars = context.read<VehicleProvider>();
     final settings = context.read<SettingsProvider>();
     setState(() => _saving = true);
+    LogEntry saved;
     try {
       if (_editing) {
         await log.update(e);
+        saved = e;
       } else {
-        await log.add(e);
+        saved = await log.add(e);
       }
     } catch (err) {
       debugPrint('Log save failed: $err');
@@ -142,6 +149,8 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
       if (mounted) setState(() => _saving = false);
       return;
     }
+    var note = _editing ? 'Saved' : 'Logged ${money(e.amount)}';
+    if (!await _saveReceipt(log, saved)) note = "Saved, but the receipt didn't upload. Open the entry to try again.";
     await settings.setLastLogCar(e.vehicleId);
     // A higher reading moves the car on; a lower one (typo, old receipt) never moves it back.
     final car = cars.vehicles.where((v) => v.id == e.vehicleId).firstOrNull;
@@ -152,8 +161,91 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
         debugPrint('Odometer update failed: $err');
       }
     }
-    showToast(message: _editing ? 'Saved' : 'Logged ${money(e.amount)}');
+    showToast(message: note);
     if (mounted) Navigator.maybePop(context);
+  }
+
+  /// Uploads a new photo or removes a dropped one. False if the upload failed.
+  Future<bool> _saveReceipt(LogProvider log, LogEntry saved) async {
+    final old = _old?.receiptPath;
+    try {
+      if (_photo != null) {
+        final path = await log.receipts.upload(saved.id!, _photo!);
+        if (path != saved.receiptPath) await log.update(saved.copyWith(receiptPath: path));
+      } else if (_dropReceipt && old != null) {
+        await log.receipts.delete(old);
+      }
+      return true;
+    } catch (err) {
+      debugPrint('Receipt save failed: $err');
+      return _photo == null; // a stray old photo is harmless; a lost new one isn't
+    }
+  }
+
+  Future<void> _addReceipt() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take photo'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera)),
+          ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
+        ]),
+      ),
+    );
+    if (source == null) return;
+    try {
+      final photo = await ReceiptStore.pick(source);
+      if (photo != null) setState(() => _photo = photo);
+    } catch (err) {
+      debugPrint('Photo pick failed: $err');
+      showToast(message: "Couldn't open the ${source == ImageSource.camera ? 'camera' : 'gallery'}.");
+    }
+  }
+
+  Future<void> _viewReceipt(String path) async {
+    try {
+      final url = await context.read<LogProvider>().receipts.signedUrl(path);
+      if (!mounted) return;
+      await showDialog<void>(
+          context: context,
+          builder: (ctx) => Dialog(child: InteractiveViewer(child: Image.network(url, fit: BoxFit.contain))));
+    } catch (err) {
+      debugPrint('Receipt view failed: $err');
+      showToast(message: "Couldn't load the receipt. Check your connection.");
+    }
+  }
+
+  Widget _receipt(BuildContext context) {
+    final existing = _dropReceipt ? null : _old?.receiptPath;
+    if (_photo != null) {
+      return Row(children: [
+        ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.file(File(_photo!.path), width: 64, height: 64, fit: BoxFit.cover)),
+        const SizedBox(width: 12),
+        const Expanded(child: Text('Receipt added')),
+        IconButton(tooltip: 'Remove receipt', icon: const Icon(Icons.close), onPressed: () => setState(() => _photo = null)),
+      ]);
+    }
+    if (existing != null) {
+      return Row(children: [
+        const Icon(Icons.receipt_outlined),
+        const SizedBox(width: 12),
+        Expanded(child: TextButton(onPressed: () => _viewReceipt(existing), child: const Text('View receipt'))),
+        IconButton(tooltip: 'Replace receipt', icon: const Icon(Icons.photo_camera_outlined), onPressed: _addReceipt),
+        IconButton(
+            tooltip: 'Remove receipt', icon: const Icon(Icons.close), onPressed: () => setState(() => _dropReceipt = true)),
+      ]);
+    }
+    return OutlinedButton.icon(
+        onPressed: _addReceipt, icon: const Icon(Icons.photo_camera_outlined), label: const Text('Add receipt'));
   }
 
   Future<void> _delete() async {
@@ -308,6 +400,8 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'Shell, M4'),
             ),
+            gap,
+            _receipt(context),
             const SizedBox(height: 32),
             FilledButton(onPressed: _saving ? null : _save, child: const Text('Save')),
             if (cars.isEmpty) ...[

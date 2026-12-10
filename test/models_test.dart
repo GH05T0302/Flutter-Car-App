@@ -4,6 +4,7 @@ import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
 import 'package:ggt_assignment/features/service_history/service_log.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
 import 'package:ggt_assignment/features/log/log_entry.dart';
+import 'package:ggt_assignment/features/log/receipt_store.dart';
 
 void main() {
   test('Vehicle round-trips and builds a display name', () {
@@ -102,5 +103,9 @@ void main() {
     }, 'c1');
     expect(v.createdAt, DateTime.utc(2026, 11, 20, 10).toLocal());
     expect(v.toMap().containsKey('created_at'), isFalse);
+  });
+
+  test('receipt photos live in the owner\'s own folder', () {
+    expect(receiptPath('u1', 'e1'), 'u1/e1.jpg');
   });
 }

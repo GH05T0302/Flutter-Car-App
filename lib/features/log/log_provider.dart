@@ -2,14 +2,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ggt_assignment/features/log/log_entry.dart';
 import 'package:ggt_assignment/features/log/log_repository.dart';
+import 'package:ggt_assignment/features/log/receipt_store.dart';
 
 class LogProvider with ChangeNotifier {
   final LogRepository _repo;
+  final ReceiptStore receipts;
   StreamSubscription<List<LogEntry>>? _sub;
   String? _boundUid;
   List<LogEntry> _entries = [];
 
-  LogProvider(this._repo);
+  LogProvider(this._repo, [ReceiptStore? receipts]) : receipts = receipts ?? ReceiptStore();
 
   /// Re-subscribes whenever the signed-in user changes (called from main.dart).
   void bind(String? uid) {
@@ -28,7 +30,17 @@ class LogProvider with ChangeNotifier {
 
   Future<LogEntry> add(LogEntry e) => _repo.add(e);
   Future<void> update(LogEntry e) => _repo.update(e);
-  Future<void> remove(String id) => _repo.remove(id);
+  /// Deletes the entry, then its receipt photo (best effort: a stray photo is harmless).
+  Future<void> remove(String id) async {
+    final photo = _entries.where((e) => e.id == id).firstOrNull?.receiptPath;
+    await _repo.remove(id);
+    if (photo == null) return;
+    try {
+      await receipts.delete(photo);
+    } catch (e) {
+      debugPrint('Receipt delete failed: $e');
+    }
+  }
 
   @override
   void dispose() {
