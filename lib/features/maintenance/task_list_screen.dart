@@ -26,6 +26,7 @@ class TaskListScreen extends StatelessWidget {
     return Scaffold(
       floatingActionButton: hasCars && tasks.isNotEmpty
           ? FloatingActionButton.extended(
+              heroTag: 'schedule-fab',
               onPressed: () => openTaskEditor(context),
               icon: const Icon(Icons.add_rounded),
               label: const Text('New job'),

@@ -34,6 +34,7 @@ import 'package:ggt_assignment/features/log/log_repository.dart';
 import 'package:ggt_assignment/features/log/log_entry_screen.dart';
 import 'package:ggt_assignment/features/log/log_screen.dart';
 import 'package:ggt_assignment/features/log/repeating_costs_screen.dart';
+import 'package:ggt_assignment/features/reminders/notification_taps.dart';
 import 'package:ggt_assignment/features/renewals/renewal.dart';
 import 'package:ggt_assignment/features/renewals/renewal_form_screen.dart';
 import 'package:ggt_assignment/features/renewals/renewal_provider.dart';
@@ -419,6 +420,53 @@ void main() {
       });
       expect(find.text('Remove'), findsOneWidget);
       expect(find.text('Renewed'), findsNothing);
+    });
+  });
+
+  group('notification taps', () {
+    Future<void> tap(WidgetTester t, String payload) async {
+      notificationTaps.value = payload;
+      addTearDown(() => notificationTaps.value = null);
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('the odometer nudge opens the check-in with each car prefilled', (t) async {
+      await _shoot(t, 'odometer-light', const Dashboard(), act: (t) => tap(t, 'odometer'));
+      expect(find.text('84200'), findsOneWidget);
+      expect(find.text('121450'), findsOneWidget);
+      expect(notificationTaps.value, isNull);
+    });
+
+    testWidgets('the check-in saves a higher reading', (t) async {
+      final cars = _Cars(_cars);
+      await _shoot(t, 'odometersave-light', const Dashboard(), carRepo: cars, act: (t) async {
+        await tap(t, 'odometer');
+        await t.enterText(find.widgetWithText(TextFormField, 'Daily'), '85000');
+        await t.tap(find.text('Save'));
+      });
+      expect(cars.updated.single.mileage, 85000);
+    });
+
+    testWidgets('the check-in refuses a lower reading', (t) async {
+      final cars = _Cars(_cars);
+      await _shoot(t, 'odometerlow-light', const Dashboard(), carRepo: cars, act: (t) async {
+        await tap(t, 'odometer');
+        await t.enterText(find.widgetWithText(TextFormField, 'Daily'), '80000');
+        await t.tap(find.text('Save'));
+      });
+      expect(find.text("That's lower than the 84,200 km already recorded"), findsOneWidget);
+      expect(cars.updated, isEmpty);
+    });
+
+    testWidgets('a renewal reminder opens that renewal', (t) async {
+      await _shoot(t, 'taprenewal-light', const Dashboard(), renewals: _renewals, act: (t) => tap(t, 'renewal:r1'));
+      expect(find.byType(RenewalFormScreen), findsOneWidget);
+      expect(find.text('MOT'), findsWidgets);
+    });
+
+    testWidgets('a job reminder opens the schedule', (t) async {
+      await _shoot(t, 'tapjob-light', const Dashboard(), act: (t) => tap(t, 'job:t1'));
+      expect(t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 2);
     });
   });
 

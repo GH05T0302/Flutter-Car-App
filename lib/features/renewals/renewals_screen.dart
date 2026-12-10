@@ -35,6 +35,7 @@ class RenewalsScreen extends StatelessWidget {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'renewals-fab', // the dashboard's tabs are all built at once: tags must differ
         onPressed: () => openRenewal(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('New renewal'),

@@ -15,6 +15,7 @@ import 'package:ggt_assignment/features/vehicles/vehicle_repository.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_repository.dart';
 import 'package:ggt_assignment/features/service_history/service_repository.dart';
 import 'package:ggt_assignment/features/service_history/service_provider.dart';
+import 'package:ggt_assignment/features/reminders/notification_taps.dart';
 import 'package:ggt_assignment/features/reminders/reminder_provider.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
@@ -37,7 +38,11 @@ Future<void> main() async {
     iOS: DarwinInitializationSettings(), // asks for notification permission on iOS
   );
 
-  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+  await flutterLocalNotificationsPlugin.initialize(initializationSettings,
+      onDidReceiveNotificationResponse: onNotificationTap);
+  // Opened by tapping a notification while the app was closed.
+  final launch = await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
+  if (launch?.didNotificationLaunchApp ?? false) notificationTaps.value = launch!.notificationResponse?.payload;
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
       ?.requestNotificationsPermission(); // Android 13+

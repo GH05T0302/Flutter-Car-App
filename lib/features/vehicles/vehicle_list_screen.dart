@@ -22,6 +22,7 @@ class VehicleListScreen extends StatelessWidget {
       floatingActionButton: vehicles.isEmpty
           ? null
           : FloatingActionButton.extended(
+              heroTag: 'cars-fab',
               onPressed: () => openCarForm(context),
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add car'),
