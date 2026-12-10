@@ -184,6 +184,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
             label('CAR'),
             DropdownButtonFormField<int>(
+                isExpanded: true,
               key: ValueKey('year-$_year'), // re-reads the value when a VIN lookup sets it
               initialValue: _year,
               menuMaxHeight: 360,
@@ -354,6 +355,7 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
+      isExpanded: true,
         key: ValueKey('$hint-$value'),
         initialValue: items.contains(value) ? value : null,
         decoration: InputDecoration(labelText: hint),

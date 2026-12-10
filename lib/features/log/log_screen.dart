@@ -109,6 +109,7 @@ class _LogScreenState extends State<LogScreen> {
                   children: [
                     if (cars.length > 1) ...[
                       DropdownButtonFormField<String?>(
+                          isExpanded: true,
                         initialValue: _car,
                         decoration: const InputDecoration(labelText: 'Car'),
                         items: [

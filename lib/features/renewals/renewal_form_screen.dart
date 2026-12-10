@@ -174,6 +174,7 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
               const InputDecorator(decoration: InputDecoration(labelText: 'For'), child: Text('Loading your cars…'))
             else
               DropdownButtonFormField<String?>(
+                  isExpanded: true,
                 key: ValueKey('$_carChosen${cars.length}'),
                 initialValue: _car,
                 decoration: const InputDecoration(labelText: 'For'),
@@ -225,6 +226,7 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
             ),
             gap,
             DropdownButtonFormField<int?>(
+                isExpanded: true,
               key: ValueKey(_every), // the chips change it from outside
               initialValue: _every,
               decoration: const InputDecoration(labelText: 'Repeats'),
@@ -237,6 +239,7 @@ class _RenewalFormScreenState extends State<RenewalFormScreen> {
             if (_car != null && bills.isNotEmpty) ...[
               gap,
               DropdownButtonFormField<String?>(
+                  isExpanded: true,
                 key: ValueKey(shownBill),
                 initialValue: shownBill,
                 decoration: const InputDecoration(

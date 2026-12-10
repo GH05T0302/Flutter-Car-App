@@ -575,6 +575,9 @@ void main() {
   });
 
   testWidgets('log fuel', (t) => _shoot(t, 'logfuel-light', const LogEntryScreen(vehicleId: 'c1')));
+  testWidgets('a long car name fits the car dropdown', (t) => _shoot(t, 'loglongname-light',
+      const LogEntryScreen(vehicleId: 'long'),
+      cars: [Vehicle(id: 'long', make: 'Mercedes-Benz', model: 'GLE 450 4MATIC AMG Line Premium Plus Night Edition', year: 2023, mileage: 1200)]));
   testWidgets('log bill', (t) => _shoot(t, 'logbill-light', const LogEntryScreen(vehicleId: 'c1'),
       act: (t) => t.tap(find.text('Bill'))));
   testWidgets('log charge dark', (t) => _shoot(t, 'logcharge-dark', const LogEntryScreen(vehicleId: 'c2'),

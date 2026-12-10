@@ -290,6 +290,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
             ),
             const SizedBox(height: 24),
             DropdownButtonFormField<String>(
+                isExpanded: true,
               initialValue: _vehicleId,
               decoration: const InputDecoration(labelText: 'Car'),
               items: [for (final v in cars) DropdownMenuItem(value: v.id, child: Text(v.nickname ?? v.displayName))],
@@ -348,6 +349,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
             if (_kind == LogKind.bill) ...[
               gap,
               DropdownButtonFormField<String>(
+                  isExpanded: true,
                 initialValue: billCategories.contains(_category) ? _category : 'Other',
                 decoration: const InputDecoration(labelText: 'Category'),
                 items: [for (final b in billCategories) DropdownMenuItem(value: b, child: Text(b))],

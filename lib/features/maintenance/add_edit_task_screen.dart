@@ -123,6 +123,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
             Text('CAR', style: printLabel(context)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
+                isExpanded: true,
               initialValue: cars.any((v) => v.id == _vehicleId) ? _vehicleId : null,
               hint: const Text('Choose a car'),
               items: [
