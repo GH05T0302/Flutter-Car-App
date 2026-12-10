@@ -65,8 +65,6 @@ class SettingsScreen extends StatelessWidget {
               if (context.mounted) Navigator.popUntil(context, (route) => route.isFirst);
             },
           ),
-          const SizedBox(height: 32),
-          Center(child: Text('I AM A MECHANIC', style: printLabel(context))),
           const SizedBox(height: 24),
         ],
       ),

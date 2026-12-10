@@ -35,15 +35,14 @@ class ReminderProvider with ChangeNotifier {
       final now = DateTime.now();
       _reminders = tasks.where((t) => !t.dueDate.isBefore(now)).toList();
 
-      // Notify a week ahead; if that is already past, in one minute.
+      // 9am a week ahead, else 9am on the day. A fixed time, so rescheduling on
+      // every stream update never re-fires a reminder.
       final ids = <int>{};
       for (final reminder in _reminders) {
-        final scheduledDate = reminder.dueDate.subtract(const Duration(days: 7));
+        final when = reminderTime(reminder.dueDate, now);
+        if (when == null) continue;
         ids.add(_notificationId(reminder));
-        _scheduleNotification(
-          reminder,
-          scheduledDate.isBefore(now) ? now.add(const Duration(minutes: 1)) : scheduledDate,
-        );
+        _scheduleNotification(reminder, when);
       }
       // Cancel notifications for tasks that were completed, deleted or are now past.
       for (final stale in _scheduledIds.difference(ids)) {
@@ -95,4 +94,14 @@ class ReminderProvider with ChangeNotifier {
       _repo.snooze(task, snoozeDuration);
 
   Future<void> completeReminder(MaintenanceTask task) => _repo.complete(task);
+}
+
+/// When to remind about a job due on [due]: 9am a week before, or 9am on the
+/// day if that has passed; null once both have passed.
+DateTime? reminderTime(DateTime due, DateTime now) {
+  final day = DateTime(due.year, due.month, due.day, 9);
+  for (final t in [day.subtract(const Duration(days: 7)), day]) {
+    if (t.isAfter(now)) return t;
+  }
+  return null;
 }

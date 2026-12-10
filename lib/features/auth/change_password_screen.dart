@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ggt_assignment/features/auth/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ggt_assignment/core/supabase.dart';
 import 'package:ggt_assignment/core/toast.dart';
@@ -35,7 +36,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       showToast(message: 'Password changed');
       if (mounted) Navigator.pop(context);
     } on AuthException catch (e) {
-      showToast(message: e.message);
+      showToast(message: friendlyAuthError(e));
     } catch (_) {
       showToast(message: "Couldn't change your password. Check your connection and try again.");
     } finally {

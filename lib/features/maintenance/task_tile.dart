@@ -47,7 +47,7 @@ Future<bool> snoozeWeek(BuildContext context, MaintenanceTask t) async {
   const week = Duration(days: 7);
   if (!await runAction(() => p.snoozeTask(t, week))) return false;
   if (await showUndo('${t.task} moved to ${longDate(t.dueDate.add(week))}')) {
-    await runAction(() => p.snoozeTask(t, -week));
+    await runAction(() => p.snoozeTask(t, Duration.zero)); // back to the original date
   }
   return true;
 }

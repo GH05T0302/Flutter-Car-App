@@ -6,7 +6,9 @@ class MaintenanceRepository {
       .from('tasks')
       .stream(primaryKey: ['id'])
       .order('due_date')
-      .map((rows) => rows.map((r) => MaintenanceTask.fromMap(r, r['id'])).toList());
+      // .order only sorts the first load; realtime inserts/updates arrive unsorted.
+      .map((rows) => rows.map((r) => MaintenanceTask.fromMap(r, r['id'])).toList()
+        ..sort((a, b) => a.dueDate.compareTo(b.dueDate)));
 
   Future<void> add(MaintenanceTask t) => db.from('tasks').insert(t.toMap());
 

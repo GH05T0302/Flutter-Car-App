@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ggt_assignment/features/reminders/reminder_provider.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_task.dart';
 import 'package:ggt_assignment/features/service_history/service_log.dart';
 import 'package:ggt_assignment/features/vehicles/vehicle.dart';
@@ -29,5 +30,12 @@ void main() {
             .toMap(),
         'l1');
     expect(l.completedDate, d);
+  });
+
+  test('reminderTime: a week ahead at 9am, then on the day, then none', () {
+    final due = DateTime(2027, 1, 23);
+    expect(reminderTime(due, DateTime(2027, 1, 1)), DateTime(2027, 1, 16, 9));
+    expect(reminderTime(due, DateTime(2027, 1, 20)), DateTime(2027, 1, 23, 9));
+    expect(reminderTime(due, DateTime(2027, 1, 23, 10)), null);
   });
 }

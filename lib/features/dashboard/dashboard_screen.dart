@@ -117,7 +117,7 @@ class HomeTab extends StatelessWidget {
                   transitionBuilder: (child, anim) {
                     final leaving = child.key != ValueKey(next?.id);
                     if (reduce || !leaving) return FadeTransition(opacity: anim, child: child);
-                    // Peel: lifts from the top-left corner, curling up and away.
+                    // Peel: lifts from the top-right corner, curling up and away.
                     return AnimatedBuilder(
                       animation: anim,
                       child: child,

@@ -174,7 +174,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: const InputDecoration(hintText: 'Due at (km)', suffixText: 'km'),
                     validator: (v) =>
-                        int.tryParse(v ?? '') == null ? 'Enter the odometer reading' : null,
+                        int.tryParse(v ?? '') == null ? 'Enter the km it is due at' : null,
                   ),
                 ),
               ],
