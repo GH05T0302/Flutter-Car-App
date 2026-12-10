@@ -123,7 +123,7 @@ Future<void> _shoot(
   double textScale = 1,
   Future<void> Function(WidgetTester)? act,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({'units': 'km', 'currency': '£', 'volume': 'litres'});
   final settings = await SettingsProvider.load();
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.625;

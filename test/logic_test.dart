@@ -8,6 +8,45 @@ void main() {
     Fmt.units = Units.km;
     Fmt.reminders = true;
     Fmt.leadDays = 7;
+    Fmt.currency = '£';
+    Fmt.volume = Volume.litres;
+  });
+
+  test('money shows the currency symbol with two decimals', () {
+    expect(money(54.1), '£54.10');
+    expect(money(1234.5), '£1,234.50');
+  });
+
+  test('volume converts UK gallons to litres', () {
+    Fmt.volume = Volume.ukGallons;
+    expect(volumeFromDisplay(1), closeTo(4.54609, 1e-6));
+    expect(volumeToDisplay(4.54609), closeTo(1, 1e-6));
+  });
+
+  test('fuel economy follows distance and volume units', () {
+    expect(fuelEconomy(31, 500), '6.2 L/100 km');
+    Fmt.units = Units.miles;
+    Fmt.volume = Volume.ukGallons;
+    expect(fuelEconomy(31, 500), '45.6 mpg');
+    Fmt.volume = Volume.usGallons;
+    expect(fuelEconomy(31, 500), '37.9 mpg');
+    expect(fuelEconomy(31, 0), isNull);
+  });
+
+  test('charge economy in km or miles per kWh', () {
+    expect(chargeEconomy(41, 250), '6.1 km/kWh');
+    Fmt.units = Units.miles;
+    expect(chargeEconomy(41, 250), '3.8 mi/kWh');
+    expect(chargeEconomy(0, 250), isNull);
+  });
+
+  test('regional defaults', () {
+    final gb = regionDefaults('GB');
+    expect((gb.currency, gb.volume, gb.units), ('£', Volume.ukGallons, Units.miles));
+    final us = regionDefaults('US');
+    expect((us.currency, us.volume, us.units), (r'$', Volume.usGallons, Units.miles));
+    expect(regionDefaults('DE').currency, '€');
+    expect(regionDefaults('DE').volume, Volume.litres);
   });
 
   test('reminder wording follows the settings', () {

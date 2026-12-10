@@ -16,7 +16,13 @@ class SettingsProvider extends ChangeNotifier {
   static const leadChoices = [1, 7, 14];
 
   ThemeMode get themeMode => _enum(ThemeMode.values, 'theme', ThemeMode.system);
-  Units get units => _enum(Units.values, 'units', Units.km);
+  /// Defaults for anything not chosen yet come from the phone's country.
+  static ({String currency, Volume volume, Units units}) get _region =>
+      regionDefaults(WidgetsBinding.instance.platformDispatcher.locale.countryCode);
+
+  Units get units => _enum(Units.values, 'units', _region.units);
+  String get currency => _p.getString('currency') ?? _region.currency;
+  Volume get volume => _enum(Volume.values, 'volume', _region.volume);
   String get datePattern {
     final p = _p.getString('datePattern');
     return datePatterns.contains(p) ? p! : datePatterns.first;
@@ -28,6 +34,8 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> setThemeMode(ThemeMode v) => _set(() => _p.setString('theme', v.name));
   Future<void> setUnits(Units v) => _set(() => _p.setString('units', v.name));
+  Future<void> setCurrency(String v) => _set(() => _p.setString('currency', v));
+  Future<void> setVolume(Volume v) => _set(() => _p.setString('volume', v.name));
   Future<void> setDatePattern(String v) => _set(() => _p.setString('datePattern', v));
   Future<void> setRemindersOn(bool v) => _set(() => _p.setBool('remindersOn', v));
   Future<void> setLeadDays(int v) => _set(() => _p.setInt('leadDays', v));
@@ -44,6 +52,8 @@ class SettingsProvider extends ChangeNotifier {
     Fmt.datePattern = datePattern;
     Fmt.reminders = remindersOn;
     Fmt.leadDays = leadDays;
+    Fmt.currency = currency;
+    Fmt.volume = volume;
   }
 
   T _enum<T extends Enum>(List<T> values, String key, T fallback) {
