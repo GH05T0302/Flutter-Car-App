@@ -15,6 +15,9 @@ class SettingsProvider extends ChangeNotifier {
   static const datePatterns = ['d MMM yyyy', 'MMM d, yyyy', 'dd/MM/yyyy'];
   static const leadChoices = [1, 7, 14];
 
+  /// One of themeNames in theme.dart.
+  String get themeName => _p.getString('themeName') ?? 'Showroom';
+  Future<void> setThemeName(String v) => _set(() => _p.setString('themeName', v));
   ThemeMode get themeMode => _enum(ThemeMode.values, 'theme', ThemeMode.system);
   /// Defaults for anything not chosen yet come from the phone's country.
   static ({String currency, Volume volume, Units units}) get _region =>
@@ -49,6 +52,11 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> markReading(String carId) =>
       _set(() => _p.setInt('reading.$carId', DateTime.now().millisecondsSinceEpoch));
+
+  /// Which of the paints (theme.dart) this car wears: the owner's choice, else a stable pick from its id.
+  int paintOf(String carId, int count) =>
+      _p.getInt('paint.$carId') ?? carId.codeUnits.fold<int>(0, (a, b) => a + b) % count;
+  Future<void> setPaint(String carId, int i) => _set(() => _p.setInt('paint.$carId', i));
 
   Future<void> setThemeMode(ThemeMode v) => _set(() => _p.setString('theme', v.name));
   Future<void> setUnits(Units v) => _set(() => _p.setString('units', v.name));

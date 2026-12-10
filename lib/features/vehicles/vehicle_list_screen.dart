@@ -1,9 +1,11 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/features/log/log_entry_screen.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/theme.dart';
+import 'package:ggt_assignment/core/widgets/lead_card.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
@@ -70,7 +72,7 @@ class _VehicleCard extends StatelessWidget {
     final jobs =
         context.watch<MaintenanceProvider>().tasks.where((x) => x.vehicleId == vehicle.id).toList();
     final next = jobs.isEmpty ? null : jobs.first;
-    final specs = [vehicle.trim, vehicle.fuel, vehicle.gearbox, vehicle.plate]
+    final specs = [vehicle.nickname, vehicle.trim, vehicle.fuel, vehicle.gearbox, vehicle.plate]
         .where((x) => (x ?? '').isNotEmpty)
         .join(' · ');
 
@@ -79,7 +81,7 @@ class _VehicleCard extends StatelessWidget {
       child: InkWell(
         onTap: () => openCarForm(context, vehicle: vehicle),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 8, 18),
+          padding: const EdgeInsets.fromLTRB(20, 18, 8, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -89,12 +91,14 @@ class _VehicleCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if ((vehicle.nickname ?? '').isNotEmpty)
-                          Text(vehicle.nickname!.toUpperCase(), style: printLabel(context, color: c.primary)),
-                        Text(vehicle.displayName, style: t.headlineSmall),
+                        Row(children: [
+                          PaintSwatch(paintFor(context, vehicle.id!)),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(vehicle.displayName, style: t.headlineSmall)),
+                        ]),
                         if (specs.isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(top: 2),
+                            padding: const EdgeInsets.only(top: 4, left: 24),
                             child: Text(specs, style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant)),
                           ),
                       ],
@@ -116,17 +120,19 @@ class _VehicleCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 18),
               Wrap(
-                spacing: 24,
-                runSpacing: 8,
+                spacing: 28,
+                runSpacing: 12,
                 children: [
-                  _Stat(label: 'YEAR', value: '${vehicle.year}'),
-                  _Stat(label: 'ODOMETER', value: distance(vehicle.mileage)),
-                  _Stat(label: 'BOOKED JOBS', value: '${jobs.length}'),
+                  _Stat(label: 'Year', value: '${vehicle.year}'),
+                  _Stat(label: unitLabel == 'km' ? 'Kilometres' : 'Miles', value: _thousands(toDisplay(vehicle.mileage))),
+                  _Stat(label: jobs.length == 1 ? 'Job booked' : 'Jobs booked', value: '${jobs.length}'),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
+              Padding(padding: const EdgeInsets.only(right: 12), child: Divider(color: c.outlineVariant)),
+              const SizedBox(height: 12),
               if (next == null)
                 Text('No jobs booked', style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant))
               else
@@ -158,6 +164,9 @@ class _VehicleCard extends StatelessWidget {
   }
 }
 
+String _thousands(int n) => NumberFormat.decimalPattern().format(n);
+
+/// A brochure spec figure: the value as a light wide numeral, its name once beneath it.
 class _Stat extends StatelessWidget {
   final String label, value;
   const _Stat({required this.label, required this.value});
@@ -166,9 +175,10 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: printLabel(context)),
+          Text(value, style: archivo(24, 300, width: 125, height: 1.1, spacing: -0.6)
+              .copyWith(color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 2),
-          Text(value, style: Theme.of(context).textTheme.titleMedium),
+          Text(label, style: groupLabel(context)),
         ],
       );
 }

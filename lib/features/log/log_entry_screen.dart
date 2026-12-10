@@ -356,7 +356,7 @@ class _LogEntryScreenState extends State<LogEntryScreen> {
                 onChanged: (v) => setState(() => _category = v!),
               ),
               const SizedBox(height: 24),
-              Text('REPEATS', style: printLabel(context)),
+              Text('Repeats', style: groupLabel(context)),
               const SizedBox(height: 8),
               SegmentedButton<Repeat?>(
                 segments: const [

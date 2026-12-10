@@ -27,6 +27,16 @@ void main() {
     expect((await SharedPreferences.getInstance()).getString('volume'), 'litres');
   });
 
+  test('a car keeps the same paint until one is chosen', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await SettingsProvider.load();
+    final first = s.paintOf('car-1', 6);
+    expect(s.paintOf('car-1', 6), first);
+    expect(first, inInclusiveRange(0, 5));
+    await s.setPaint('car-1', (first + 1) % 6);
+    expect(s.paintOf('car-1', 6), (first + 1) % 6);
+  });
+
   test("the odometer day is fixed the first time it's read", () async {
     SharedPreferences.setMockInitialValues({});
     final s = await SettingsProvider.load();

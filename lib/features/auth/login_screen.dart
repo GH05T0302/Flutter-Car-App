@@ -84,7 +84,7 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const BrandHeader(line: 'Your car\'s service sticker, kept on your phone.'),
+                      const BrandHeader(line: 'Your car\'s upkeep, kept on your phone.'),
                       const SizedBox(height: 40),
                       TextFormField(
                         controller: _email,

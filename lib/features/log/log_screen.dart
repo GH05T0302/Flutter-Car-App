@@ -153,10 +153,10 @@ class _LogScreenState extends State<LogScreen> {
               ),
             for (final m in byMonth.entries) ...[
               SliverToBoxAdapter(child: SectionHeader(DateFormat('MMMM yyyy').format(m.key))),
-              SliverList.separated(
-                itemCount: m.value.length,
-                itemBuilder: (_, i) => _tile(context, m.value[i], cars, showCar: car == null),
-                separatorBuilder: (_, __) => const Divider(indent: 72),
+              SliverToBoxAdapter(
+                child: Grouped(indent: 56, children: [
+                  for (final r in m.value) _tile(context, r, cars, showCar: car == null),
+                ]),
               ),
             ],
           ],
@@ -245,8 +245,8 @@ class _Summary extends StatelessWidget {
               IconButton(tooltip: 'Previous month', icon: const Icon(Icons.chevron_left), onPressed: () => onStep(-1)),
               Expanded(
                 child: Text(
-                  '${car == null ? '' : '${_carName(car!).toUpperCase()} · '}${DateFormat('MMMM yyyy').format(month).toUpperCase()}',
-                  style: printLabel(context),
+                  '${car == null ? '' : '${_carName(car!)} · '}${DateFormat('MMMM yyyy').format(month)}',
+                  style: groupLabel(context),
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -261,7 +261,7 @@ class _Summary extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(money(total(car?.id)), style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(money(total(car?.id)), style: t.displayMedium),
                   const SizedBox(height: 8),
                   if (car == null)
                     for (final v in cars)
@@ -345,8 +345,8 @@ class _EntryTile extends StatelessWidget {
       if (e.odometer != null && e.repeatEvery == null) distance(e.odometer!),
     ];
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-      leading: CircleAvatar(backgroundColor: c.secondaryContainer, child: Icon(icon, color: c.onSecondaryContainer)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: Icon(icon, color: c.onSurfaceVariant),
       title: Text([title, if (showCar != null) showCar].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(details.join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(money(e.amount), style: Theme.of(context).textTheme.titleSmall),
@@ -399,8 +399,8 @@ class _ServiceTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final late = -daysUntil(s.dueDate, now: s.completedDate);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-      leading: CircleAvatar(backgroundColor: c.tertiaryContainer, child: Icon(Icons.build_outlined, color: c.onTertiaryContainer)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: Icon(Icons.build_outlined, color: c.onSurfaceVariant),
       title: Text([s.task, if (showCar != null) showCar].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         '${longDate(s.completedDate)} · ${late > 0 ? '$late ${late == 1 ? 'day' : 'days'} late' : 'on time'}',

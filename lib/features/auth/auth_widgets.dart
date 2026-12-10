@@ -99,4 +99,4 @@ String? emailCheck(String? v) {
 
 /// Small printed label used above grouped fields.
 Widget fieldGroupLabel(BuildContext context, String text) =>
-    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(text, style: printLabel(context)));
+    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(text, style: groupLabel(context)));

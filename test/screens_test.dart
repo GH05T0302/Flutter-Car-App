@@ -227,9 +227,10 @@ Future<void> _shoot(
   _Renewals? renewalRepo,
   List<ServiceLog>? services,
   double textScale = 1,
+  String theme = 'Showroom',
   Future<void> Function(WidgetTester)? act,
 }) async {
-  SharedPreferences.setMockInitialValues({'units': 'km', 'currency': '£', 'volume': 'litres'});
+  SharedPreferences.setMockInitialValues({'units': 'km', 'currency': '£', 'volume': 'litres', 'themeName': theme});
   final settings = await SettingsProvider.load();
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.625;
@@ -247,18 +248,18 @@ Future<void> _shoot(
     ],
     child: RepaintBoundary(
       key: _boundary,
-      child: MaterialApp(
+      child: ListenableBuilder(listenable: settings, builder: (_, __) => MaterialApp(
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: messengerKey,
-        theme: lightTheme,
-        darkTheme: darkTheme,
+        theme: appTheme(settings.themeName, Brightness.light),
+        darkTheme: appTheme(settings.themeName, Brightness.dark),
         themeMode: mode,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         home: screen,
-      ),
+      )),
     ),
   );
   // Draw real elevation shadows instead of the test default solid outlines.
@@ -285,6 +286,13 @@ Future<void> _shoot(
 
 void main() {
   setUpAll(_loadFonts);
+
+  for (final theme in themeNames.skip(1)) {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets('home in $theme ${mode.name}',
+          (t) => _shoot(t, 'home-${theme.toLowerCase()}-${mode.name}', const Dashboard(), mode: mode, theme: theme));
+    }
+  }
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     final m = mode.name;
@@ -325,7 +333,7 @@ void main() {
       expect(find.text('Overdue'), findsOneWidget);
       expect(find.text('This month'), findsOneWidget);
       expect(find.text('Later'), findsOneWidget);
-      expect(find.textContaining('You ·'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget); // a personal renewal names its owner
       expect(find.text('Road tax'), findsNothing); // renewal for a missing car is hidden
     });
   }
@@ -530,6 +538,8 @@ void main() {
   testWidgets('the delete account warning mentions renewals', (t) async {
     await _shoot(t, 'deleteaccount-light', const SettingsScreen(), act: (t) async {
       await t.scrollUntilVisible(find.text('Delete account'), 300);
+      await t.ensureVisible(find.text('Delete account'));
+      await t.pumpAndSettle();
       await t.tap(find.text('Delete account'));
     });
     expect(find.textContaining('renewals'), findsOneWidget);
@@ -552,6 +562,14 @@ void main() {
 
   testWidgets('settings with log options', (t) => _shoot(t, 'settings-log-light', const SettingsScreen(),
       act: (t) => t.drag(find.byType(CustomScrollView), const Offset(0, -500))));
+  testWidgets('choosing a theme repaints the app in it', (t) async {
+    await _shoot(t, 'settings-midnight-dark', const SettingsScreen(), mode: ThemeMode.dark, act: (t) async {
+      await t.tap(find.bySemanticsLabel('Midnight theme'));
+    });
+    expect((await SharedPreferences.getInstance()).getString('themeName'), 'Midnight');
+    expect(Theme.of(t.element(find.byType(SettingsScreen))).scaffoldBackgroundColor,
+        themeSwatch('Midnight', Brightness.dark).first);
+  });
   testWidgets('repeating costs', (t) => _shoot(t, 'repeating-light', const RepeatingCostsScreen(), entries: _entries));
 
   testWidgets('a new price for a repeating bill starts at its next payment', (t) async {

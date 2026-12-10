@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
+import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
-import 'package:ggt_assignment/core/widgets/service_sticker.dart';
+import 'package:ggt_assignment/core/widgets/lead_card.dart';
 import 'package:ggt_assignment/features/maintenance/maintenance_provider.dart';
 import 'package:ggt_assignment/features/maintenance/task_list_screen.dart';
 import 'package:ggt_assignment/features/maintenance/task_tile.dart';
@@ -113,7 +114,16 @@ class HomeTab extends StatelessWidget {
     final tasks = context.watch<MaintenanceProvider>().tasks;
     final hasCars = context.watch<VehicleProvider>().vehicles.isNotEmpty;
     final next = tasks.isEmpty ? null : tasks.first;
-    final rest = tasks.skip(1).take(4).toList();
+    final cars = context.watch<VehicleProvider>().vehicles;
+    final names = {for (final v in cars) v.id: v.nickname ?? v.displayName};
+    // Coming up: the jobs after the lead one and renewals in the next two months, by date.
+    final soon = [
+      for (final t in tasks.skip(1)) (t.dueDate, TaskTile(t) as Widget),
+      for (final r in context.watch<RenewalProvider>().renewals)
+        if ((r.vehicleId == null || names.containsKey(r.vehicleId)) && daysUntil(r.dueDate) <= 60)
+          (r.dueDate, RenewalTile(r, owner: r.vehicleId == null ? 'You' : names[r.vehicleId]!)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final rest = soon.take(5).map((e) => e.$2).toList();
     final reduce = MediaQuery.of(context).disableAnimations;
 
     return Scaffold(
@@ -128,7 +138,7 @@ class HomeTab extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar.large(
-            title: const Text('I Am A Mechanic'),
+            title: const Text('Up next'),
             actions: [
               IconButton(
                 tooltip: 'Settings',
@@ -143,10 +153,10 @@ class HomeTab extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               sliver: SliverToBoxAdapter(
-                child: ServiceSticker(
+                child: LeadCard(
                   task: null,
                   emptyTitle: 'Add your first car',
-                  emptyBody: "Tell me what you drive and I'll keep its service sticker for you.",
+                  emptyBody: "Tell me what you drive and I'll keep track of what it needs next.",
                   emptyAction: 'Add a car',
                   onBook: () => openCarForm(context),
                 ),
@@ -160,31 +170,18 @@ class HomeTab extends StatelessWidget {
                   duration: Duration(milliseconds: reduce ? 150 : 320),
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeInCubic,
-                  // Marking a job done peels the sticker up and away; the next one settles in.
+                  // Marking a job done slides its card away; the next car's paint settles in.
                   transitionBuilder: (child, anim) {
                     final leaving = child.key != ValueKey(next?.id);
                     if (reduce || !leaving) return FadeTransition(opacity: anim, child: child);
-                    // Peel: lifts from the top-right corner, curling up and away.
-                    return AnimatedBuilder(
-                      animation: anim,
-                      child: child,
-                      builder: (context, child) {
-                        final p = 1 - anim.value;
-                        return Opacity(
-                          opacity: (1 - p * 1.4).clamp(0.0, 1.0),
-                          child: Transform(
-                            alignment: Alignment.topRight,
-                            transform: Matrix4.identity()
-                              ..translateByDouble(0, -90 * p, 0, 1)
-                              ..rotateZ(0.22 * p)
-                              ..rotateX(-0.5 * p),
-                            child: child,
-                          ),
-                        );
-                      },
+                    return FadeTransition(
+                      opacity: anim,
+                      child: SlideTransition(
+                          position: Tween(begin: const Offset(-0.25, 0), end: Offset.zero).animate(anim),
+                          child: child),
                     );
                   },
-                  child: ServiceSticker(
+                  child: LeadCard(
                     key: ValueKey(next?.id),
                     task: next,
                     onOpen: next == null ? null : () => openTaskEditor(context, task: next),
@@ -202,11 +199,7 @@ class HomeTab extends StatelessWidget {
                   trailing: TextButton(onPressed: onSeeSchedule, child: const Text('See schedule')),
                 ),
               ),
-              SliverList.separated(
-                itemCount: rest.length,
-                itemBuilder: (_, i) => TaskTile(rest[i]),
-                separatorBuilder: (_, __) => const Divider(indent: 88),
-              ),
+              SliverToBoxAdapter(child: Grouped(indent: 72, children: rest)),
             ],
             const SliverToBoxAdapter(child: SizedBox(height: 96)),
           ],

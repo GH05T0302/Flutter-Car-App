@@ -121,8 +121,8 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: messengerKey,
         themeMode: settings.themeMode,
-        theme: lightTheme,
-        darkTheme: darkTheme,
+        theme: appTheme(settings.themeName, Brightness.light),
+        darkTheme: appTheme(settings.themeName, Brightness.dark),
         // Auth gate: signed in -> dashboard, otherwise login.
         home: Consumer<AuthProvider>(
           builder: (context, auth, _) =>

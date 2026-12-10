@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/theme.dart';
 
-/// Pill showing "In 12 days" / "3 days overdue", coloured by urgency.
+/// "In 12 days" / "3 days overdue" as plain text, coloured only when it is late or close.
 class DueBadge extends StatelessWidget {
   final DateTime due;
   const DueBadge(this.due, {super.key});
@@ -10,22 +10,16 @@ class DueBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final s = context.status;
-    final (bg, fg) = switch (dueState(due)) {
-      DueState.overdue => (c.errorContainer, c.onErrorContainer),
-      DueState.soon => (s.soonContainer, s.onSoonContainer),
-      DueState.later => (c.surfaceContainerHigh, c.onSurfaceVariant),
+    final ink = switch (dueState(due)) {
+      DueState.overdue => c.error,
+      DueState.soon => context.status.soon,
+      DueState.later => c.onSurfaceVariant,
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-      child: Text(relativeDue(due),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg)),
-    );
+    return Text(relativeDue(due), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ink));
   }
 }
 
-/// Day number over a printed month, like the tear-off date on a job card.
+/// The day as a light wide numeral over its month, like a spec figure.
 class DateBlock extends StatelessWidget {
   final DateTime date;
   final Color? accent;
@@ -34,53 +28,58 @@ class DateBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return Container(
-      width: 52,
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: c.surfaceContainerLowest,
-        border: Border.all(color: c.outlineVariant),
-        borderRadius: BorderRadius.circular(10),
-      ),
+    return SizedBox(
+      width: 48,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(monthShort(date), style: printLabel(context, color: accent ?? c.primary)),
           Text(dayNumber(date),
-              style: archivo(22, 750, width: 90, height: 1.1).copyWith(color: c.onSurface)),
+              style: archivo(26, 300, width: 125, height: 1.05, spacing: -0.8).copyWith(color: c.onSurface)),
+          Text(monthShort(date), style: groupLabel(context, color: accent)),
         ],
       ),
     );
   }
 }
 
-/// A printed field label with its value on a ruled line ("VEHICLE  Toyota Corolla").
-class RuledField extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color rule;
-  const RuledField({super.key, required this.label, required this.value, required this.rule});
+/// White grouped section on the ground: rows separated by hairlines inset to the text.
+class Grouped extends StatelessWidget {
+  final List<Widget> children;
+  final double indent;
+  final EdgeInsetsGeometry margin;
+  const Grouped({super.key, required this.children, this.indent = 16, this.margin = const EdgeInsets.symmetric(horizontal: 16)});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: rule))),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          SizedBox(width: 76, child: Text(label, style: printLabel(context))),
-          Expanded(
-            child: Text(value,
-                style: Theme.of(context).textTheme.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: margin,
+        child: Card(
+          child: Column(children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) Divider(indent: indent, height: 1),
+              children[i],
+            ],
+          ]),
+        ),
+      );
+}
+
+/// A car's paint as a small round swatch.
+class PaintSwatch extends StatelessWidget {
+  final Color color;
+  final double size;
+  final bool selected;
+  const PaintSwatch(this.color, {super.key, this.size = 14, this.selected = false});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: selected ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 2.5) : null,
+        ),
+      );
 }
 
 /// Section heading inside a scrolling page.
@@ -91,10 +90,10 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 28, 12, 8),
+        padding: const EdgeInsets.fromLTRB(20, 32, 12, 8),
         child: Row(
           children: [
-            Expanded(child: Text(text, style: Theme.of(context).textTheme.titleLarge)),
+            Expanded(child: Text(text, style: Theme.of(context).textTheme.headlineSmall)),
             if (trailing != null) trailing!,
           ],
         ),

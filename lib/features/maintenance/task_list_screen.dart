@@ -60,10 +60,8 @@ class TaskListScreen extends StatelessWidget {
                               color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     )),
               ),
-              SliverList.separated(
-                itemCount: e.value.length,
-                itemBuilder: (_, i) => TaskTile(e.value[i]),
-                separatorBuilder: (_, __) => const Divider(indent: 88),
+              SliverToBoxAdapter(
+                child: Grouped(indent: 72, children: [for (final t in e.value) TaskTile(t)]),
               ),
             ],
           if (tasks.isNotEmpty) const SliverToBoxAdapter(child: SizedBox(height: 96)),
