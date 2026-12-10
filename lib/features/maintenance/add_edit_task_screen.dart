@@ -120,7 +120,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            Text('CAR', style: printLabel(context)),
+            Text('Car', style: groupLabel(context)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
                 isExpanded: true,
@@ -133,7 +133,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
               validator: (v) => v == null ? 'Choose which car this job is for' : null,
             ),
             const SizedBox(height: 24),
-            Text('JOB', style: printLabel(context)),
+            Text('Job', style: groupLabel(context)),
             const SizedBox(height: 8),
             TextFormField(
               controller: _job,
@@ -154,36 +154,26 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            Text('WHEN', style: printLabel(context)),
+            Text('When', style: groupLabel(context)),
             const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: _pickDate,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InputDecorator(
-                      decoration: const InputDecoration(
-                        hintText: 'Due date',
-                        suffixIcon: Icon(Icons.calendar_today_outlined),
-                      ),
-                      child: Text(longDate(_due), style: t.bodyLarge),
-                    ),
-                  ),
+            InkWell(
+              onTap: _pickDate,
+              borderRadius: BorderRadius.circular(12),
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  hintText: 'Due date',
+                  suffixIcon: Icon(Icons.calendar_today_outlined),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: _mileage,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(hintText: 'Due at ($unitLabel)', suffixText: unitLabel),
-                    validator: (v) =>
-                        int.tryParse(v ?? '') == null ? 'Enter the $unitLabel it is due at' : null,
-                  ),
-                ),
-              ],
+                child: Text(longDate(_due), style: t.bodyLarge),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _mileage,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(labelText: 'Due at', suffixText: unitLabel),
+              validator: (v) => int.tryParse(v ?? '') == null ? 'Enter the $unitLabel it is due at' : null,
             ),
             const SizedBox(height: 8),
             Text(reminderNote(),

@@ -57,9 +57,11 @@ class RenewalsScreen extends StatelessWidget {
             for (final g in groups.entries)
               if (g.value.isNotEmpty) ...[
                 SliverToBoxAdapter(child: SectionHeader(g.key)),
-                SliverList.list(children: [
-                  for (final r in g.value) _RenewalTile(r, owner: r.vehicleId == null ? 'You' : names[r.vehicleId]!),
-                ]),
+                SliverToBoxAdapter(
+                  child: Grouped(indent: 72, children: [
+                    for (final r in g.value) RenewalTile(r, owner: r.vehicleId == null ? 'You' : names[r.vehicleId]!),
+                  ]),
+                ),
               ],
           const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
@@ -68,10 +70,11 @@ class RenewalsScreen extends StatelessWidget {
   }
 }
 
-class _RenewalTile extends StatelessWidget {
+/// One renewal: its expiry as a date figure, what it is and whose, and how long is left.
+class RenewalTile extends StatelessWidget {
   final Renewal r;
   final String owner;
-  const _RenewalTile(this.r, {required this.owner});
+  const RenewalTile(this.r, {super.key, required this.owner});
 
   /// Delete, or Remove for one that doesn't repeat (it's simply over). Same result.
   Future<void> _delete(BuildContext context) async {
@@ -92,11 +95,21 @@ class _RenewalTile extends StatelessWidget {
     final overdue = daysUntil(r.dueDate) < 0;
     final c = Theme.of(context).colorScheme;
     return ListTile(
-      contentPadding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
-      title: Text(r.title),
-      subtitle: Text('$owner · ${relativeDue(r.dueDate)}',
-          style: overdue ? TextStyle(color: c.error) : null),
-      leading: Icon(r.documentPath != null ? Icons.description_outlined : Icons.event_repeat_outlined),
+      contentPadding: const EdgeInsets.fromLTRB(12, 6, 0, 6),
+      minLeadingWidth: 48,
+      title: Row(children: [
+        Flexible(child: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        if (r.documentPath != null) ...[
+          const SizedBox(width: 6),
+          Icon(Icons.description_outlined, size: 16, color: c.onSurfaceVariant, semanticLabel: 'Certificate saved'),
+        ],
+      ]),
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(owner),
+        const SizedBox(height: 2),
+        DueBadge(r.dueDate),
+      ]),
+      leading: DateBlock(r.dueDate, accent: overdue ? c.error : null),
       onTap: () => openRenewal(context, renewal: r),
       trailing: PopupMenuButton<_Action>(
         tooltip: 'More',

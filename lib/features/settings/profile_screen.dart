@@ -67,7 +67,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              Text('SIGNED IN AS', style: printLabel(context)),
+              Text('Signed in as', style: groupLabel(context)),
               const SizedBox(height: 4),
               Text(db.auth.currentUser?.email ?? '', style: t.titleMedium),
               const SizedBox(height: 28),

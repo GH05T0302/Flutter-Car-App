@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ggt_assignment/core/format.dart';
-import 'package:ggt_assignment/core/theme.dart';
 import 'package:ggt_assignment/core/toast.dart';
 import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:ggt_assignment/features/maintenance/add_edit_task_screen.dart';
@@ -75,18 +74,14 @@ class TaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final accent = switch (dueState(task.dueDate)) {
-      DueState.overdue => c.error,
-      _ => c.primary,
-    };
-    final soon = context.status;
+    final accent = dueState(task.dueDate) == DueState.overdue ? c.error : null;
     // Swipe right to mark done, left to snooze; both offer Undo. Delete stays in the menu.
     return Dismissible(
       key: ValueKey('swipe-${task.id}'),
       background: _SwipeBg(Icons.check_rounded, 'Mark done', c.primary,
           c.onPrimary, Alignment.centerLeft),
       secondaryBackground: _SwipeBg(Icons.snooze_rounded, 'Snooze a week',
-          soon.soonContainer, soon.onSoonContainer, Alignment.centerRight),
+          c.surfaceContainerHigh, c.onSurface, Alignment.centerRight),
       confirmDismiss: (dir) async {
         if (dir == DismissDirection.startToEnd) {
           markDone(
@@ -99,11 +94,11 @@ class TaskTile extends StatelessWidget {
       child: InkWell(
         onTap: () => openTaskEditor(context, task: task),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 4, 10),
+          padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
           child: Row(
             children: [
               DateBlock(task.dueDate, accent: accent),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,14 +108,14 @@ class TaskTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 2),
-                    Text('${task.vehicleName} · ${distance(task.mileage)}',
+                    Text([task.vehicleName, if (task.mileage > 0) distance(task.mileage)].join(' · '),
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium
                             ?.copyWith(color: c.onSurfaceVariant),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     DueBadge(task.dueDate),
                   ],
                 ),

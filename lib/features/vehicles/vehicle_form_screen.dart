@@ -1,3 +1,4 @@
+import 'package:ggt_assignment/core/widgets/parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -140,7 +141,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
     Widget label(String s) => Padding(
           padding: const EdgeInsets.fromLTRB(0, 24, 0, 10),
-          child: Text(s, style: printLabel(context)),
+          child: Text(s, style: groupLabel(context)),
         );
     const gap = SizedBox(height: 12);
 
@@ -160,7 +161,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
-            label('FIND IT BY VIN'),
+            label('Find it by VIN'),
             TextFormField(
               controller: _vin,
               textCapitalization: TextCapitalization.characters,
@@ -182,7 +183,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               onChanged: (_) => setState(() {}),
             ),
 
-            label('CAR'),
+            label('Car'),
             DropdownButtonFormField<int>(
                 isExpanded: true,
               key: ValueKey('year-$_year'), // re-reads the value when a VIN lookup sets it
@@ -227,21 +228,17 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               decoration: const InputDecoration(labelText: 'Trim / variant', hintText: 'e.g. 1.3 EX'),
             ),
 
-            label('ENGINE'),
+            label('Drivetrain'),
             TextFormField(
               controller: _engine,
               decoration: const InputDecoration(labelText: 'Engine', hintText: 'e.g. 1.3L 4-cyl'),
             ),
             gap,
-            Row(children: [
-              Expanded(child: _Choice(hint: 'Fuel', value: _fuel, items: fuels, onChanged: (v) => setState(() => _fuel = v))),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: _Choice(
-                      hint: 'Gearbox', value: _gearbox, items: gearboxes, onChanged: (v) => setState(() => _gearbox = v))),
-            ]),
+            _Choice(hint: 'Fuel', value: _fuel, items: fuels, onChanged: (v) => setState(() => _fuel = v)),
+            gap,
+            _Choice(hint: 'Gearbox', value: _gearbox, items: gearboxes, onChanged: (v) => setState(() => _gearbox = v)),
 
-            label('ODOMETER'),
+            label('Odometer'),
             TextFormField(
               controller: _odometer,
               keyboardType: TextInputType.number,
@@ -250,34 +247,64 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               validator: (v) => int.tryParse(v ?? '') == null ? 'Enter the odometer reading' : null,
             ),
 
-            label('YOUR CAR'),
+            label('Your car'),
             TextFormField(
               controller: _nickname,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(labelText: 'Nickname (optional)', hintText: "e.g. Mum's car"),
             ),
             gap,
-            Row(children: [
-              Expanded(
-                child: TextFormField(
-                  controller: _plate,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(labelText: 'Number plate'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextFormField(
-                  controller: _colour,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Colour'),
-                ),
-              ),
-            ]),
+            TextFormField(
+              controller: _plate,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(labelText: 'Number plate'),
+            ),
+            gap,
+            TextFormField(
+              controller: _colour,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Colour (as registered)'),
+            ),
+            if (_editing) ...[
+              label('Paint in the app'),
+              _PaintPicker(carId: widget.vehicle!.id!),
+            ],
           ],
         ),
       ),
     );
+  }
+}
+
+/// The car's paint in the app: its lead card and swatch. Saved on this phone as soon as it's tapped.
+class _PaintPicker extends StatelessWidget {
+  final String carId;
+  const _PaintPicker({required this.carId});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final chosen = settings.paintOf(carId, paints.length);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(spacing: 6, runSpacing: 6, children: [
+      for (var i = 0; i < paints.length; i++)
+        Tooltip(
+          message: paints[i].name,
+          child: Semantics(
+            label: paints[i].name,
+            selected: i == chosen,
+            button: true,
+            child: InkResponse(
+              onTap: () => settings.setPaint(carId, i),
+              radius: 26,
+              child: Padding(padding: const EdgeInsets.all(6), child: PaintSwatch(paints[i].color, size: 36, selected: i == chosen)),
+            ),
+          ),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      Text(paints[chosen].name, style: Theme.of(context).textTheme.bodyMedium),
+    ]);
   }
 }
 

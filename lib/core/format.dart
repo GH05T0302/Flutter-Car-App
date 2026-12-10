@@ -60,7 +60,7 @@ int fromDisplay(int value) => Fmt.units == Units.km ? value : (value * _kmPerMil
 
 String longDate(DateTime d) => DateFormat(Fmt.datePattern).format(d);
 String dayNumber(DateTime d) => DateFormat('d').format(d);
-String monthShort(DateTime d) => DateFormat('MMM').format(d).toUpperCase();
+String monthShort(DateTime d) => DateFormat('MMM').format(d);
 /// A stored km value, formatted in the user's unit: "85,000 km" / "52,817 mi".
 String distance(int km) => '${NumberFormat.decimalPattern().format(toDisplay(km))} $unitLabel';
 
