@@ -95,4 +95,12 @@ void main() {
     expect(ServiceLog.fromMap({...m, 'cost': 69}, 'l1').cost, 69.0);
     expect(ServiceLog.fromMap(m, 'l1').cost, isNull);
   });
+
+  test('Vehicle reads when it was added but never writes it', () {
+    final v = Vehicle.fromMap({
+      'make': 'Honda', 'model': 'Jazz', 'year': 2015, 'mileage': 1, 'created_at': '2026-11-20T10:00:00Z',
+    }, 'c1');
+    expect(v.createdAt, DateTime.utc(2026, 11, 20, 10).toLocal());
+    expect(v.toMap().containsKey('created_at'), isFalse);
+  });
 }

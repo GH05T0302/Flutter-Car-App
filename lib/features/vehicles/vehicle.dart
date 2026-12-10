@@ -5,6 +5,7 @@ class Vehicle {
   final int year;
   final int mileage; // always km; converted for display (see format.dart)
   final String? vin, trim, engine, fuel, gearbox, plate, colour, nickname;
+  final DateTime? createdAt; // read only: the database sets it
 
   const Vehicle({
     this.id,
@@ -20,6 +21,7 @@ class Vehicle {
     this.plate,
     this.colour,
     this.nickname,
+    this.createdAt,
   });
 
   // Stays make + model: tasks keep a copy of this name, so it must not change
@@ -60,6 +62,7 @@ class Vehicle {
         plate: map['plate'],
         colour: map['colour'],
         nickname: map['nickname'],
+        createdAt: map['created_at'] == null ? null : DateTime.parse(map['created_at']).toLocal(),
       );
 
   Vehicle copyWith({String? id, int? mileage}) => Vehicle(
@@ -76,6 +79,7 @@ class Vehicle {
         plate: plate,
         colour: colour,
         nickname: nickname,
+        createdAt: createdAt,
       );
 }
 
