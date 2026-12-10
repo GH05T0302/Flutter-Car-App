@@ -29,13 +29,13 @@ void openTaskEditor(BuildContext context, {MaintenanceTask? task}) {
   );
 }
 
-/// Hides the job straight away and only writes it to History once the Undo
+/// Hides the job straight away and only writes it to the Log once the Undo
 /// snackbar closes. shortcut: if the app is killed in those seconds the job
 /// stays booked; move to a server-side undo if that ever matters.
 Future<bool> markDone(BuildContext context, MaintenanceTask t) async {
   final p = context.read<MaintenanceProvider>();
   p.hold(t.id!, true);
-  if (await showUndo('${t.task} logged in History')) {
+  if (await showUndo('${t.task} added to the Log')) {
     p.hold(t.id!, false);
     return false;
   }

@@ -32,6 +32,7 @@ import 'package:ggt_assignment/features/log/log_entry.dart';
 import 'package:ggt_assignment/features/log/log_provider.dart';
 import 'package:ggt_assignment/features/log/log_repository.dart';
 import 'package:ggt_assignment/features/log/log_entry_screen.dart';
+import 'package:ggt_assignment/features/log/log_screen.dart';
 
 // Sample data, test-only.
 final _now = DateTime.now();
@@ -68,17 +69,36 @@ final _tasks = [
   _t('t5', 'Air filter', 'c1', 95000, 210),
 ];
 
-ServiceLog _l(String job, String car, int km, int doneDaysAgo, int lateDays) => ServiceLog(
+ServiceLog _l(String job, String car, int km, int doneDaysAgo, int lateDays, {double? cost}) => ServiceLog(
     id: '$job$doneDaysAgo',
     task: job,
     vehicleId: car,
     vehicleName: car == 'c1' ? 'Toyota Corolla' : 'Honda Jazz',
     mileage: km,
     dueDate: _in(-doneDaysAgo - lateDays),
-    completedDate: _in(-doneDaysAgo));
+    completedDate: _in(-doneDaysAgo),
+    cost: cost);
+
+LogEntry _fuel(double l, int km, int daysAgo, {bool full = true, String car = 'c1'}) => LogEntry(
+    id: 'f$km', vehicleId: car, kind: LogKind.fuel, date: _in(-daysAgo), amount: l * 1.45,
+    quantity: l, odometer: km, fullTank: full, note: 'Shell');
+LogEntry _charge(double kWh, int km, int daysAgo, {String car = 'c2'}) => LogEntry(
+    id: 'k$km', vehicleId: car, kind: LogKind.charge, date: _in(-daysAgo), amount: kWh * 0.25,
+    quantity: kWh, odometer: km);
+
+final _entries = [
+  _fuel(40, 83000, 60),
+  _fuel(20, 83300, 40, full: false),
+  _fuel(30, 83500, 20),
+  _fuel(35, 84200, 2),
+  LogEntry(id: 'ins', vehicleId: 'c1', kind: LogKind.bill, date: DateTime(_now.year, _now.month - 6, 1),
+      amount: 41.40, category: 'Insurance', repeatEvery: Repeat.month),
+  _charge(41, 121000, 30),
+  _charge(30, 121250, 3),
+];
 
 final _logs = [
-  _l('Oil change', 'c1', 75100, 40, 0),
+  _l('Oil change', 'c1', 75100, 4, 0, cost: 69),
   _l('Battery check', 'c2', 116900, 130, 0),
   _l('Brake pads', 'c2', 112300, 260, 3),
   _l('Oil change', 'c1', 66000, 400, 0),
@@ -102,8 +122,10 @@ class _Jobs extends MaintenanceRepository {
 }
 
 class _Logs extends ServiceRepository {
+  final List<ServiceLog> l;
+  _Logs([List<ServiceLog>? l]) : l = l ?? _logs;
   @override
-  Stream<List<ServiceLog>> watch() => Stream.value(_logs);
+  Stream<List<ServiceLog>> watch() => Stream.value(l);
 }
 
 class _Entries extends LogRepository {
@@ -145,6 +167,7 @@ Future<void> _shoot(
   List<LogEntry> entries = const [],
   _Entries? logRepo,
   _Cars? carRepo,
+  List<ServiceLog>? services,
   double textScale = 1,
   Future<void> Function(WidgetTester)? act,
 }) async {
@@ -160,7 +183,7 @@ Future<void> _shoot(
       ChangeNotifierProvider.value(value: settings),
       ChangeNotifierProvider(create: (_) => VehicleProvider(carRepo ?? _Cars(cars))..bind('u')),
       ChangeNotifierProvider(create: (_) => MaintenanceProvider(_Jobs(tasks ?? _tasks))..bind('u')),
-      ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs())..bind('u')),
+      ChangeNotifierProvider(create: (_) => ServiceProvider(_Logs(services))..bind('u')),
       ChangeNotifierProvider(create: (_) => LogProvider(logRepo ?? _Entries(entries))..bind('u')),
     ],
     child: RepaintBoundary(
@@ -217,8 +240,26 @@ void main() {
   testWidgets('home no cars', (t) => _shoot(t, 'home-nocars-light', const Dashboard(), cars: [], tasks: []));
   testWidgets('home large text', (t) => _shoot(t, 'home-text130-light', const Dashboard(), textScale: 1.3));
   testWidgets('cars', (t) => _shoot(t, 'cars-light', const Dashboard(initialIndex: 1)));
-  testWidgets('history', (t) => _shoot(t, 'history-light', const Dashboard(initialIndex: 3)));
-  testWidgets('history dark', (t) => _shoot(t, 'history-dark', const Dashboard(initialIndex: 3), mode: ThemeMode.dark));
+  testWidgets('log all cars', (t) => _shoot(t, 'log-light', const Dashboard(initialIndex: 3), entries: _entries));
+  testWidgets('log dark', (t) =>
+      _shoot(t, 'log-dark', const Dashboard(initialIndex: 3), entries: _entries, mode: ThemeMode.dark));
+  testWidgets('log one car', (t) => _shoot(t, 'log-onecar-light', const LogScreen(), entries: _entries,
+      act: (t) async {
+        await t.tap(find.text('All cars'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Daily').last);
+      }));
+  testWidgets('log empty', (t) => _shoot(t, 'log-empty-light', const LogScreen(), services: const []));
+  testWidgets('one car shows separate fuel and charge economy', (t) async {
+    await _shoot(t, 'log-phev-light', const LogScreen(), cars: [_cars.first], entries: [
+      _fuel(40, 83000, 60),
+      _fuel(30, 83500, 20),
+      _charge(10, 83100, 50, car: 'c1'),
+      _charge(8, 83400, 30, car: 'c1'),
+    ]);
+    expect(find.textContaining('L/100 km'), findsOneWidget);
+    expect(find.textContaining('km/kWh'), findsOneWidget);
+  });
   testWidgets('new job', (t) => _shoot(t, 'newjob-light', const AddEditTaskScreen()));
   testWidgets('settings', (t) => _shoot(t, 'settings-light', const SettingsScreen()));
   testWidgets('settings dark', (t) => _shoot(t, 'settings-dark', const SettingsScreen(), mode: ThemeMode.dark));

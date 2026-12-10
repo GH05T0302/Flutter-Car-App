@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ggt_assignment/features/log/log_entry_screen.dart';
 import 'package:ggt_assignment/features/settings/settings_provider.dart';
 import 'package:ggt_assignment/core/format.dart';
 import 'package:ggt_assignment/core/theme.dart';
@@ -55,7 +56,7 @@ class VehicleListScreen extends StatelessWidget {
   }
 }
 
-enum _CarAct { edit, delete }
+enum _CarAct { log, edit, delete }
 
 class _VehicleCard extends StatelessWidget {
   final Vehicle vehicle;
@@ -100,10 +101,13 @@ class _VehicleCard extends StatelessWidget {
                   ),
                   PopupMenuButton<_CarAct>(
                     tooltip: 'Car actions',
-                    onSelected: (a) => a == _CarAct.edit
-                        ? openCarForm(context, vehicle: vehicle)
-                        : _delete(context),
+                    onSelected: (a) => switch (a) {
+                      _CarAct.log => openLogEntry(context, vehicleId: vehicle.id),
+                      _CarAct.edit => openCarForm(context, vehicle: vehicle),
+                      _CarAct.delete => _delete(context),
+                    },
                     itemBuilder: (ctx) => [
+                      menuItem(ctx, _CarAct.log, Icons.local_gas_station_outlined, 'Log a fill-up'),
                       menuItem(ctx, _CarAct.edit, Icons.edit_outlined, 'Edit car'),
                       const PopupMenuDivider(),
                       menuItem(ctx, _CarAct.delete, Icons.delete_outline, 'Delete car', destructive: true),

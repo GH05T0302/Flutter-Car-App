@@ -52,4 +52,12 @@ void main() {
     await p.remove('e1');
     expect(repo.removed, ['e1']);
   });
+
+  test('a held entry is hidden until released', () async {
+    final (p, _, _) = await _loaded();
+    p.hold('e1', true);
+    expect(p.entries.map((e) => e.id), ['e2']);
+    p.hold('e1', false);
+    expect(p.entries.length, 2);
+  });
 }

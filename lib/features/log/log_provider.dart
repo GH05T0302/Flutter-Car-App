@@ -10,6 +10,7 @@ class LogProvider with ChangeNotifier {
   StreamSubscription<List<LogEntry>>? _sub;
   String? _boundUid;
   List<LogEntry> _entries = [];
+  final _held = <String>{}; // swiped away, waiting out the Undo window
 
   LogProvider(this._repo, [ReceiptStore? receipts]) : receipts = receipts ?? ReceiptStore();
 
@@ -26,7 +27,12 @@ class LogProvider with ChangeNotifier {
     }, onError: (e) => debugPrint('Log stream error: $e'));
   }
 
-  List<LogEntry> get entries => _entries;
+  List<LogEntry> get entries => _entries.where((e) => !_held.contains(e.id)).toList();
+
+  void hold(String id, bool held) {
+    held ? _held.add(id) : _held.remove(id);
+    notifyListeners();
+  }
 
   Future<LogEntry> add(LogEntry e) => _repo.add(e);
   Future<void> update(LogEntry e) => _repo.update(e);
